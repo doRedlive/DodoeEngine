@@ -599,6 +599,20 @@
             "tags": [],
             "type": "Material"
         },
+        "5539338663531488450": {
+            "asset_file_mtime": 0,
+            "asset_id": 5539338663531488450,
+            "dependencies": [],
+            "import_signature": 0,
+            "is_builtin": false,
+            "meta_file_mtime": 13438868360,
+            "name": "New",
+            "source_file_mtime": 0,
+            "source_path": "Scenes/New.doscn",
+            "sub_object_id": 0,
+            "tags": [],
+            "type": "Scene"
+        },
         "5891956434921870500": {
             "asset_file_mtime": 0,
             "asset_id": 5891956434921870500,
