@@ -1,5 +1,6 @@
 {
     "app_mode": 1,
+    "engine_mode": 0,
     "height": 900,
     "name": "Showcase",
     "render_settings": {
@@ -12,7 +13,7 @@
         "enable_gpu_driven": false,
         "enable_single_thread": true,
         "msaa_sample_count": 4,
-        "pipeline": 5,
+        "pipeline": 3,
         "present_mode": 1,
         "windowless": false
     },

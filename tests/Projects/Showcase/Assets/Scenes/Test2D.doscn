@@ -13,7 +13,7 @@
                     "m_type_name": "TagComponent"
                 },
                 {
-                    "m_component": "{\"position\":[0.0,0.0,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
+                    "m_component": "{\"position\":[11.295049667358398,6.402263641357422,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
                     "m_type_name": "TransformComponent"
                 },
                 {
@@ -27,6 +27,34 @@
             ],
             "m_parent": 0,
             "m_uuid": 1455446171250473886
+        },
+        {
+            "m_managed_components": [],
+            "m_name": "New GameObject",
+            "m_native_components": [
+                {
+                    "m_component": "{\"id\":5550496051735386015,\"name\":\"New GameObject\"}",
+                    "m_type_name": "IDComponent"
+                },
+                {
+                    "m_component": "{\"tag\":\"default\"}",
+                    "m_type_name": "TagComponent"
+                },
+                {
+                    "m_component": "{\"position\":[0.0,0.0,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
+                    "m_type_name": "TransformComponent"
+                },
+                {
+                    "m_component": "{\"active_self\":true}",
+                    "m_type_name": "ActiveComponent"
+                },
+                {
+                    "m_component": "{\"color\":[1.0,1.0,1.0,1.0],\"depth\":0.0,\"flip\":false,\"pivot\":[0.0,0.0],\"sprite\":{\"asset_id\":2024587167002179841,\"sub_object_id\":1}}",
+                    "m_type_name": "SpriteRendererComponent"
+                }
+            ],
+            "m_parent": 0,
+            "m_uuid": 5550496051735386015
         }
     ],
     "m_name": "Test2D"
