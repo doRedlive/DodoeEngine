@@ -6,9 +6,13 @@
 #include "core/console/CommandRegistry.h"
 #include "core/console/ExecutionRecorder.h"
 #include "core/console/WorkflowTemplate.h"
+#include "services/AssetFileOperations.h"
 
 #include <algorithm>
 #include <memory>
+#include <chrono>
+#include <filesystem>
+#include <fstream>
 
 namespace {
 
@@ -184,6 +188,67 @@ TEST(WorkflowTemplate, LibraryRoundTripInMemory) {
 
     const DynamicArray<String> names = library.names();
     EXPECT_TRUE(std::find(names.begin(), names.end(), "roundtrip") != names.end());
+}
+
+struct TemporaryAssetDirectory {
+    std::filesystem::path path = std::filesystem::temp_directory_path()
+        / ("cakery-assets-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    TemporaryAssetDirectory() { std::filesystem::create_directories(path); }
+    ~TemporaryAssetDirectory() {
+        std::error_code ec;
+        std::filesystem::remove_all(path, ec);
+    }
+};
+
+TEST(AssetFileOperations, CaseOnlyFolderRenamePreservesChildrenAndMetadata) {
+    TemporaryAssetDirectory temporary;
+    const auto source = temporary.path / "Textures";
+    const auto destination = temporary.path / "textures";
+    std::filesystem::create_directory(source);
+    std::ofstream(source / "image.png") << "image-data";
+    std::ofstream(source / "image.png.meta") << "child-guid";
+    std::ofstream(cakery::AssetFileOperations::metaPath(source)) << "folder-guid";
+    ASSERT_EQ(cakery::AssetFileOperations::moveFile(source, destination), cakery::AssetFileResult::Ok);
+    EXPECT_TRUE(std::filesystem::exists(destination / "image.png"));
+    EXPECT_TRUE(std::filesystem::exists(destination / "image.png.meta"));
+    std::ifstream metadata(cakery::AssetFileOperations::metaPath(destination));
+    std::string guid;
+    metadata >> guid;
+    EXPECT_EQ(guid, "folder-guid");
+    bool correctCase = false;
+    for (const auto& entry : std::filesystem::directory_iterator(temporary.path)) {
+        if (entry.path().filename().string() == "textures") correctCase = true;
+        EXPECT_EQ(entry.path().filename().string().find(".rename-"), std::string::npos);
+    }
+    EXPECT_TRUE(correctCase);
+}
+
+TEST(AssetFileOperations, CaseOnlyFileRenamePreservesGuid) {
+    TemporaryAssetDirectory temporary;
+    const auto source = temporary.path / "Image.png";
+    const auto destination = temporary.path / "image.png";
+    std::ofstream(source) << "pixels";
+    std::ofstream(cakery::AssetFileOperations::metaPath(source)) << "asset-guid";
+    ASSERT_EQ(cakery::AssetFileOperations::moveFile(source, destination), cakery::AssetFileResult::Ok);
+    std::ifstream metadata(cakery::AssetFileOperations::metaPath(destination));
+    std::string guid;
+    metadata >> guid;
+    EXPECT_EQ(guid, "asset-guid");
+}
+
+TEST(AssetFileOperations, RenameRejectsExistingDestinationWithoutChangingSource) {
+    TemporaryAssetDirectory temporary;
+    const auto source = temporary.path / "source.png";
+    const auto destination = temporary.path / "occupied.png";
+    std::ofstream(source) << "source";
+    std::ofstream(destination) << "destination";
+    std::ofstream(cakery::AssetFileOperations::metaPath(source)) << "source-guid";
+    EXPECT_EQ(cakery::AssetFileOperations::moveFile(source, destination), cakery::AssetFileResult::DestinationExists);
+    std::ifstream original(source);
+    std::string value;
+    original >> value;
+    EXPECT_EQ(value, "source");
+    EXPECT_TRUE(std::filesystem::exists(cakery::AssetFileOperations::metaPath(source)));
 }
 
 } // namespace

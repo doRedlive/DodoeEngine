@@ -384,8 +384,7 @@ ProjectOperationResult ProjectViewModel::importAsset(const String& sourcePath,
         return ProjectOperationResult::SourceMissing;
     }
     const FsPath destination = targetDir / source.filename();
-    if (AssetController::normalizePath(source) ==
-        AssetController::normalizePath(destination)) {
+    if (source.lexically_normal() == destination.lexically_normal()) {
         if (!m_controller.importAsset(destination.string())) {
             return ProjectOperationResult::ImportRejected;
         }

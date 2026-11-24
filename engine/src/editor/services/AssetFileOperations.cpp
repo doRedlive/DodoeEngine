@@ -5,6 +5,8 @@
 #include "AssetFileOperations.h"
 
 #include <system_error>
+#include <algorithm>
+#include <cwctype>
 
 namespace cakery {
 
@@ -43,6 +45,35 @@ AssetFileResult AssetFileOperations::moveFile(const FsPath& source,
     if (!std::filesystem::is_regular_file(source, ec) && !std::filesystem::is_directory(source, ec)) {
         return AssetFileResult::SourceMissing;
     }
+    if (source.lexically_normal() == destination.lexically_normal()) {
+        return AssetFileResult::Ok;
+    }
+#ifdef _WIN32
+    if (std::filesystem::exists(destination, ec)
+        && std::filesystem::equivalent(source, destination, ec)
+        && std::filesystem::equivalent(source.parent_path(), destination.parent_path(), ec)) {
+        auto oldName = source.filename().wstring();
+        auto newName = destination.filename().wstring();
+        std::transform(oldName.begin(), oldName.end(), oldName.begin(), std::towlower);
+        std::transform(newName.begin(), newName.end(), newName.begin(), std::towlower);
+        if (oldName == newName) {
+            FsPath temporary;
+            for (unsigned suffix = 0; suffix < 10000; ++suffix) {
+                temporary = source;
+                temporary += ".rename-" + std::to_string(suffix);
+                if (!std::filesystem::exists(temporary, ec)
+                    && !std::filesystem::exists(MetaFor(temporary), ec)) break;
+                temporary.clear();
+            }
+            if (temporary.empty()) return AssetFileResult::Failed;
+            const auto staged = moveFile(source, temporary);
+            if (staged != AssetFileResult::Ok) return staged;
+            const auto renamed = moveFile(temporary, destination);
+            if (renamed != AssetFileResult::Ok) moveFile(temporary, source);
+            return renamed;
+        }
+    }
+#endif
     if (std::filesystem::exists(destination, ec)) {
         return AssetFileResult::DestinationExists;
     }
