@@ -1,3 +1,5 @@
+// do@Redlive
+
 #include "script_glue.h"
 
 #include <algorithm>
@@ -211,7 +213,27 @@ namespace dodoe {
         static int native_ui_UIPanel_clip_children_get(uint32_t id) { if (auto* e = FindUIElementById<UIPanel>(id)) return e->isClipChildrenEnabled(); return 0; }
         static void native_ui_UIPanel_clip_children_set(uint32_t id, int v) { if (auto* e = FindUIElementById<UIPanel>(id)) e->setClipChildren(v != 0); }
 
-        static void native_log(const char* msg) { if (msg) LOG_INFO("{}", msg); }
+        static void native_log_level(int level, const char* msg) {
+            if (!msg) return;
+            switch (level) {
+                case 1: LOG_WARN("{}", msg); break;
+                case 2: LOG_ERROR("{}", msg); break;
+                default: LOG_INFO("{}", msg); break;
+            }
+        }
+
+        static void native_log(const char* msg) {
+            if (!msg) return;
+            // Compatibility with scripts using the original string-only binding.
+            const StringView text(msg);
+            if (text.starts_with("[Error] ")) {
+                native_log_level(2, msg + 8);
+            } else if (text.starts_with("[Warning] ")) {
+                native_log_level(1, msg + 10);
+            } else {
+                native_log_level(0, msg);
+            }
+        }
 
         static int native_entity_has_component(uint64_t uuid, const char* type) {
             Entity e = TryGetEntityByUuid(uuid);
@@ -1867,7 +1889,8 @@ X(native_AnimatorComponent_controller_get, int, (uint64_t e), e) \
     X(native_srp_view_viewport, void, (uint64_t view, int* out), view, out) \
     X(native_srp_view_position, void, (uint64_t view, float* out), view, out) \
     X(native_component_type_id, int, (const char* type), type) \
-    X(native_entity_has_component_id, int, (uint64_t e, int type_id), e, type_id)
+    X(native_entity_has_component_id, int, (uint64_t e, int type_id), e, type_id) \
+    X(native_log_level, void, (int level, const char* msg), level, msg)
 
 #include "_generated/script/script_glue.generated.cpp"
 

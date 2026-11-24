@@ -144,6 +144,7 @@ public static partial class ScriptHub
 
     private static unsafe int AddEntityComponent(void** args)
     {
+        // User constructors and reflection must never unwind across the native ABI.
         try { return AddEntityComponentCore(args); }
         catch { return 0; }
     }

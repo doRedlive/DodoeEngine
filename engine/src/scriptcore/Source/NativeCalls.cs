@@ -503,6 +503,7 @@ internal static unsafe partial class NativeCalls
         public delegate* unmanaged<ulong, float*, void>                                    native_srp_view_position;
         public delegate* unmanaged<byte*, int>                                             native_component_type_id;
         public delegate* unmanaged<ulong, int, int>                                        native_entity_has_component_id;
+        public delegate* unmanaged<int, byte*, void>                                      native_log_level;
     }
 
     private static NativeBindings* b;
@@ -528,6 +529,13 @@ internal static unsafe partial class NativeCalls
     {
         var ptr = StrToPtr(message);
         try { b->native_log(ptr); } finally { Marshal.FreeCoTaskMem((IntPtr)ptr); }
+    }
+
+    // Explicit wire levels: Info = 0, Warning = 1, Error = 2.
+    internal static void Native_Log(string message, int level)
+    {
+        var ptr = StrToPtr(message);
+        try { b->native_log_level(level, ptr); } finally { Marshal.FreeCoTaskMem((IntPtr)ptr); }
     }
 
     internal static bool Native_EntityHasComponent(ulong entityId, Type componentType)
