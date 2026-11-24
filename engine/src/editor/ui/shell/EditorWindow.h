@@ -71,8 +71,7 @@ private:
     void createTitleBar();
     void createToolbar();
     void createStatusBar();
-    void setupBottomPanels();
-    void enforceExclusiveBottomPanel(ads::CDockWidget* active = nullptr);
+    void showInspector();
     void createMenus();
     void createToolsMenu();
     void refreshToolsMenu();
@@ -156,7 +155,7 @@ private:
     QTimer* m_assetImportTimer = nullptr;
     QProgressDialog* m_assetImportDialog = nullptr;
     bool m_closed = false;
-    bool m_switchingBottomPanel = false;
+    ScopedConnection m_selectionSubscription;
     ScopedConnection m_historyViewSubscription;
     ScopedConnection m_cameraViewSubscription;
     ScopedConnection m_gizmoViewSubscription;

@@ -26,6 +26,7 @@ public:
 signals:
     void newTilemapRequested();
     void frameSelectionRequested();
+    void inspectSelectionRequested();
 
 private:
     void refresh();

@@ -9,7 +9,9 @@
 #include "runtime/function/input/key_code.h"
 
 #include <QDragEnterEvent>
+#include <QDragMoveEvent>
 #include <QHideEvent>
+#include <QFileInfo>
 #include <QApplication>
 #include <QAction>
 #include <QFocusEvent>
@@ -323,11 +325,25 @@ bool SceneSurface::event(QEvent* event)
 void SceneSurface::dragEnterEvent(QDragEnterEvent* event)
 {
     const QMimeData* mime = event->mimeData();
-    if (mime->hasFormat(QStringLiteral("application/x-cakery-asset")) || mime->hasUrls()) {
-        event->acceptProposedAction();
+    if (m_context.playMode().state() == PlayState::Edit
+        && (mime->hasFormat(QStringLiteral("application/x-cakery-asset")) || mime->hasUrls())) {
+        event->setDropAction(Qt::CopyAction);
+        event->accept();
         return;
     }
     QWidget::dragEnterEvent(event);
+}
+
+void SceneSurface::dragMoveEvent(QDragMoveEvent* event)
+{
+    if (m_context.playMode().state() == PlayState::Edit
+        && (event->mimeData()->hasFormat(QStringLiteral("application/x-cakery-asset"))
+            || event->mimeData()->hasUrls())) {
+        event->setDropAction(Qt::CopyAction);
+        event->accept();
+        return;
+    }
+    event->ignore();
 }
 
 void SceneSurface::dropEvent(QDropEvent* event)
@@ -343,13 +359,27 @@ void SceneSurface::dropEvent(QDropEvent* event)
             command.paths.push_back(ToDodoeString(entries.at(i)));
         }
     } else if (mime->hasUrls()) {
-        const QUrl url = mime->urls().first();
-        if (url.isLocalFile()) {
-            command.paths.push_back(ToDodoeString(url.toLocalFile()));
+        for (const QUrl& url : mime->urls()) {
+            if (url.isLocalFile()) command.paths.push_back(ToDodoeString(url.toLocalFile()));
         }
     }
-    m_context.session().execute(std::move(command));
-    event->acceptProposedAction();
+    if (m_context.playMode().state() != PlayState::Edit || command.paths.empty()) {
+        event->ignore();
+        return;
+    }
+    for (const auto& path : command.paths) {
+        if (QFileInfo(ToQString(path)).suffix().compare(QStringLiteral("doscn"), Qt::CaseInsensitive) == 0
+            && m_context.confirmUnsavedChanges && !m_context.confirmUnsavedChanges()) {
+            event->ignore();
+            return;
+        }
+    }
+    if (m_context.session().execute(std::move(command))) {
+        event->setDropAction(Qt::CopyAction);
+        event->accept();
+    } else {
+        event->ignore();
+    }
 }
 
 void SceneSurface::initFpsOverlay()

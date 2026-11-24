@@ -39,6 +39,7 @@
 #include <algorithm>
 
 #include <DockAreaWidget.h>
+#include <AutoHideDockContainer.h>
 #include <DockManager.h>
 #include <DockWidget.h>
 #include <FloatingDockContainer.h>
@@ -161,9 +162,7 @@ EditorWindow::EditorWindow(EditorWorkspaceContext& context, QWidget* parent)
     ads::CDockManager::iconProvider().registerCustomIcon(
         ads::DockAreaCloseIcon, editorThemedIcon(QStringLiteral("x.svg")));
     ads::CDockManager::setAutoHideConfigFlag(ads::CDockManager::AutoHideFeatureEnabled, true);
-    // Auto Hide is available from the dock title context menu only. Godot's
-    // layout does not expose a permanent pin button in every title bar.
-    ads::CDockManager::setAutoHideConfigFlag(ads::CDockManager::DockAreaHasAutoHideButton, false);
+    ads::CDockManager::setAutoHideConfigFlag(ads::CDockManager::DockAreaHasAutoHideButton, true);
     ads::CDockManager::setAutoHideConfigFlag(ads::CDockManager::AutoHideCloseOnOutsideMouseClick, true);
     m_dockManager = new ads::CDockManager(this);
     m_dockManager->setContentsMargins(8, 8, 8, 8);
@@ -176,8 +175,6 @@ EditorWindow::EditorWindow(EditorWorkspaceContext& context, QWidget* parent)
     createToolbar();
     createDocks();
     createPanels();
-    // Bottom dock pointers are initialized by createPanels(), not createDocks().
-    setupBottomPanels();
     createWindowMenu();
     createStatusBar();
     const QString safeName = QApplication::applicationName().toLower().replace(
@@ -526,16 +523,8 @@ void EditorWindow::setupFloatingDockWindow(ads::CFloatingDockContainer* floating
         return;
     }
 
-    auto* layout = qobject_cast<QBoxLayout*>(floating->layout());
-    if (!layout) {
-        return;
-    }
-
     floating->setProperty("cakeryCustomTitleBar", true);
     floating->setProperty("editorWorkspace", true);
-    floating->setAttribute(Qt::WA_TranslucentBackground, true);
-    floating->setWindowFlags(Qt::Window | Qt::FramelessWindowHint);
-    layout->insertWidget(0, new FloatingWindowTitleBar(floating));
 }
 
 void EditorWindow::resetLayout()
@@ -710,46 +699,14 @@ void EditorWindow::createToolbar()
     addInset();
 }
 
-void EditorWindow::setupBottomPanels()
+void EditorWindow::showInspector()
 {
-    // All tools below Scene share one open slot, including menu-only tools.
-    for (auto* dock : {m_consoleDock, m_historyDock, m_terminalDock,
-                       m_workflowDock, m_tilePaletteDock}) {
-        connect(dock, &ads::CDockWidget::viewToggled, this, [this, dock](bool open) {
-            if (open) enforceExclusiveBottomPanel(dock);
-        });
-    }
-    connect(m_dockManager, &ads::CDockManager::stateRestored, this, [this]() {
-        enforceExclusiveBottomPanel();
-    });
-    enforceExclusiveBottomPanel(m_consoleDock);
-}
-
-void EditorWindow::enforceExclusiveBottomPanel(ads::CDockWidget* active)
-{
-    if (m_switchingBottomPanel || m_dockManager->isRestoringState()) return;
-    const QScopedValueRollback<bool> switching(m_switchingBottomPanel, true);
-    const auto panels = {m_consoleDock, m_historyDock, m_terminalDock,
-                         m_workflowDock, m_tilePaletteDock};
-    if (!active) {
-        // Keep the selected tool when restoring an older multi-panel layout.
-        for (auto* dock : panels) {
-            if (!dock->isClosed() && dock->isCurrentTab()) {
-                active = dock;
-                break;
-            }
-        }
-        if (!active) {
-            for (auto* dock : panels) {
-                if (!dock->isClosed()) {
-                    active = dock;
-                    break;
-                }
-            }
-        }
-    }
-    for (auto* dock : panels) {
-        if (dock != active && !dock->isClosed()) dock->toggleView(false);
+    if (!m_inspectorDock) return;
+    m_inspectorDock->toggleView(true);
+    m_inspectorDock->setAsCurrentTab();
+    if (m_inspectorDock->isInFloatingContainer()) m_inspectorDock->window()->raise();
+    if (auto* autoHide = m_inspectorDock->autoHideDockContainer()) {
+        autoHide->collapseView(false);
     }
 }
 
@@ -1116,12 +1073,19 @@ void EditorWindow::createPanels()
     m_inspectorDock->setWidget(m_inspector, ads::CDockWidget::ForceNoScrollArea);
     m_inspectorDock->setFeature(ads::CDockWidget::DockWidgetPinnable, true);
     m_dockManager->addDockWidget(ads::RightDockWidgetArea, m_inspectorDock);
+    m_selectionSubscription = m_context.selection().subscribe([this]() {
+        if (m_context.selection().hasSelection()) showInspector();
+    });
 
     m_projectDock = new ads::CDockWidget(tr("Project"));
     m_projectDock->setObjectName(QStringLiteral("Project"));
     m_projectPanel = new ProjectPanel(m_context, m_projectDock);
     m_projectDock->setWidget(m_projectPanel, ads::CDockWidget::ForceNoScrollArea);
     connect(m_projectPanel, &ProjectPanel::assetPathSelected, m_inspector, &InspectorPanel::inspectPath);
+    connect(m_projectPanel, &ProjectPanel::assetPathSelected, this, [this](const QString& path) {
+        if (!path.isEmpty()) showInspector();
+    });
+    connect(m_hierarchy, &HierarchyPanel::inspectSelectionRequested, this, &EditorWindow::showInspector);
     m_projectDock->setFeature(ads::CDockWidget::DockWidgetPinnable, true);
     m_dockManager->addDockWidgetTabToArea(m_projectDock, m_hierarchyDock->dockAreaWidget());
     connect(m_hierarchy, &HierarchyPanel::frameSelectionRequested, this, [this]() {

@@ -195,6 +195,10 @@ HierarchyPanel::HierarchyPanel(EditorWorkspaceContext& context, QWidget* parent)
     layout->addWidget(m_tree);
 
     connect(m_tree, &QTreeWidget::itemSelectionChanged, this, &HierarchyPanel::onTreeSelectionChanged);
+    connect(m_tree, &QTreeWidget::itemClicked, this, [this](QTreeWidgetItem*, int) {
+        onTreeSelectionChanged();
+        emit inspectSelectionRequested();
+    });
     connect(m_tree, &QTreeWidget::itemChanged, this, &HierarchyPanel::onItemEdited);
     connect(m_tree, &QTreeWidget::itemDoubleClicked, this, [this](QTreeWidgetItem*, int) {
         emit frameSelectionRequested();

@@ -135,9 +135,7 @@ protected:
                 continue;
             }
             urls.append(QUrl::fromLocalFile(path));
-            if (!guid.isEmpty()) {
-                entries << guid << path;
-            }
+            entries << (guid.isEmpty() ? QStringLiteral("0") : guid) << path;
         }
         if (!entries.isEmpty()) {
             data->setData("application/x-cakery-asset", entries.join('\n').toUtf8());
@@ -236,9 +234,7 @@ protected:
                 continue;
             }
             urls.append(QUrl::fromLocalFile(path));
-            if (!guid.isEmpty()) {
-                entries << guid << path;
-            }
+            entries << (guid.isEmpty() ? QStringLiteral("0") : guid) << path;
         }
         if (!entries.isEmpty()) {
             data->setData("application/x-cakery-asset", entries.join('\n').toUtf8());
@@ -582,6 +578,23 @@ ProjectPanel::ProjectPanel(EditorWorkspaceContext& context, QWidget* parent)
     });
 
     connect(m_tree, &QTreeWidget::itemDoubleClicked, this, &ProjectPanel::onDocumentDoubleClicked);
+    connect(m_tree, &QTreeWidget::itemClicked, this, [this](QTreeWidgetItem* item, int) {
+        if (!item) return;
+        const bool single = m_tree->selectedItems().size() == 1;
+        const UInt64 guid = item->data(0, Qt::UserRole + 1).toBool()
+            ? 0 : item->data(0, Qt::UserRole + 3).toULongLong();
+        if (single && guid != 0) m_context.selection().setAsset(guid);
+        else m_context.selection().clear();
+        emit assetPathSelected(single ? item->data(0, Qt::UserRole).toString() : QString());
+    });
+    connect(m_assetGrid, &QListWidget::itemClicked, this, [this](QListWidgetItem* item) {
+        if (!item) return;
+        const bool single = m_assetGrid->selectedItems().size() == 1;
+        const UInt64 guid = item->data(Qt::UserRole + 1).toULongLong();
+        if (single && guid != 0) m_context.selection().setAsset(guid);
+        else m_context.selection().clear();
+        emit assetPathSelected(single ? item->data(Qt::UserRole).toString() : QString());
+    });
     connect(m_tree, &QTreeWidget::itemSelectionChanged, this, [this]() {
         if (m_tree->selectedItems().isEmpty()) {
             m_context.selection().clear();

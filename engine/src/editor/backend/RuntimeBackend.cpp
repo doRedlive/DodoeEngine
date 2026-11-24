@@ -706,7 +706,7 @@ bool RuntimeBackend::handleCommand(const CameraModeCommand& command)
 
 bool RuntimeBackend::handleCommand(const SceneImportAssetCommand& command)
 {
-    if (command.paths.empty()) {
+    if (command.paths.empty() || m_playState != "edit" || !m_booted) {
         return false;
     }
     const Vector3f worldPos = ScreenToWorldDropPosition(m_camera.get(), command.x, command.y);
@@ -868,6 +868,8 @@ bool RuntimeBackend::importDroppedAsset(const String& assetPath, const Json& pos
     if (name.empty() || lowerExt.empty()) {
         return false;
     }
+    if (lowerExt == ".doscn") return m_session->openDocument(absStr);
+    if (!m_session->documentModel().hasDocument()) return false;
 
     auto& resourceManager = ResourceManager::Self();
     auto* assetManager = resourceManager.getAssetManager();
@@ -889,7 +891,7 @@ bool RuntimeBackend::importDroppedAsset(const String& assetPath, const Json& pos
                 m_session->selection().set(static_cast<UInt64>(created));
             }
         }
-        return true;
+        return executed != nullptr;
     }
 
     if (lowerExt == ".tmj") {
@@ -909,7 +911,7 @@ bool RuntimeBackend::importDroppedAsset(const String& assetPath, const Json& pos
                 m_session->selection().set(static_cast<UInt64>(created));
             }
         }
-        return true;
+        return executed != nullptr;
     }
 
     if (lowerExt == ".prefab") {
@@ -925,10 +927,6 @@ bool RuntimeBackend::importDroppedAsset(const String& assetPath, const Json& pos
             }
         }
         return executed != nullptr;
-    }
-
-    if (lowerExt == ".doscn") {
-        return openDocument(absStr);
     }
 
     const ObjectID imported = assetManager->ensureImported(String(absStr));
@@ -957,7 +955,7 @@ bool RuntimeBackend::importDroppedAsset(const String& assetPath, const Json& pos
                 m_session->selection().set(created);
             }
         }
-        return true;
+        return executed != nullptr;
     }
 
     if (lowerExt == ".png" || lowerExt == ".jpg" || lowerExt == ".jpeg" ||
@@ -986,10 +984,10 @@ bool RuntimeBackend::importDroppedAsset(const String& assetPath, const Json& pos
                 m_session->selection().set(created);
             }
         }
-        return true;
+        return executed != nullptr;
     }
 
-    return true;
+    return false;
 }
 
 void RuntimeBackend::setEventCallback(std::function<void(const BackendEventMessage&)> callback)
