@@ -1253,7 +1253,7 @@ namespace dodoe {
         std::map<String, DynamicArray<String>> groups;
         for (const String& path : actions) {
             const size_t slash = path.find('/');
-            const String top = (slash == String::npos) ? path : path.substr(0, slash);
+            const String top = (slash == String::npos) ? path : String(path.substr(0, slash));
             groups[top].push_back(path);
         }
 
@@ -1261,7 +1261,7 @@ namespace dodoe {
             if (ImGui::TreeNode(top.c_str())) {
                 for (const String& path : subpaths) {
                     const size_t slash = path.find('/');
-                    const String label = (slash == String::npos) ? path : path.substr(slash + 1);
+                    const String label = (slash == String::npos) ? path : String(path.substr(slash + 1));
                     if (ImGui::MenuItem(label.c_str())) {
                         String error;
                         if (script_system->invokeToolAction(path, error)) {
