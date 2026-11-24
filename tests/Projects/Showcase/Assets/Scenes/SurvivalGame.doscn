@@ -1,0 +1,38 @@
+{
+    "m_entities": [
+        {
+            "m_managed_components": [
+                {
+                    "m_component": "{\"arenaRadius\":160,\"cameraZoom\":4.5,\"maxEnemies\":180,\"maxPickups\":250,\"maxProjectiles\":160,\"randomSeed\":0,\"runDuration\":600,\"spawnAspectRatio\":2.4}",
+                    "m_type_name": "Showcase.SurvivalGame"
+                },
+                {
+                    "m_component": "{\"testBoolValue\":false,\"testFloatValue\":10,\"testIntValue\":100,\"testIntValue2\":10}",
+                    "m_type_name": "GameController"
+                }
+            ],
+            "m_name": "SurvivalGameController",
+            "m_native_components": [
+                {
+                    "m_component": "{\"id\":3279964425084089039,\"name\":\"SurvivalGameController\"}",
+                    "m_type_name": "IDComponent"
+                },
+                {
+                    "m_component": "{\"tag\":\"default\"}",
+                    "m_type_name": "TagComponent"
+                },
+                {
+                    "m_component": "{\"position\":[0.0,0.0,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
+                    "m_type_name": "TransformComponent"
+                },
+                {
+                    "m_component": "{\"active_self\":true}",
+                    "m_type_name": "ActiveComponent"
+                }
+            ],
+            "m_parent": 0,
+            "m_uuid": 3279964425084089039
+        }
+    ],
+    "m_name": "SurvivalGame"
+}

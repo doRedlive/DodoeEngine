@@ -1,0 +1,53 @@
+{
+    "m_entities": [
+        {
+            "m_managed_components": [],
+            "m_name": "Main Camera",
+            "m_native_components": [
+                {
+                    "m_component": "{\"tag\":\"PrimaryCamera\"}",
+                    "m_type_name": "TagComponent"
+                },
+                {
+                    "m_component": "{\"active_self\":true}",
+                    "m_type_name": "ActiveComponent"
+                },
+                {
+                    "m_component": "{\"position\":[0.0,0.0,10.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
+                    "m_type_name": "TransformComponent"
+                },
+                {
+                    "m_component": "{\"aspect_ratio\":1.7777777777777777,\"background\":[0.15,0.16,0.2,1.0],\"far_plane\":1000.0,\"fov\":60.0,\"near_plane\":0.01,\"type\":2,\"zoom\":1.0}",
+                    "m_type_name": "CameraComponent"
+                }
+            ],
+            "m_parent": 0,
+            "m_uuid": 1
+        },
+        {
+            "m_managed_components": [],
+            "m_name": "Directional Light",
+            "m_native_components": [
+                {
+                    "m_component": "{\"tag\":\"default\"}",
+                    "m_type_name": "TagComponent"
+                },
+                {
+                    "m_component": "{\"active_self\":true}",
+                    "m_type_name": "ActiveComponent"
+                },
+                {
+                    "m_component": "{\"position\":[0.0,3.0,0.0],\"rotation\":[-45.0,-30.0,0.0],\"scale\":[1.0,1.0,1.0]}",
+                    "m_type_name": "TransformComponent"
+                },
+                {
+                    "m_component": "{\"color\":[1.0,1.0,1.0,1.0],\"intensity\":1.0}",
+                    "m_type_name": "DirectionalLightComponent"
+                }
+            ],
+            "m_parent": 0,
+            "m_uuid": 2
+        }
+    ],
+    "m_name": "NewTest"
+}

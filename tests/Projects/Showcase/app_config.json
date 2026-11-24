@@ -13,7 +13,7 @@
         "enable_gpu_driven": false,
         "enable_single_thread": true,
         "msaa_sample_count": 4,
-        "pipeline": 3,
+        "pipeline": 5,
         "present_mode": 1,
         "windowless": false
     },

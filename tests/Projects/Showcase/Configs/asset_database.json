@@ -106,6 +106,20 @@
             "tags": [],
             "type": "Texture"
         },
+        "10879368760866318272": {
+            "asset_file_mtime": 0,
+            "asset_id": 10879368760866318272,
+            "dependencies": [],
+            "import_signature": 0,
+            "is_builtin": false,
+            "meta_file_mtime": 13439808054,
+            "name": "NewTest",
+            "source_file_mtime": 0,
+            "source_path": "Scenes/NewTest.doscn",
+            "sub_object_id": 0,
+            "tags": [],
+            "type": "Scene"
+        },
         "11210838599060231734": {
             "asset_file_mtime": 0,
             "asset_id": 11210838599060231734,
@@ -497,6 +511,20 @@
             "tags": [],
             "type": "Scene"
         },
+        "3274901504644243459": {
+            "asset_file_mtime": 0,
+            "asset_id": 3274901504644243459,
+            "dependencies": [],
+            "import_signature": 0,
+            "is_builtin": false,
+            "meta_file_mtime": 13439289821,
+            "name": "SurvivalGame",
+            "source_file_mtime": 0,
+            "source_path": "Scenes/SurvivalGame.doscn",
+            "sub_object_id": 0,
+            "tags": [],
+            "type": "Scene"
+        },
         "3997684031948769740": {
             "asset_file_mtime": 0,
             "asset_id": 3997684031948769740,
@@ -598,20 +626,6 @@
             "sub_object_id": 0,
             "tags": [],
             "type": "Material"
-        },
-        "5539338663531488450": {
-            "asset_file_mtime": 0,
-            "asset_id": 5539338663531488450,
-            "dependencies": [],
-            "import_signature": 0,
-            "is_builtin": false,
-            "meta_file_mtime": 13438868360,
-            "name": "New",
-            "source_file_mtime": 0,
-            "source_path": "Scenes/New.doscn",
-            "sub_object_id": 0,
-            "tags": [],
-            "type": "Scene"
         },
         "5891956434921870500": {
             "asset_file_mtime": 0,

@@ -13,7 +13,7 @@
                     "m_type_name": "TagComponent"
                 },
                 {
-                    "m_component": "{\"position\":[11.295049667358398,6.402263641357422,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
+                    "m_component": "{\"position\":[11.236024856567383,6.402263641357422,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
                     "m_type_name": "TransformComponent"
                 },
                 {
@@ -21,7 +21,7 @@
                     "m_type_name": "ActiveComponent"
                 },
                 {
-                    "m_component": "{\"color\":[1.0,1.0,1.0,1.0],\"depth\":0.0,\"flip\":false,\"pivot\":[0.0,0.0],\"sprite\":{\"asset_id\":2024587167002179841,\"sub_object_id\":1}}",
+                    "m_component": "{\"color\":[0.5058823823928833,0.9098039269447327,1.0,1.0],\"depth\":0.0,\"flip\":false,\"pivot\":[0.0,0.0],\"sprite\":{\"asset_id\":2024587167002179841,\"sub_object_id\":1}}",
                     "m_type_name": "SpriteRendererComponent"
                 }
             ],
