@@ -228,6 +228,16 @@ bool EditorSession::saveDocument(const String& documentPath)
     return m_documentModel.save(target);
 }
 
+bool EditorSession::setStartScene(const String& path)
+{
+    return m_backend && m_backend->setStartScene(path);
+}
+
+String EditorSession::startScenePath() const
+{
+    return m_backend ? m_backend->startScenePath() : String();
+}
+
 bool EditorSession::execute(EditorOperation command)
 {
     if (!m_backend || (m_state != EditorSessionState::Ready &&

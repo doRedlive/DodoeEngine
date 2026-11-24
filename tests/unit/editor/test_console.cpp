@@ -276,4 +276,29 @@ TEST(AssetFileOperations, RenameRejectsExistingDestinationWithoutChangingSource)
     EXPECT_TRUE(std::filesystem::exists(cakery::AssetFileOperations::metaPath(source)));
 }
 
+TEST(EditorSession, StartScenePersistsRelativePathAndKeepsProjectMetadata) {
+    TemporaryAssetDirectory temporary;
+    const auto scenes = temporary.path / "Assets" / "Scenes";
+    std::filesystem::create_directories(scenes / "Levels");
+    const auto scene = scenes / "Levels" / "Main.doscn";
+    ASSERT_TRUE(cakery::EditorDocumentSerializer::save(cakery::EditorDocument{"Main", {}}, scene));
+    const auto projectFile = temporary.path / "Test.doproj";
+    const Json project = {{"Project", {{"Name", "Test"}, {"AssetDirectory", "Assets"},
+        {"StartSceneName", ""}, {"CustomSetting", 42}}}, {"Extra", "preserved"}};
+    std::ofstream(projectFile) << project.dump();
+    auto session = MakeNullSession();
+    ASSERT_TRUE(session->openProject({temporary.path.string(), projectFile.string()}));
+    ASSERT_TRUE(session->setStartScene(scene.string()));
+    Json saved;
+    std::ifstream(projectFile) >> saved;
+    EXPECT_EQ(saved["Project"]["StartSceneName"], "Levels/Main");
+    EXPECT_EQ(saved["Project"]["CustomSetting"], 42);
+    EXPECT_EQ(saved["Extra"], "preserved");
+    EXPECT_EQ(std::filesystem::path(session->startScenePath()).lexically_normal(), scene.lexically_normal());
+    const auto outside = temporary.path / "Outside.doscn";
+    ASSERT_TRUE(cakery::EditorDocumentSerializer::save(cakery::EditorDocument{"Outside", {}}, outside));
+    EXPECT_FALSE(session->setStartScene(outside.string()));
+    EXPECT_EQ(std::filesystem::path(session->startScenePath()).lexically_normal(), scene.lexically_normal());
+}
+
 } // namespace

@@ -271,6 +271,30 @@ void EditorWindow::createMenus()
     });
 
     file->addSeparator();
+    auto* chooseStartScene = file->addAction(tr("Set Start Scene..."));
+    connect(chooseStartScene, &QAction::triggered, this, [this]() {
+        const QString current = ToQString(m_context.session().startScenePath());
+        const QString path = QFileDialog::getOpenFileName(this, tr("Set Start Scene"),
+            current.isEmpty() ? ToQString((m_context.session().assetRoot() / "Scenes").string()) : current,
+            tr("Dodoe Scene (*.doscn)"));
+        if (path.isEmpty()) return;
+        if (!m_context.session().setStartScene(ToDodoeString(path))) {
+            QMessageBox::warning(this, tr("Set Start Scene"),
+                tr("Choose a saved scene inside this project's Assets/Scenes folder while in Edit mode."));
+        } else statusBar()->showMessage(tr("Start scene: %1").arg(path), 5000);
+    });
+    auto* useCurrentScene = file->addAction(tr("Use Current Scene as Start Scene"));
+    connect(useCurrentScene, &QAction::triggered, this, [this]() {
+        const auto& model = m_context.documentModel();
+        if (!model.hasDocument() || model.path().empty()
+            || !m_context.session().setStartScene(String(model.path().string()))) {
+            QMessageBox::warning(this, tr("Set Start Scene"),
+                tr("Save the current scene inside Assets/Scenes first, then set it as the start scene in Edit mode."));
+            return;
+        }
+        statusBar()->showMessage(tr("Start scene: %1").arg(ToQString(model.path().string())), 5000);
+    });
+    file->addSeparator();
     auto* back = file->addAction(tr("Return to Project Manager"));
     connect(back, &QAction::triggered, this, &EditorWindow::returnToProjectManagerRequested);
 

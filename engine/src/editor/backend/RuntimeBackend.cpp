@@ -56,6 +56,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
+#include <fstream>
 #include <sstream>
 #include <thread>
 
@@ -477,6 +478,62 @@ String RuntimeBackend::startScenePath() const
     }
     return String((Project::AssetDirectory() / "Scenes" /
             (active_project->config().start_scene_name + ".doscn")).string());
+}
+
+bool RuntimeBackend::setStartScene(const String& path)
+{
+    const auto project = Project::ActiveProject();
+    if (!project || m_playState != "edit") return false;
+    std::error_code ec;
+    const FsPath scene = std::filesystem::weakly_canonical(FsPath(path), ec);
+    if (ec || !std::filesystem::is_regular_file(scene, ec)) return false;
+    const FsPath scenes = std::filesystem::weakly_canonical(Project::AssetDirectory() / "Scenes", ec);
+    if (ec) return false;
+    FsPath relative = std::filesystem::relative(scene, scenes, ec);
+    if (ec || relative.empty() || relative.is_absolute()) return false;
+    for (const auto& part : relative) if (part == "..") return false;
+    String extension = relative.extension().string();
+    std::transform(extension.begin(), extension.end(), extension.begin(),
+        [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+    if (extension != ".doscn") return false;
+    relative.replace_extension();
+    const String name = relative.generic_string();
+    const auto& projectPath = project->config().project_path;
+    if (projectPath.empty()) return false;
+    std::ifstream source(projectPath, std::ios::binary);
+    if (!source) return false;
+    Json data = Json::parse(source, nullptr, false);
+    source.close();
+    if (!data.is_object() || !data.contains("Project") || !data["Project"].is_object()) return false;
+    data["Project"]["StartSceneName"] = name;
+    FsPath temporary = projectPath;
+    temporary += ".start-scene.tmp";
+    FsPath backup = projectPath;
+    backup += ".start-scene.bak";
+    if (std::filesystem::exists(temporary, ec) || std::filesystem::exists(backup, ec)) return false;
+    std::ofstream file(temporary, std::ios::binary | std::ios::trunc);
+    if (!file) return false;
+    file << data.dump(4) << '\n';
+    file.close();
+    if (!file) {
+        std::filesystem::remove(temporary, ec);
+        return false;
+    }
+    std::filesystem::rename(projectPath, backup, ec);
+    if (ec) {
+        std::filesystem::remove(temporary, ec);
+        return false;
+    }
+    std::filesystem::rename(temporary, projectPath, ec);
+    if (ec) {
+        std::error_code rollbackError;
+        std::filesystem::rename(backup, projectPath, rollbackError);
+        std::filesystem::remove(temporary, rollbackError);
+        return false;
+    }
+    std::filesystem::remove(backup, ec);
+    project->config().start_scene_name = name;
+    return true;
 }
 
 bool RuntimeBackend::openDocument(const String& documentId)

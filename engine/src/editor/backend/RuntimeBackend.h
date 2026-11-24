@@ -45,6 +45,7 @@ public:
     bool openProject(const ProjectDescriptor& project);
     bool openDocument(const String& documentId);
     String startScenePath() const;
+    bool setStartScene(const String& path);
     bool execute(const EditorOperation& command);
     bool inspectComponent(const String& typeName,
                           DynamicArray<InspectorFieldMetadata>& fields) const;
