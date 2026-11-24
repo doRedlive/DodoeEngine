@@ -28,7 +28,6 @@ void main()
     {
         vec2 safe_viewport_size = max(u_ViewportSize, vec2(1.0));
         vec2 scene_uv = (frag_pos - u_ViewportPos) / safe_viewport_size;
-        scene_uv.y = 1.0 - scene_uv.y;
         vec4 scene_color = texture(sampler2D(u_SceneTexture, u_TextureSampler), clamp(scene_uv, vec2(0.0), vec2(1.0)));
         o_Color = mix(scene_color, imgui_color, imgui_color.a);
     }

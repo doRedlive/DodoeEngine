@@ -155,7 +155,7 @@ namespace dodoe {
             return false;
         }
 
-        const ViewMeshShaderData view_data{Math::FlipClipSpaceY(view.getViewProjectionMatrix())};
+        const ViewMeshShaderData view_data{view.getViewProjectionMatrix()};
         m_command_list->writeBuffer(m_view_cb.Get(), &view_data, sizeof(view_data));
 
         DynamicArray<UInt32> instance_prefix(mesh_ext->visible_primitives.size() + 1, 0);

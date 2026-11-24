@@ -19,12 +19,12 @@ namespace dodoe {
             return Vector4f(normal / length, plane.w / length);
         }
 
-        std::array<Vector4f, 6> ExtractFrustumPlanes(const Matrix4f& view_projection) {
+        StaticArray<Vector4f, 6> ExtractFrustumPlanes(const Matrix4f& view_projection) {
             const Vector4f row0(view_projection[0][0], view_projection[1][0], view_projection[2][0], view_projection[3][0]);
             const Vector4f row1(view_projection[0][1], view_projection[1][1], view_projection[2][1], view_projection[3][1]);
             const Vector4f row2(view_projection[0][2], view_projection[1][2], view_projection[2][2], view_projection[3][2]);
             const Vector4f row3(view_projection[0][3], view_projection[1][3], view_projection[2][3], view_projection[3][3]);
-            return std::array<Vector4f, 6>{
+            return StaticArray<Vector4f, 6>{
                 NormalizePlane(row3 + row0),
                 NormalizePlane(row3 - row0),
                 NormalizePlane(row3 + row1),

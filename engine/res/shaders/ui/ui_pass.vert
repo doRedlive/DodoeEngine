@@ -25,10 +25,10 @@ layout(set = DOE_SET_VIEW, binding = DOE_VIEW_BINDING_CONSTANTS) uniform UIVP
 vec4 unpackRGBA8(uint packed)
 {
     return vec4(
-        float((packed >> 0u)  & 0xFFu) / 255.0,
-        float((packed >> 8u)  & 0xFFu) / 255.0,
+        float((packed >> 24u) & 0xFFu) / 255.0,
         float((packed >> 16u) & 0xFFu) / 255.0,
-        float((packed >> 24u) & 0xFFu) / 255.0
+        float((packed >> 8u)  & 0xFFu) / 255.0,
+        float((packed >> 0u)  & 0xFFu) / 255.0
     );
 }
 

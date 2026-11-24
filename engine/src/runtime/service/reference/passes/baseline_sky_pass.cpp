@@ -120,7 +120,7 @@ namespace dodoe {
         auto binding_set = m_device->createBindingSet(pass_desc, m_binding_layout.Get());
 
         SkyConstantBuffer cb_data{};
-        cb_data.inv_view_projection = Math::Inverse(Math::FlipClipSpaceY(view.getViewProjectionMatrix()));
+        cb_data.inv_view_projection = Math::Inverse(view.getViewProjectionMatrix());
         m_command_list->writeBuffer(m_sky_cb.Get(), &cb_data, sizeof(cb_data));
 
         GfxGraphicsState graphics_state;

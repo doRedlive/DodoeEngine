@@ -214,7 +214,7 @@ namespace dodoe {
         RenderFrameCounters::Self().addBarrier(); m_command_list->commitBarriers();
         m_command_list->writeBuffer(m_instance_buffer.Get(), instances.data(),
             instances.size() * sizeof(SpriteInstance));
-        const Matrix4f view_projection = Math::FlipClipSpaceY(view.getViewProjectionMatrix());
+        const Matrix4f view_projection = view.getViewProjectionMatrix();
         m_command_list->writeBuffer(m_vp_buffer.Get(), &view_projection, sizeof(view_projection));
 
         m_command_list->setBufferState(m_instance_buffer.Get(), GfxResourceStates::VertexBuffer);

@@ -42,10 +42,10 @@ void main()
 
     v_UV = mix(uvMin, uvMax, uv);
     v_Color = vec4(
-        float((packedColor >> 0u) & 0xFFu) / 255.0,
-        float((packedColor >> 8u) & 0xFFu) / 255.0,
+        float((packedColor >> 24u) & 0xFFu) / 255.0,
         float((packedColor >> 16u) & 0xFFu) / 255.0,
-        float((packedColor >> 24u) & 0xFFu) / 255.0);
+        float((packedColor >> 8u) & 0xFFu) / 255.0,
+        float((packedColor >> 0u) & 0xFFu) / 255.0);
     v_TexIndex = texIndex;
     gl_Position = u_ViewProjection * vec4(worldPosition, 0.0, 1.0);
 }

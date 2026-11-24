@@ -305,9 +305,9 @@ namespace dodoe {
             ? Vector2f(taa_extension->jitter_ndc.x * 0.5f, taa_extension->jitter_ndc.y * 0.5f)
             : Vector2f(0.0f, 0.0f);
         ViewMeshShaderData view_data{};
-        view_data.view_projection = Math::FlipClipSpaceY(view.getViewProjectionMatrix());
+        view_data.view_projection = view.getViewProjectionMatrix();
         view_data.prev_view_projection = m_has_prev_frame
-            ? Math::FlipClipSpaceY(m_prev_unjittered_view_projection)
+            ? m_prev_unjittered_view_projection
             : view_data.view_projection;
         view_data.prev_jitter_uv = Vector4f(m_prev_jitter_uv.x, m_prev_jitter_uv.y, 0.0f, 0.0f);
         m_command_list->writeBuffer(m_view_cb.Get(), &view_data, sizeof(view_data));

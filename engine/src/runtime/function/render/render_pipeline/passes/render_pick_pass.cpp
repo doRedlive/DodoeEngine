@@ -54,7 +54,7 @@ namespace dodoe {
 
         UInt64 RaycastSprites(const RenderView& view, Float px, Float py) {
             const auto* sprite_ext = view.getExtension<SpriteViewExtension>();
-            if (sprite_ext->visible_sprites.empty()) {
+            if (!sprite_ext || sprite_ext->visible_sprites.empty()) {
                 return 0;
             }
             const auto vp = view.getViewportRect();

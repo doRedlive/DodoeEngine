@@ -115,17 +115,17 @@ namespace dodoe {
 	        graph_imports.freeze();
 
 	        RenderGraphBuilder graph{};
-	        const RenderPassBuildContext build_ctx{
+	        const RenderPassBuildContext build_ctx {
 	            view, &graph_imports, m_gfx_context, m_shared_render_service, &scene
 	        };
 	        for (auto* pass : m_ordered_passes) {
 	            pass->build(graph, build_ctx);
 	        }
-        graph.compile();
+			graph.compile();
 #if defined(DODOE_DEBUG_ENABLED) && defined(DODOE_IMGUI_ENABLED)
-        RenderGraphDebug::Publish(graph.graph());
+			RenderGraphDebug::Publish(graph.graph());
 #endif
-        graphs.push_back(std::move(graph));
+			graphs.push_back(std::move(graph));
 	    }
 
 	    DO_PROFILE_MARK("BaseRenderer::buildOrderedPasses.executeGraphs", "frame");

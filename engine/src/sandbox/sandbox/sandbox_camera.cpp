@@ -108,8 +108,7 @@ namespace sandbox {
 
     dodoe::Matrix4f SandboxCamera::projection() const {
         const float aspect = (m_vpH > 0.0f) ? (m_vpW / m_vpH) : 1.0f;
-        auto proj = glm::perspective(glm::radians(m_fov), aspect, 0.1f, 10000.0f);
-        return dodoe::Math::FlipClipSpaceY(proj);
+        return glm::perspective(glm::radians(m_fov), aspect, 0.1f, 10000.0f);
     }
 
 } // namespace sandbox

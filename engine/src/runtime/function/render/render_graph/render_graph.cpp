@@ -135,9 +135,11 @@ namespace dodoe {
                 DO_ASSERT(slot.load_op != LoadOp::Load || initialized[slot.texture.index],
                     "RenderGraph: Load requires initialized color contents");
             for (const auto& access : pass->getAccesses()) {
-                if (access.access_type == RenderGraphAccessType::Read)
+                if (access.access_type == RenderGraphAccessType::Read) {
                     DO_ASSERT(initialized[access.resource_index], "RenderGraph: resource read before its first write");
-                else initialized[access.resource_index] = true;
+                } else {
+                    initialized[access.resource_index] = true;
+                }
             }
         }
     }
