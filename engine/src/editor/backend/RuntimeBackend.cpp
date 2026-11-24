@@ -1297,7 +1297,8 @@ bool RuntimeBackend::queryRenderSettings(Json& out) const
 
 void RuntimeBackend::requestSceneSurfaceResize(const ViewportMetrics& metrics)
 {
-    if (metrics.logicalWidth < 1 || metrics.logicalHeight < 1) {
+    if (metrics.logicalWidth < 1 || metrics.logicalHeight < 1
+        || metrics.pixelWidth < 1 || metrics.pixelHeight < 1) {
         return;
     }
     m_pending = metrics;
@@ -1664,6 +1665,11 @@ void RuntimeBackend::applyPendingMetrics()
     m_sceneTarget->setLogicalSize(Vector2f(static_cast<float>(logicalW), static_cast<float>(logicalH)));
     m_sceneTarget->resize(Vector2i(logicalW, logicalH), Vector2i(pixelW, pixelH));
     m_camera->setViewportSize(static_cast<float>(logicalW), static_cast<float>(logicalH));
+    m_surface.logicalWidth = logicalW;
+    m_surface.logicalHeight = logicalH;
+    m_surface.pixelWidth = pixelW;
+    m_surface.pixelHeight = pixelH;
+    m_surface.devicePixelRatio = m_pending.devicePixelRatio;
     m_hasPendingMetrics = false;
 }
 

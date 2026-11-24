@@ -237,18 +237,17 @@ namespace dodoe {
             return;
         }
 
-        Bool any_window_dirty = false;
         for (auto& entry : packet.frame.targets) {
             auto* target = entry.target;
             const auto& vp = target->getViewport();
             if (vp.getWindowSize().x != cur_window.x || vp.getWindowSize().y != cur_window.y ||
                 vp.getPixelSize().x != cur_pixel.x || vp.getPixelSize().y != cur_pixel.y) {
                 target->resize(cur_window, cur_pixel);
-                any_window_dirty = true;
             }
         }
 
-        if (any_window_dirty) {
+        const auto swapchain_extent = m_gfx->getSwapchainExtent2D();
+        if (swapchain_extent.x != cur_pixel.x || swapchain_extent.y != cur_pixel.y) {
             DO_PROFILE_SCOPE_CATEGORY("RenderSystem::resizeTargets", "swapchain");
             m_gfx->waitForIdle();
             m_frame_scheduler->retireCompletedFrames();
@@ -259,6 +258,7 @@ namespace dodoe {
             if (!m_gfx->recreateSwapchain(static_cast<UInt32>(cur_pixel.x),
                                           static_cast<UInt32>(cur_pixel.y))) {
                 DO_ERROR("RenderSystem failed to recreate swapchain on window resize.");
+                return;
             }
             pipeline->onResize(static_cast<UInt32>(cur_pixel.x),
                                static_cast<UInt32>(cur_pixel.y));

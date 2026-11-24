@@ -87,6 +87,7 @@ void SceneSurface::showEvent(QShowEvent* event)
 {
     QWidget::showEvent(event);
     attach();
+    publishMetrics();
     positionFpsLabel();
 }
 
@@ -228,6 +229,17 @@ void SceneSurface::focusOutEvent(QFocusEvent* event)
     setCursor(m_context.view().gizmoMode() == GizmoMode::None
         ? Qt::OpenHandCursor : Qt::ArrowCursor);
     QWidget::focusOutEvent(event);
+}
+
+bool SceneSurface::event(QEvent* event)
+{
+    const bool handled = QWidget::event(event);
+    if (event->type() == QEvent::ScreenChangeInternal
+#if QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
+        || event->type() == QEvent::DevicePixelRatioChange
+#endif
+    ) publishMetrics();
+    return handled;
 }
 
 void SceneSurface::dragEnterEvent(QDragEnterEvent* event)
