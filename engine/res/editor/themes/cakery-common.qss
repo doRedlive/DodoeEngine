@@ -2,6 +2,12 @@
    Colors follow the application palette; panels only specialize density. */
 QMainWindow[editorWorkspace="true"] > QWidget#editorTitleBar { border-bottom: 0; }
 
+ads--CTitleBarButton#dockAreaAutoHideButton {
+    qproperty-iconSize: 16px 16px;
+    border-radius: 4px;
+}
+ads--CTitleBarButton#dockAreaAutoHideButton:checked { background: palette(midlight); }
+
 /* The tab owns the close-button geometry; keep its hit target independent of
    the general toolbar button padding and minimum dimensions. */
 QTabWidget#scriptTabs QToolButton#scriptTabClose {

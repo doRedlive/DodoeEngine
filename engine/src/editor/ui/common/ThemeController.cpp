@@ -6,8 +6,13 @@
 
 #include "ui/common/QtStringInterop.h"
 #include "services/EditorResourceLocator.h"
+#include "ui/common/EditorIcons.h"
+
+#include <DockManager.h>
+#include <IconProvider.h>
 
 #include <QApplication>
+#include <QAbstractButton>
 #include <QAbstractItemView>
 #include <QAbstractSpinBox>
 #include <QColor>
@@ -117,6 +122,12 @@ void ThemeController::apply(const String& themeName)
     qApp->setPalette(palette);
 
     qApp->setStyleSheet(styleSheet);
+    const QIcon dockPinIcon = editorDockPinIcon();
+    ads::CDockManager::iconProvider().registerCustomIcon(ads::AutoHideIcon, dockPinIcon);
+    for (QWidget* widget : QApplication::allWidgets()) {
+        if (widget->objectName() != QStringLiteral("dockAreaAutoHideButton")) continue;
+        if (auto* button = qobject_cast<QAbstractButton*>(widget)) button->setIcon(dockPinIcon);
+    }
 }
 
 } // namespace cakery

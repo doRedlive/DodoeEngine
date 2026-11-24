@@ -39,6 +39,8 @@ inline QColor editorIconAccent(const QString& fileName)
     if (QStringList{"move-3d.svg", "scene.svg", "viewport-2d.svg", "viewport-3d.svg", "copy.svg"}.contains(fileName)) return QColor("#8be9fd");
     if (QStringList{"scale-3d.svg", "box.svg", "undo.svg", "redo.svg"}.contains(fileName)) return QColor("#ffb86c");
     if (QStringList{"grid.svg", "material.svg"}.contains(fileName)) return QColor("#bd93f9");
+    if (fileName == QStringLiteral("pin.svg")) return QColor("#bfbfd2");
+    if (fileName == QStringLiteral("pin-auto-hide.svg")) return QColor("#bd93f9");
     if (fileName == QStringLiteral("trash.svg")) return QColor("#ff5555");
     return QColor("#f8f8f2");
 }
@@ -82,6 +84,21 @@ inline QIcon editorThemedIcon(const QString& fileName)
     if (tinted.isNull()) return source;
     cache.insert(cacheKey, tinted);
     return tinted;
+}
+
+inline QIcon editorDockPinIcon()
+{
+    const QIcon docked = editorThemedIcon(QStringLiteral("pin.svg"));
+    const QIcon autoHidden = editorThemedIcon(QStringLiteral("pin-auto-hide.svg"));
+    QIcon icon;
+    for (const int pixels : {16, 20, 24, 32, 48, 64}) {
+        const QSize size(pixels, pixels);
+        for (const QIcon::Mode mode : {QIcon::Normal, QIcon::Active, QIcon::Selected, QIcon::Disabled}) {
+            icon.addPixmap(docked.pixmap(size, mode), mode, QIcon::Off);
+            icon.addPixmap(autoHidden.pixmap(size, mode), mode, QIcon::On);
+        }
+    }
+    return icon;
 }
 
 inline QIcon editorAssetIcon(const QString& type, const QString& path, bool directory = false)

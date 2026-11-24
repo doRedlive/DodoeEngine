@@ -161,8 +161,10 @@ EditorWindow::EditorWindow(EditorWorkspaceContext& context, QWidget* parent)
         ads::DockAreaMenuIcon, editorThemedIcon(QStringLiteral("chevron-down.svg")));
     ads::CDockManager::iconProvider().registerCustomIcon(
         ads::DockAreaCloseIcon, editorThemedIcon(QStringLiteral("x.svg")));
+    ads::CDockManager::iconProvider().registerCustomIcon(ads::AutoHideIcon, editorDockPinIcon());
     ads::CDockManager::setAutoHideConfigFlag(ads::CDockManager::AutoHideFeatureEnabled, true);
     ads::CDockManager::setAutoHideConfigFlag(ads::CDockManager::DockAreaHasAutoHideButton, true);
+    ads::CDockManager::setAutoHideConfigFlag(ads::CDockManager::AutoHideButtonCheckable, true);
     ads::CDockManager::setAutoHideConfigFlag(ads::CDockManager::AutoHideCloseOnOutsideMouseClick, true);
     m_dockManager = new ads::CDockManager(this);
     m_dockManager->setContentsMargins(8, 8, 8, 8);
