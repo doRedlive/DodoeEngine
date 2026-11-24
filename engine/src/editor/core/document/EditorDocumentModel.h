@@ -39,7 +39,7 @@ public:
     bool insertEntity(Size_t index, const EditorEntity& entity);
     void replaceDocument(const EditorDocument& document);
     void restoreDocument(const EditorDocument& document, bool dirty);
-    void newScene(const String& name);
+    void newScene(const String& name, bool orthographic = false);
 
     bool addComponent(UInt64 uuid, const EditorComponent& component);
     bool insertComponent(UInt64 uuid, Size_t index, const EditorComponent& component);

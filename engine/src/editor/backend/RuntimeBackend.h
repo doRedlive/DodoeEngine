@@ -120,7 +120,7 @@ private:
     void rebuildHierarchy(dodoe::Scene& scene, const EditorDocument& document);
     void updateSceneOverlays();
     SceneGizmoContext sceneGizmoContext() const;
-    void pickAt(float screenX, float screenY);
+    void pickAt(float screenX, float screenY, bool includeMeshes = false);
     void requestPick(float screenX, float screenY);
     void setSelectedUuid(UInt64 uuid);
     bool importDroppedAsset(const String& assetPath, const Json& position);
@@ -143,6 +143,10 @@ private:
     Scope<AssetDatabase> m_assetDatabase;
     UInt64 m_selectedUuid = 0;
     UInt64 m_pick_sequence = 0;
+    bool m_pickPending = false;
+    unsigned m_pickFrames = 0;
+    float m_pickX = 0.0f;
+    float m_pickY = 0.0f;
     bool m_pickToggle = false;
     bool m_pickAdd = false;
     SceneGizmoController m_sceneGizmos;

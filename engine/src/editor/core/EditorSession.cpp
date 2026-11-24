@@ -1,6 +1,7 @@
 // do@Redlive
 
 #include "dopch.h"
+#include "core/document/DefaultScene.h"
 
 #include "EditorSession.h"
 
@@ -533,9 +534,8 @@ bool EditorSession::newScene(const FsPath& directory, const String& name)
         path = directory / (sceneName + " " + ToString(counter) + ".doscn");
         ++counter;
     }
-    EditorDocument blank;
-    blank.name = sceneName;
-    if (!EditorDocumentSerializer::save(blank, path)) {
+    const EditorDocument document = makeDefaultScene(sceneName, m_cameraMode == "2d");
+    if (!EditorDocumentSerializer::save(document, path)) {
         return false;
     }
     return openDocument(path.string().c_str());

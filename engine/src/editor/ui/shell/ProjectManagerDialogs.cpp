@@ -30,7 +30,7 @@ QVector<PmTemplate> pmTemplates()
 {
     return {
         {QStringLiteral("blank"), QStringLiteral("Blank Project"),
-         QStringLiteral("Empty scene with the default pipeline, build from scratch."),
+         QStringLiteral("Main camera, directional light and the default pipeline."),
          QStringLiteral("Minimal"), 0.3},
         {QStringLiteral("tps"), QStringLiteral("Third Person"),
          QStringLiteral("Character controller, animation blends and camera follow."),

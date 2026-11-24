@@ -27,7 +27,7 @@ const DynamicArray<ComponentTemplate>& ComponentTemplates()
         {"TransformComponent",
             {{"position", {0.0, 0.0, 0.0}}, {"rotation", {0.0, 0.0, 0.0}}, {"scale", {1.0, 1.0, 1.0}}}},
         {"CameraComponent",
-            {{"type", 0}, {"zoom", 1.0}, {"fov", 60.0}, {"near_plane", 0.01}, {"far_plane", 1000.0},
+            {{"type", 2}, {"zoom", 1.0}, {"fov", 60.0}, {"near_plane", 0.01}, {"far_plane", 1000.0},
              {"aspect_ratio", 16.0 / 9.0}, {"background", {1.0, 1.0, 1.0, 1.0}}}},
         {"SpriteRendererComponent",
             {{"sprite", {{"asset_id", 0}, {"sub_object_id", 0}}}, {"flip", false},

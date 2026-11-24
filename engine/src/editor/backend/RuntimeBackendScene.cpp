@@ -198,8 +198,14 @@ bool RuntimeBackend::reconcileScene(const EditorDocument& document)
         }
     }
 
+    const bool hasDocumentCamera = std::any_of(document.entities.begin(), document.entities.end(),
+        [](const EditorEntity& entity) {
+            return std::any_of(entity.nativeComponents.begin(), entity.nativeComponents.end(),
+                [](const EditorComponent& component) { return component.typeName == "CameraComponent"; });
+        });
     for (Entity sceneEntity : scene->getEntities()) {
-        if (sceneEntity.hasComponent<TagComponent>() &&
+        // Only retain the runtime fallback camera when the document has none.
+        if (!hasDocumentCamera && sceneEntity.hasComponent<TagComponent>() &&
             sceneEntity.getComponent<TagComponent>().tag == "PrimaryCamera") {
             continue;
         }

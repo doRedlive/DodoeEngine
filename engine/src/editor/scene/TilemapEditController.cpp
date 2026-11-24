@@ -411,6 +411,11 @@ bool TilemapEditController::queryState(const String& tilemapUuid, Json& out) con
 
 void TilemapEditController::emitEditMode(bool active)
 {
+    if (!active) {
+        m_paint->setActiveTilemap(UUID(0));
+        m_paint->setActiveLayer(UUID(0));
+        m_paint->clearHover();
+    }
     publish(BackendEventMessage{"tilemap_edit_mode", active ? "1" : "0"});
 }
 

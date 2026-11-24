@@ -318,13 +318,13 @@ void RegisterBuiltinCommands(CommandRegistry& registry) {
                                                          {"value", newVal}});
                }});
 
-    reg.add({"scene.new", "Create a new empty scene",
+    reg.add({"scene.new", "Create a new scene with default camera and lighting",
              "scene.new [name]",
              {{"name", "string", "Scene name", false}},
              true,
              [](EditorSession& session, const CommandArgs& args) -> CommandResult {
                  String name = args.named.value("name", args.positional.empty() ? "Untitled" : args.positional[0]);
-                 session.documentModel().newScene(name);
+                 session.documentModel().newScene(name, session.cameraMode() == "2d");
                  session.history().clear();
                  session.selection().clear();
                  session.notifyDocumentChanged();

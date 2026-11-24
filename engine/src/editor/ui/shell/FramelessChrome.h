@@ -6,6 +6,7 @@
 #include <QWidget>
 
 #include <QMessageBox>
+#include <functional>
 
 class QLabel;
 class QColor;
@@ -46,8 +47,10 @@ private:
 };
 
 void setupFramelessMessageBox(QMessageBox* messageBox);
-QColor selectEditorColor(const QColor& initial, QWidget* parent,
-                         const QString& title, bool showAlpha = false);
+QString requestEditorText(QWidget* parent, const QString& title, const QString& label,
+                          const QString& initial, bool* accepted);
+void selectEditorColor(const QColor& initial, QWidget* owner, const QString& title,
+                       std::function<void(const QColor&)> onSelected, bool showAlpha = false);
 ads::CFloatingDockContainer* floatingWindowAncestor(QObject* object);
 void applyWindowsFrameAttributes(QWidget* widget);
 

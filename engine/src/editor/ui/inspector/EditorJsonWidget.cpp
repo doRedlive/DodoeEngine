@@ -1033,22 +1033,22 @@ QWidget* EditorJsonWidget::buildColorField(const String& path, const Json& value
     hbox->addStretch();
     const bool hasAlpha = objectValue ? value.contains("a") : value.size() >= 4;
     connect(swatch, &QPushButton::clicked, this, [this, path, swatch, color, hasAlpha, objectValue](bool) {
-        const QColor picked = selectEditorColor(*color, swatch, tr("Select Color"), hasAlpha);
-        if (!picked.isValid()) {
-            return;
-        }
-        *color = picked;
-        swatch->setStyleSheet(SwatchStyle(*color));
-        Json array = objectValue
-            ? Json{{"r", picked.redF()}, {"g", picked.greenF()}, {"b", picked.blueF()}}
-            : Json::array({picked.redF(), picked.greenF(), picked.blueF()});
-        if (hasAlpha) {
-            if (objectValue) array["a"] = picked.alphaF();
-            else array.push_back(picked.alphaF());
-        }
-        valueAt(path) = array;
-        emit valueChanged();
-        emit fieldChanged(ToQString(path));
+        selectEditorColor(*color, swatch, tr("Select Color"),
+            [this, path, swatch, color, hasAlpha, objectValue](const QColor& picked) {
+                if (!picked.isValid()) return;
+                *color = picked;
+                swatch->setStyleSheet(SwatchStyle(*color));
+                Json array = objectValue
+                    ? Json{{"r", picked.redF()}, {"g", picked.greenF()}, {"b", picked.blueF()}}
+                    : Json::array({picked.redF(), picked.greenF(), picked.blueF()});
+                if (hasAlpha) {
+                    if (objectValue) array["a"] = picked.alphaF();
+                    else array.push_back(picked.alphaF());
+                }
+                valueAt(path) = array;
+                emit valueChanged();
+                emit fieldChanged(ToQString(path));
+            }, hasAlpha);
     });
     return container;
 }

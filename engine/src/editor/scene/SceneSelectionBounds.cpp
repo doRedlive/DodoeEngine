@@ -6,8 +6,13 @@
 #include "runtime/function/world/components/transform_component.h"
 #include "runtime/function/world/components/sprite_renderer_component.h"
 #include "runtime/function/world/components/mesh_renderer_component.h"
+#include "runtime/function/world/components/rect_renderer_component.h"
+#include "runtime/function/world/components/line_renderer_component.h"
+#include "runtime/function/world/components/circle_renderer_component.h"
 #include "runtime/function/render/mesh_draw/mesh.h"
 #include <array>
+#include <algorithm>
+#include <cmath>
 
 using namespace dodoe;
 namespace cakery {
@@ -24,7 +29,9 @@ Matrix4f localTransform(const TransformComponent& t) {
 Matrix4f sceneEntityParentTransform(Entity entity)
 {
     // Sprites currently use the flat XY transform in SpriteRendererSystem.
-    if (!entity || entity.hasComponent<SpriteRendererComponent>()) return Matrix4f(1.0f);
+    if (!entity || entity.hasComponent<SpriteRendererComponent>() ||
+        entity.hasComponent<RectRendererComponent>() || entity.hasComponent<LineRendererComponent>())
+        return Matrix4f(1.0f);
     std::array<const TransformComponent*, 256> chain{};
     Size_t count = 0;
     while (entity && entity.hasComponent<HierarchyComponent>() && count < chain.size()) {
@@ -41,6 +48,15 @@ Matrix4f sceneEntityTransform(Entity entity)
 {
     if (!entity || !entity.hasComponent<TransformComponent>()) return Matrix4f(1.0f);
     const auto& t = entity.getComponent<TransformComponent>();
+    if (entity.hasComponent<RectRendererComponent>() || entity.hasComponent<LineRendererComponent>()) {
+        // These renderer systems use flat XY coordinates and ignore parent/scale.
+        Matrix4f result = Math::Translate(Matrix4f(1.0f), Vector3f(t.position.x, t.position.y, 0.0f));
+        if (entity.hasComponent<LineRendererComponent>()) {
+            const auto& line = entity.getComponent<LineRendererComponent>();
+            return Math::Rotate(result, std::atan2(line.direction.y, line.direction.x), Vector3f(0, 0, 1));
+        }
+        return Math::Rotate(result, Math::Radians(t.rotation.z), Vector3f(0, 0, 1));
+    }
     if (entity.hasComponent<SpriteRendererComponent>()) {
         Matrix4f result = Math::Translate(Matrix4f(1.0f), Vector3f(t.position.x, t.position.y, 0.0f));
         result = Math::Rotate(result, Math::Radians(t.rotation.z), Vector3f(0, 0, 1));
@@ -59,6 +75,21 @@ SceneSelectionBounds sceneSelectionBounds(Entity entity)
         if (sprite && String(sprite->getObjectTypeName()) != "Sprite") sprite = nullptr;
         const Vector2f size = sprite ? sprite->getNaturalSize() : Vector2f(1.0f);
         result.minimum = Vector3f(-size.x * 0.5f, -size.y * 0.5f, 0.0f);
+        result.maximum = -result.minimum;
+        result.planar = result.hasGeometry = true;
+    } else if (entity.hasComponent<RectRendererComponent>()) {
+        const auto& rect = entity.getComponent<RectRendererComponent>();
+        result.minimum = Vector3f(-std::abs(rect.size.x) * 0.5f, -std::abs(rect.size.y) * 0.5f, 0.0f);
+        result.maximum = -result.minimum;
+        result.planar = result.hasGeometry = true;
+    } else if (entity.hasComponent<LineRendererComponent>()) {
+        const auto& line = entity.getComponent<LineRendererComponent>();
+        result.minimum = Vector3f(std::min(0.0f, line.length), -std::abs(line.thickness) * 0.5f, 0.0f);
+        result.maximum = Vector3f(std::max(0.0f, line.length), std::abs(line.thickness) * 0.5f, 0.0f);
+        result.planar = result.hasGeometry = true;
+    } else if (entity.hasComponent<CircleRendererComponent>()) {
+        const float radius = std::abs(entity.getComponent<CircleRendererComponent>().radius);
+        result.minimum = Vector3f(-radius, -radius, 0.0f);
         result.maximum = -result.minimum;
         result.planar = result.hasGeometry = true;
     } else if (entity.hasComponent<MeshRendererComponent>()) {

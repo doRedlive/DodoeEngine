@@ -4,6 +4,7 @@
 
 #include "core/EditorSession.h"
 #include "core/commands/EditorCommand.h"
+#include "core/document/DefaultScene.h"
 #include "core/document/EditorDocumentModel.h"
 #include "core/document/EditorDocumentSerializer.h"
 #include "core/console/CommandRegistry.h"
@@ -191,6 +192,55 @@ TEST(WorkflowTemplate, LibraryRoundTripInMemory) {
 
     const DynamicArray<String> names = library.names();
     EXPECT_TRUE(std::find(names.begin(), names.end(), "roundtrip") != names.end());
+}
+
+TEST(EditorDocument, FullWidthUuidsSurviveSceneSyncAndSaveRoundTrip) {
+    cakery::EditorDocumentModel model;
+    const UInt64 parent = model.createEntity("Parent", 0x8000000000000001ull);
+    const UInt64 child = model.createEntity("Child", 0xffffffffffffffffull);
+    ASSERT_TRUE(model.reparentEntity(child, parent));
+    const Json snapshot = cakery::EditorDocumentSerializer::toJson(model.document());
+    for (const auto& input : {snapshot, Json::parse(snapshot.dump())}) {
+        cakery::EditorDocument restored;
+        ASSERT_TRUE(cakery::EditorDocumentSerializer::fromJson(input, restored));
+        ASSERT_EQ(restored.entities.size(), 2u);
+        EXPECT_EQ(restored.entities[0].uuid, parent);
+        EXPECT_EQ(restored.entities[1].uuid, child);
+        EXPECT_EQ(restored.entities[1].parent, parent);
+    }
+}
+
+TEST(EditorDocument, RejectsNegativeAndZeroEntityIdsAndNegativeParents) {
+    auto document = cakery::makeDefaultScene("Test");
+    const Json valid = cakery::EditorDocumentSerializer::toJson(document);
+    for (const Int64 invalid : {-1ll, 0ll}) {
+        Json input = valid;
+        input["m_entities"][0]["m_uuid"] = invalid;
+        cakery::EditorDocument restored;
+        EXPECT_FALSE(cakery::EditorDocumentSerializer::fromJson(input, restored));
+    }
+    Json input = valid;
+    input["m_entities"][0]["m_parent"] = -1;
+    cakery::EditorDocument restored;
+    EXPECT_FALSE(cakery::EditorDocumentSerializer::fromJson(input, restored));
+}
+
+TEST(EditorDocument, DefaultScenesContainUsableCameras) {
+    for (bool orthographic : {false, true}) {
+        const auto document = cakery::makeDefaultScene("Main", orthographic);
+        cakery::EditorDocument restored;
+        ASSERT_TRUE(cakery::EditorDocumentSerializer::fromJson(
+            cakery::EditorDocumentSerializer::toJson(document), restored));
+        ASSERT_FALSE(restored.entities.empty());
+        bool foundCamera = false;
+        for (const auto& component : restored.entities.front().nativeComponents) {
+            if (component.typeName != "CameraComponent") continue;
+            foundCamera = true;
+            EXPECT_EQ(component.value["type"], orthographic ? 2 : 1);
+            EXPECT_GT(component.value["far_plane"].get<double>(), component.value["near_plane"].get<double>());
+        }
+        EXPECT_TRUE(foundCamera);
+    }
 }
 
 TEST(EditorDocument, ManagedComponentAddUndoRedoPreservesFieldsAndNativeComponents) {

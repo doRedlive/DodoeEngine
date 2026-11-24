@@ -122,14 +122,18 @@ bool EditorDocumentSerializer::fromJson(const Json& root, EditorDocument& outDoc
             }
             if ((entityJson.contains("m_parent") &&
                  !(entityJson["m_parent"].is_number_unsigned() || entityJson["m_parent"].is_number_integer())) ||
-                (entityJson.contains("m_parent") && entityJson["m_parent"].is_number_integer() &&
+                (entityJson.contains("m_parent") && !entityJson["m_parent"].is_number_unsigned() &&
+                 entityJson["m_parent"].is_number_integer() &&
                  entityJson["m_parent"].get<Int64>() < 0) ||
                 !ValidComponents(entityJson, "m_native_components") ||
                 !ValidComponents(entityJson, "m_managed_components")) {
                 return false;
             }
             EditorEntity entity;
-            if (entityJson["m_uuid"].is_number_integer() && entityJson["m_uuid"].get<Int64>() <= 0) {
+            // is_number_integer() also includes unsigned JSON numbers. Do not
+            // narrow a valid UUID with bit 63 set into a negative signed value.
+            if (!entityJson["m_uuid"].is_number_unsigned() &&
+                entityJson["m_uuid"].is_number_integer() && entityJson["m_uuid"].get<Int64>() <= 0) {
                 return false;
             }
             entity.uuid = entityJson["m_uuid"].get<UInt64>();

@@ -24,6 +24,8 @@
 #include <QHBoxLayout>
 #include <QIcon>
 #include <QLabel>
+#include <QDialogButtonBox>
+#include <QLineEdit>
 #include <QMouseEvent>
 #include <QPixmap>
 #include <QPushButton>
@@ -232,20 +234,58 @@ void setupFramelessMessageBox(QMessageBox* messageBox)
     applyWindowsFrameAttributes(messageBox);
 }
 
-QColor selectEditorColor(const QColor& initial, QWidget* parent,
-                         const QString& title, bool showAlpha)
+QString requestEditorText(QWidget* parent, const QString& title, const QString& label,
+                          const QString& initial, bool* accepted)
 {
-    QColorDialog dialog(parent);
-    dialog.setOption(QColorDialog::DontUseNativeDialog);
-    dialog.setOption(QColorDialog::ShowAlphaChannel, showAlpha);
-    dialog.setCurrentColor(initial);
+    QDialog dialog(parent);
     dialog.setWindowTitle(title);
     dialog.setProperty("editorWorkspace", true);
-    dialog.setObjectName(QStringLiteral("editorColorDialog"));
+    dialog.setProperty("editorDialog", true);
     dialog.setWindowFlags(Qt::Dialog | Qt::FramelessWindowHint);
     dialog.setAttribute(Qt::WA_StyledBackground, true);
-    dialog.layout()->setMenuBar(new FloatingWindowTitleBar(&dialog, false));
-    return dialog.exec() == QDialog::Accepted ? dialog.selectedColor() : QColor();
+    dialog.setMinimumWidth(360);
+    auto* root = new QVBoxLayout(&dialog);
+    root->setContentsMargins(0, 0, 0, 0);
+    root->setSpacing(0);
+    root->addWidget(new FloatingWindowTitleBar(&dialog, false));
+    auto* body = new QWidget(&dialog);
+    auto* content = new QVBoxLayout(body);
+    content->setContentsMargins(18, 16, 18, 18);
+    content->setSpacing(12);
+    content->addWidget(new QLabel(label, body));
+    auto* edit = new QLineEdit(initial, body);
+    content->addWidget(edit);
+    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, body);
+    content->addWidget(buttons);
+    root->addWidget(body);
+    QObject::connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    QObject::connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    edit->selectAll();
+    edit->setFocus();
+    const bool ok = dialog.exec() == QDialog::Accepted;
+    if (accepted) *accepted = ok;
+    return ok ? edit->text() : QString();
+}
+
+void selectEditorColor(const QColor& initial, QWidget* owner, const QString& title,
+                       std::function<void(const QColor&)> onSelected, bool showAlpha)
+{
+    // A property editor can be rebuilt while the dialog is open. Keep the dialog
+    // on the window and bind delivery to the original editor's lifetime.
+    auto* dialog = new QColorDialog(initial, owner ? owner->window() : nullptr);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setOption(QColorDialog::DontUseNativeDialog);
+    dialog->setOption(QColorDialog::ShowAlphaChannel, showAlpha);
+    dialog->setWindowTitle(title);
+    dialog->setProperty("editorWorkspace", true);
+    dialog->setObjectName(QStringLiteral("editorColorDialog"));
+    dialog->setWindowFlags(Qt::Dialog | Qt::FramelessWindowHint);
+    dialog->setAttribute(Qt::WA_StyledBackground, true);
+    dialog->ensurePolished();
+    dialog->layout()->setMenuBar(new FloatingWindowTitleBar(dialog, false));
+    QObject::connect(dialog, &QColorDialog::colorSelected, owner, std::move(onSelected));
+    QObject::connect(owner, &QObject::destroyed, dialog, &QDialog::reject);
+    dialog->open();
 }
 
 ads::CFloatingDockContainer* floatingWindowAncestor(QObject* object)

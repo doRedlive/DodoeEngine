@@ -5,6 +5,7 @@
 #include "EditorDocumentModel.h"
 
 #include "EditorDocumentSerializer.h"
+#include "DefaultScene.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -268,9 +269,8 @@ void EditorDocumentModel::restoreDocument(const EditorDocument& document, bool d
     notifyChanged();
 }
 
-void EditorDocumentModel::newScene(const String& name) {
-    m_document = EditorDocument{};
-    m_document.name = name.empty() ? String("Untitled") : name;
+void EditorDocumentModel::newScene(const String& name, bool orthographic) {
+    m_document = makeDefaultScene(name, orthographic);
     m_path.clear();
     m_hasDocument = true;
     m_dirty = true;

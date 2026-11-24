@@ -538,6 +538,8 @@ bool RuntimeBackend::setStartScene(const String& path)
 
 bool RuntimeBackend::openDocument(const String& documentId)
 {
+    m_pickPending = false;
+    GetPickChannel().get<PickChannelData>().request = {};
     EditorDocument document;
     if (!EditorDocumentSerializer::load(documentId, document)) {
         m_diagnostic = "Runtime backend: scene document could not be parsed.";
@@ -753,6 +755,10 @@ bool RuntimeBackend::handleCommand(const SceneFocusCommand& command)
 
 bool RuntimeBackend::handleCommand(const SelectionChangedCommand& command)
 {
+    // A delayed viewport readback must not overwrite a newer Hierarchy selection.
+    GetPickChannel().get<PickChannelData>().request = {};
+    m_pickPending = false;
+    m_pickToggle = m_pickAdd = false;
     if (m_selectedUuid != command.uuid) m_sceneGizmos.cancelDrag(sceneGizmoContext());
     m_selectedUuid = command.uuid;
     m_sceneGizmos.resetHover();
@@ -1558,10 +1564,20 @@ void RuntimeBackend::tickAtSafePoint()
     });
 
     auto& pick_channel = GetPickChannel().get<PickChannelData>();
-    if (pick_channel.result.handled && m_pick_sequence != 0 &&
+    if (pick_channel.result.handled && m_pickPending &&
         pick_channel.result.sequence == m_pick_sequence) {
         pick_channel.result.handled = false;
-        setSelectedUuid(pick_channel.result.entity_uuid);
+        m_pickPending = false;
+        if (pick_channel.result.entity_uuid != 0) {
+            setSelectedUuid(pick_channel.result.entity_uuid);
+        } else {
+            pickAt(m_pickX, m_pickY);
+        }
+    } else if (m_pickPending && ++m_pickFrames >= 8) {
+        // Some render paths do not produce an object-id buffer.
+        m_pickPending = false;
+        pick_channel.request = {};
+        pickAt(m_pickX, m_pickY, true);
     }
 }
 
@@ -1602,6 +1618,7 @@ void RuntimeBackend::shutdown()
     m_reconciledDocument = {};
     m_sceneTarget = nullptr;
     m_selectedUuid = 0;
+    m_pickPending = false;
     m_booted = false;
     m_sceneFocused = false;
     m_playState = "edit";
@@ -1872,6 +1889,7 @@ void RuntimeBackend::setPlayAction(PlayAction action)
     m_sceneTarget->setCamera(m_playState == "edit"
         ? static_cast<ICameraProvider*>(m_cameraProvider.get())
         : static_cast<ICameraProvider*>(m_gameCameraProvider.get()));
+    m_pickPending = false;
     GetPickChannel().get<PickChannelData>().request = {};
     m_eventCallback(BackendEventMessage{"play_state_changed", m_playState});
     if (m_scriptReloadPending || m_scriptBuild.valid()) {

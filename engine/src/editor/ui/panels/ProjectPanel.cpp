@@ -22,7 +22,7 @@
 #include <QFileSystemWatcher>
 #include <QIcon>
 #include <QImage>
-#include <QInputDialog>
+#include "ui/shell/FramelessChrome.h"
 #include <QLineEdit>
 #include <QListView>
 #include <QListWidget>
@@ -1520,8 +1520,8 @@ QPixmap ProjectPanel::loadThumbnail(const String& path, const String& type)
 void ProjectPanel::onNewScene()
 {
     bool ok = false;
-    const QString name = QInputDialog::getText(
-        this, tr("New Scene"), tr("Scene name:"), QLineEdit::Normal,
+    const QString name = requestEditorText(
+        this, tr("New Scene"), tr("Scene name:"),
         tr("New Scene"), &ok);
     if (!ok || name.trimmed().isEmpty()) {
         return;
@@ -1533,8 +1533,8 @@ void ProjectPanel::onNewScene()
 void ProjectPanel::onNewFolder()
 {
     bool ok = false;
-    const QString name = QInputDialog::getText(
-        this, tr("New Folder"), tr("Folder name:"), QLineEdit::Normal,
+    const QString name = requestEditorText(
+        this, tr("New Folder"), tr("Folder name:"),
         tr("New Folder"), &ok);
     if (!ok || name.trimmed().isEmpty()) {
         return;
@@ -1561,8 +1561,8 @@ QString ProjectPanel::loadScriptTemplate() const
 void ProjectPanel::onCreateScript()
 {
     bool ok = false;
-    const QString name = QInputDialog::getText(
-        this, tr("New Script"), tr("Script name:"), QLineEdit::Normal,
+    const QString name = requestEditorText(
+        this, tr("New Script"), tr("Script name:"),
         tr("NewScript"), &ok).trimmed();
     if (!ok || name.isEmpty()) {
         return;

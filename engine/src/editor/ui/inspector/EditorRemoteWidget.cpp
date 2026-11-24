@@ -323,20 +323,14 @@ void EditorRemoteWidget::buildNode(QBoxLayout* layout, const Json& node)
                      static_cast<int>(component(2) * 255.0), static_cast<int>(component(3) * 255.0));
         auto* button = new QPushButton(row);
         button->setText(color.name(QColor::HexArgb));
-        connect(button, &QPushButton::clicked, this, [this, id, button, color]() mutable {
-            const QColor picked =
-                selectEditorColor(color, button, tr("Select Color"), true);
-            if (!picked.isValid()) {
-                return;
-            }
-            color = picked;
-            button->setText(picked.name(QColor::HexArgb));
-            Json array = Json::array();
-            array.push_back(picked.redF());
-            array.push_back(picked.greenF());
-            array.push_back(picked.blueF());
-            array.push_back(picked.alphaF());
-            emitEvent(id, "change", array);
+        connect(button, &QPushButton::clicked, this, [this, id, button]() {
+            selectEditorColor(QColor(button->text()), button, tr("Select Color"),
+                [this, id, button](const QColor& picked) {
+                    if (!picked.isValid()) return;
+                    button->setText(picked.name(QColor::HexArgb));
+                    const Json array = Json::array({picked.redF(), picked.greenF(), picked.blueF(), picked.alphaF()});
+                    emitEvent(id, "change", array);
+                }, true);
         });
         control = button;
     } else if (type == "object" || type == "asset") {
@@ -487,21 +481,14 @@ void EditorRemoteWidget::buildPropertyNode(QBoxLayout* layout, const Json& node)
                      static_cast<int>(component(2) * 255.0), static_cast<int>(component(3) * 255.0));
         auto* button = new QPushButton(row);
         button->setText(color.name(QColor::HexArgb));
-        connect(button, &QPushButton::clicked, this, [this, value, commit, button, color]() mutable {
-            const QColor picked =
-                selectEditorColor(color, button, tr("Select Color"), true);
-            if (!picked.isValid()) {
-                return;
-            }
-            color = picked;
-            button->setText(picked.name(QColor::HexArgb));
-            Json array = Json::array();
-            array.push_back(picked.redF());
-            array.push_back(picked.greenF());
-            array.push_back(picked.blueF());
-            array.push_back(picked.alphaF());
-            *value = array;
-            commit();
+        connect(button, &QPushButton::clicked, this, [this, value, commit, button]() {
+            selectEditorColor(QColor(button->text()), button, tr("Select Color"),
+                [value, commit, button](const QColor& picked) {
+                    if (!picked.isValid()) return;
+                    button->setText(picked.name(QColor::HexArgb));
+                    *value = Json::array({picked.redF(), picked.greenF(), picked.blueF(), picked.alphaF()});
+                    commit();
+                }, true);
         });
         control = button;
     } else if (kind == InspectorFieldKind::AssetHandle || kind == InspectorFieldKind::UUID ||

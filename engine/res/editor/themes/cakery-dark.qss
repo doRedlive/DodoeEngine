@@ -574,9 +574,9 @@ QLineEdit#inspectorFilter:focus {
 }
 
 QWidget#inspectorSection {
-    background: transparent;
-    border: none;
-    border-radius: 0;
+    background: #262833;
+    border: 1px solid #383b4a;
+    border-radius: 9px;
     margin: 0;
     padding: 0;
 }

@@ -429,8 +429,9 @@ void InspectorPanel::refresh()
         const bool expanded = (index < expandedState.size()) ? expandedState[index] : true;
         auto* section = new QWidget(this);
         section->setObjectName(QStringLiteral("inspectorSection"));
+        section->setAttribute(Qt::WA_StyledBackground, true);
         auto* sectionLayout = new QVBoxLayout(section);
-        sectionLayout->setContentsMargins(0, 0, 0, 0);
+        sectionLayout->setContentsMargins(5, 5, 5, 5);
         sectionLayout->setSpacing(0);
 
         auto* headerRow = new QWidget(section);
@@ -544,7 +545,7 @@ void InspectorPanel::refresh()
         body->setObjectName(QStringLiteral("inspectorSectionBody"));
         body->setVisible(expanded);
         auto* bodyLayout = new QVBoxLayout(body);
-        bodyLayout->setContentsMargins(4, 5, 4, 2);
+        bodyLayout->setContentsMargins(6, 8, 6, 6);
         bodyLayout->setSpacing(4);
 
         if (component.hasCustomUI) {

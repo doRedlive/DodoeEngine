@@ -6,6 +6,8 @@
 
 #include "FramelessChrome.h"
 #include "ProjectManagerDialogs.h"
+#include "core/document/DefaultScene.h"
+#include "core/document/EditorDocumentSerializer.h"
 #include "ui/common/EditorIcons.h"
 
 #include <QApplication>
@@ -105,31 +107,6 @@ void repolish(QWidget* widget)
     widget->style()->polish(widget);
 }
 
-QJsonObject buildCameraEntity(qint64 uuid, int cameraType)
-{
-    QJsonObject entity;
-    entity["m_uuid"] = uuid;
-    entity["m_name"] = QStringLiteral("Primary Camera");
-    QJsonArray components;
-    QJsonObject tag;
-    tag["m_type_name"] = QStringLiteral("TagComponent");
-    tag["m_component"] = QStringLiteral("{\"tag\":\"PrimaryCamera\"}");
-    components.append(tag);
-    QJsonObject transform;
-    transform["m_type_name"] = QStringLiteral("TransformComponent");
-    transform["m_component"] =
-        QStringLiteral("{\"position\":[0.0,0.0,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}");
-    components.append(transform);
-    QJsonObject camera;
-    camera["m_type_name"] = QStringLiteral("CameraComponent");
-    camera["m_component"] = QStringLiteral("{\"type\":%1,\"zoom\":1.0,\"background\":[1.0,1.0,1.0,1.0]}")
-        .arg(cameraType);
-    components.append(camera);
-    entity["m_native_components"] = components;
-    entity["m_managed_components"] = QJsonArray();
-    return entity;
-}
-
 QJsonObject buildPlaceholderEntity(qint64 uuid, const QString& name, double x)
 {
     QJsonObject entity;
@@ -152,17 +129,17 @@ QJsonObject buildPlaceholderEntity(qint64 uuid, const QString& name, double x)
 
 QJsonArray sceneEntities(const QString& templateId)
 {
-    QJsonArray entities;
-    if (templateId == QStringLiteral("blank"))
-        return entities;
-    entities.append(buildCameraEntity(1, templateId == QStringLiteral("2d") ? 1 : 0));
+    const auto document = makeDefaultScene("Main", templateId == QStringLiteral("2d"));
+    const auto json = EditorDocumentSerializer::toJson(document).dump();
+    QJsonArray entities = QJsonDocument::fromJson(QByteArray(json.data(), static_cast<int>(json.size())))
+        .object()[QStringLiteral("m_entities")].toArray();
     if (templateId == QStringLiteral("tps") || templateId == QStringLiteral("fps")
         || templateId == QStringLiteral("terrain")) {
-        entities.append(buildPlaceholderEntity(2, QStringLiteral("BlockA"), 2.0));
-        entities.append(buildPlaceholderEntity(3, QStringLiteral("BlockB"), -2.0));
+        entities.append(buildPlaceholderEntity(3, QStringLiteral("BlockA"), 2.0));
+        entities.append(buildPlaceholderEntity(4, QStringLiteral("BlockB"), -2.0));
     } else if (templateId == QStringLiteral("render")) {
         for (int i = 0; i < 4; ++i)
-            entities.append(buildPlaceholderEntity(2 + i,
+            entities.append(buildPlaceholderEntity(3 + i,
                 QStringLiteral("MaterialBall%1").arg(i + 1), -3.0 + i * 2.0));
     } else if (templateId == QStringLiteral("2d")) {
         entities.append(buildPlaceholderEntity(2, QStringLiteral("Ground"), 0.0));

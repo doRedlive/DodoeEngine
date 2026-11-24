@@ -30,6 +30,7 @@ ads--CAutoHideDockContainer, ads--CAutoHideDockContainer #autoHideDockArea, ads-
 ads--CAutoHideDockContainer { border-color: #c5d4e4; }
 ads--CAutoHideDockContainer ads--CDockAreaTitleBar { background: #eaf1f8; border-bottom-color: #c5d4e4; }
 QWidget#inspectorSelectionBar, QWidget#inspectorSectionHeaderRow, QGroupBox { background: #e7f0f8; border-color: #c5d4e4; }
+QWidget#inspectorSection { background: #f4f7fb; border-color: #c5d4e4; }
 QWidget#inspectorSectionBody QDoubleSpinBox, QWidget#inspectorSectionBody QSpinBox, QWidget#inspectorSectionBody QLineEdit, QWidget#inspectorBoolField, QWidget#inspectorColorField, QComboBox#inspectorLayerField, QToolButton#inspectorMaskField { background: #ffffff; border-color: #c5d4e4; }
 QLineEdit#consoleSearch, QLineEdit#historySearch, QComboBox#consoleLevelFilter, QListWidget#consoleList, QListWidget#historyList { background: #ffffff; border-color: #c5d4e4; }
 QToolButton#consoleToolButton, QToolButton#historyToolButton { background: #e8f1f9; border-color: #b9cbe0; }

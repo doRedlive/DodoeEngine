@@ -24,6 +24,8 @@ constexpr Float kHandleLength = 1.0f;
 constexpr Float kRingRadius = 0.9f;
 constexpr UInt32 kRingSegments = 48;
 constexpr Float kGizmoHitThresholdPx = 12.0f;
+constexpr Float kPlaneHandleMin = 0.02f;
+constexpr Float kPlaneHandleMax = 0.22f;
 
 const Color kAxisRed{0.91f, 0.29f, 0.32f, 1.0f};
 const Color kAxisGreen{0.43f, 0.78f, 0.31f, 1.0f};
@@ -187,9 +189,10 @@ void AddPlaneHandle(GizmoChannelData& data, const Vector3f& position, float scal
                     int normalAxis, bool hovered, bool planar = false) {
     const Vector3f u = kAxes[(normalAxis + 1) % 3] * scale;
     const Vector3f v = kAxes[(normalAxis + 2) % 3] * scale;
-    const Vector3f corners[] = {position + (u + v) * 0.18f,
-        position + u * 0.38f + v * 0.18f, position + (u + v) * 0.38f,
-        position + u * 0.18f + v * 0.38f};
+    const Vector3f corners[] = {position + (u + v) * kPlaneHandleMin,
+        position + u * kPlaneHandleMax + v * kPlaneHandleMin,
+        position + (u + v) * kPlaneHandleMax,
+        position + u * kPlaneHandleMin + v * kPlaneHandleMax};
     Color color = hovered || planar ? kSelectionColor : kColors[normalAxis];
     color.a = hovered ? 0.55f : 0.22f;
     GizmoDrawCommand command{};
@@ -443,7 +446,7 @@ int SceneGizmoController::hitTest(const SceneGizmoContext& context, float screen
             bestAxis = axis;
         }
     }
-    if (m_gizmoMode == "translate" && bestAxis < 0) {
+    if (m_gizmoMode == "translate") {
         Vector3f origin, direction;
         context.camera->screenToRay(screenX, screenY, origin, direction);
         for (int axis = 0; axis < 3; ++axis) {
@@ -452,7 +455,8 @@ int SceneGizmoController::hitTest(const SceneGizmoContext& context, float screen
             if (!RayPlaneIntersect(origin, direction, center, kAxes[axis], point)) continue;
             const Vector3f local = (point - center) / m_gizmoScale;
             const float u = local[(axis + 1) % 3], v = local[(axis + 2) % 3];
-            if (u >= 0.18f && u <= 0.38f && v >= 0.18f && v <= 0.38f) return axis + 3;
+            if (u >= kPlaneHandleMin && u <= kPlaneHandleMax &&
+                v >= kPlaneHandleMin && v <= kPlaneHandleMax) return axis + 3;
         }
     }
     return bestAxis;
