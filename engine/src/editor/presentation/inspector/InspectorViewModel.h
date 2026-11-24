@@ -46,7 +46,7 @@ public:
 
     const InspectorEntityModel& entity() const { return m_entity; }
     const InspectorAssetModel& asset() const { return m_asset; }
-    const DynamicArray<String>& componentTypes() const;
+    DynamicArray<String> componentTypes() const;
 
     bool defaultComponentValue(const String& typeName, Json& out) const;
 
@@ -60,6 +60,7 @@ public:
     void applyAssetSettings(const Json& settings);
     void beginInteractiveEdit();
     void endInteractiveEdit();
+    void refreshRuntimeValues();
     bool getCustomInspectorUI(const String& typeName, Json& out) const;
     void dispatchInspectorEvent(const String& typeName, const String& controlId,
                                 const String& eventName, const Json& value);
@@ -79,6 +80,8 @@ private:
     ScopedConnection m_documentSubscription;
     ScopedConnection m_selectionSubscription;
     ScopedConnection m_assetSubscription;
+    ScopedConnection m_scriptSubscription;
+    ScopedConnection m_playSubscription;
 };
 
 } // namespace cakery

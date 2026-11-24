@@ -96,6 +96,10 @@ public:
     bool listToolActions(DynamicArray<String>& actions) const;
     bool invokeToolAction(const String& path);
     bool getCustomInspectorUI(const String& typeName, Json& out) const;
+    bool listManagedComponentTypes(DynamicArray<String>& out) const;
+    bool getManagedComponentDefaults(const String& typeName, Json& out) const;
+    bool readRuntimeInspectorEntity(UInt64 uuid, EditorEntity& out) const;
+    bool addManagedComponent(UInt64 uuid, const String& typeName);
     bool listEditorWindows(DynamicArray<Pair<String, String>>& out) const;
     bool getEditorWindowUI(const String& id, Json& out) const;
     bool dispatchEditorEvent(const String& owner, const String& ownerId,
@@ -160,6 +164,7 @@ public:
     bool queryRenderSettings(Json& out) const;
 
 private:
+    void refreshManagedComponentSchema();
     bool canEditDocument() const;
     void handleBackendEvent(const BackendEventMessage& event);
     void onPlayStateChanged(const String& state);

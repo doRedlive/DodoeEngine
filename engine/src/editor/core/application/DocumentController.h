@@ -48,6 +48,10 @@ public:
     bool inspectComponent(const String& typeName,
                           DynamicArray<InspectorFieldMetadata>& fields) const;
     bool getCustomInspectorUI(const String& typeName, Json& out) const;
+    bool listManagedComponentTypes(DynamicArray<String>& out) const;
+    bool getManagedComponentDefaults(const String& typeName, Json& out) const;
+    bool readRuntimeInspectorEntity(UInt64 uuid, EditorEntity& out) const;
+    bool addManagedComponent(UInt64 uuid, const String& typeName);
     bool dispatchEditorEvent(const String& owner, const String& ownerId,
                              const String& controlId, const String& eventName,
                              const Json& value);

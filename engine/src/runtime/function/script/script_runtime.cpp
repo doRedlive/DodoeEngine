@@ -68,9 +68,9 @@ namespace dodoe {
                 String name = String(t.value("name", ""));
                 String base_ns = String(t.value("baseNs", ""));
                 String base_name = String(t.value("baseName", ""));
-                String full_name = ns.empty() ? name : ns + "." + name;
+                String full_name = t.value("fullName", ns.empty() ? name : ns + "." + name);
 
-                if (base_ns == "GreenCake" && base_name == "CakeComponent") {
+                if (t.value("isComponent", false)) {
                     m_component_class_umap[full_name] = {full_name, ns, name};
                 }
                 if (base_ns == "GreenCake" && base_name == "CakeSystem") {
@@ -282,6 +282,29 @@ namespace dodoe {
             return false;
         }
         return true;
+    }
+
+    bool ScriptRuntime::getManagedComponentDefaults(const String& full_name, Json& out) {
+        out = Json::object();
+        if (!m_call || !m_component_class_umap.contains(full_name)) return false;
+        void* args[1] = { (void*)full_name.c_str() };
+        void* result = nullptr;
+        const int rc = m_call(ScriptCommand::GetComponentDefaults, args, &result);
+        const CoTaskMemResult owned_result(result);
+        if (rc != 1 || !result) return false;
+        out = Json::parse(owned_result.get(), nullptr, false);
+        return out.is_object();
+    }
+
+    bool ScriptRuntime::getManagedComponentMetadata(const String& full_name, Json& out) {
+        if (!m_call || !m_component_class_umap.contains(full_name)) return false;
+        void* args[1] = { (void*)full_name.c_str() };
+        void* result = nullptr;
+        const int rc = m_call(ScriptCommand::GetComponentMetadata, args, &result);
+        const CoTaskMemResult owned_result(result);
+        if (rc != 1 || !result) return false;
+        out = Json::parse(owned_result.get(), nullptr, false);
+        return out.is_array();
     }
 
     bool ScriptRuntime::setEntityManagedComponentFields(

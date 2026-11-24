@@ -541,6 +541,23 @@ void EditorJsonWidget::endInteractiveEdit() {
 void EditorJsonWidget::rebuild() {
     QLayout* oldLayout = layout();
     if (oldLayout) {
+        endInteractiveEdit();
+        const auto clear = [this](auto&& self, QLayout* target) -> void {
+            while (QLayoutItem* item = target->takeAt(0)) {
+                if (auto* widget = item->widget()) {
+                    QObject::disconnect(widget, nullptr, this, nullptr);
+                    for (QObject* child : widget->findChildren<QObject*>()) {
+                        QObject::disconnect(child, nullptr, this, nullptr);
+                    }
+                    widget->hide();
+                    widget->deleteLater();
+                } else if (item->layout()) {
+                    self(self, item->layout());
+                }
+                delete item;
+            }
+        };
+        clear(clear, oldLayout);
         delete oldLayout;
     }
 
@@ -589,6 +606,18 @@ void EditorJsonWidget::buildField(QFormLayout* form, const String& key, const St
     if (!metadata) {
         metadata = metadataForPath(path);
     }
+    if (metadata && metadata->hidden) return;
+    if (value.is_object() && metadata
+        && (metadata->kind == InspectorFieldKind::Vector || metadata->kind == InspectorFieldKind::Color)) {
+        auto* label = new QLabel(TitleCaseKey(key));
+        label->setObjectName(QStringLiteral("inspectorFieldLabel"));
+        label->setToolTip(ToQString(metadata->tooltip));
+        auto* field = metadata->kind == InspectorFieldKind::Color
+            ? buildColorField(path, value) : buildVectorField(path, value);
+        field->setEnabled(!metadata->readOnly);
+        form->addRow(label, field);
+        return;
+    }
     if (metadata && metadata->kind == InspectorFieldKind::AssetHandle) {
         QLabel* label = new QLabel(TitleCaseKey(key));
         label->setObjectName(QStringLiteral("inspectorFieldLabel"));
@@ -604,6 +633,7 @@ void EditorJsonWidget::buildField(QFormLayout* form, const String& key, const St
     if (value.is_object()) {
         auto* group = new QGroupBox(TitleCaseKey(key));
         group->setObjectName(QStringLiteral("inspectorNestedGroup"));
+        group->setEnabled(!metadata || !metadata->readOnly);
         auto* subForm = new QFormLayout(group);
         subForm->setContentsMargins(6, 16, 6, 6);
         subForm->setHorizontalSpacing(8);
@@ -649,7 +679,9 @@ void EditorJsonWidget::buildField(QFormLayout* form, const String& key, const St
         return;
     }
 
-    if (value.is_number_integer() || value.is_number_unsigned()) {
+    const bool floatingField = metadata && (metadata->kind == InspectorFieldKind::Float
+        || metadata->kind == InspectorFieldKind::Double);
+    if ((value.is_number_integer() || value.is_number_unsigned()) && !floatingField) {
         if (key == "layer" || key == "mask") {
             auto* layer = buildLayerField(key, path, value);
             if (metadata && metadata->readOnly) layer->setEnabled(false);
@@ -712,7 +744,7 @@ void EditorJsonWidget::buildField(QFormLayout* form, const String& key, const St
         return;
     }
 
-    if (value.is_number_float()) {
+    if (value.is_number_float() || (value.is_number() && floatingField)) {
         auto* spin = MakeDoubleSpinBox(value.get<double>());
         if (metadata && metadata->hasRange) {
             spin->setRange(metadata->rangeMin, metadata->rangeMax);
@@ -743,7 +775,7 @@ void EditorJsonWidget::buildField(QFormLayout* form, const String& key, const St
             combo->setEditable(true);
             const QString current = ToQString(value.get<String>());
             const QStringList standardTags = {QStringLiteral("Untagged"), QStringLiteral("Player"),
-                                              QStringLiteral("MainCamera"), QStringLiteral("Enemy"),
+                                              QStringLiteral("PrimaryCamera"), QStringLiteral("Enemy"),
                                               QStringLiteral("GameController")};
             combo->addItems(standardTags);
             if (combo->findText(current) < 0) combo->addItem(current);
@@ -936,13 +968,28 @@ QWidget* EditorJsonWidget::buildVectorField(const String& path, const Json& valu
     hbox->setContentsMargins(0, 0, 0, 0);
     hbox->setSpacing(6);
     DynamicArray<QDoubleSpinBox*> spins;
+    const auto* metadata = metadataForPath(path);
+    const bool integral = metadata && (metadata->typeName.find("Vector2i") != String::npos
+        || metadata->typeName.find("Vector3i") != String::npos
+        || metadata->typeName.find("Vector4i") != String::npos);
     static constexpr const char* axisNames[] = {"X", "Y", "Z", "W"};
-    for (Size_t index = 0; index < value.size(); ++index) {
+    DynamicArray<String> keys;
+    if (value.is_object()) {
+        for (const char* key : {"x", "y", "z", "w"}) {
+            if (value.contains(key) && value[key].is_number()) keys.emplace_back(key);
+        }
+    }
+    const Size_t count = value.is_object() ? keys.size() : value.size();
+    for (Size_t index = 0; index < count; ++index) {
         auto* axis = new QLabel(QString::fromLatin1(axisNames[index < 4 ? index : 3]), container);
         axis->setObjectName(QStringLiteral("inspectorAxisLabel"));
         axis->setProperty("axis", QString::fromLatin1(axisNames[index < 4 ? index : 3]).toLower());
         hbox->addWidget(axis);
-        auto* spin = MakeDoubleSpinBox(value[index].get<double>());
+        auto* spin = MakeDoubleSpinBox((value.is_object() ? value.at(keys[index]) : value[index]).get<double>());
+        if (integral) {
+            spin->setDecimals(0);
+            spin->setSingleStep(1);
+        }
         spin->setMinimumWidth(0);
         InstallNumericScrub(axis, spin, this);
         spins.push_back(spin);
@@ -950,15 +997,17 @@ QWidget* EditorJsonWidget::buildVectorField(const String& path, const Json& valu
     }
     for (Size_t axisIndex = 0; axisIndex < spins.size(); ++axisIndex) {
         auto* spin = spins[axisIndex];
-        connect(spin, &QDoubleSpinBox::editingFinished, this, [this, path, spins, axisIndex]() {
-            Json array = Json::array();
-            for (auto* s : spins) {
-                array.push_back(s->value());
+        connect(spin, &QDoubleSpinBox::editingFinished, this, [this, path, spins, axisIndex, keys, integral]() {
+            Json array = keys.empty() ? Json::array() : Json::object();
+            for (Size_t i = 0; i < spins.size(); ++i) {
+                Json number = integral ? Json(static_cast<Int64>(spins[i]->value())) : Json(spins[i]->value());
+                if (keys.empty()) array.push_back(number);
+                else array[keys[i]] = number;
             }
             if (valueAt(path) == array) return;
             valueAt(path) = array;
             emit valueChanged();
-            emit fieldChanged(ToQString(path + "." + ToString(axisIndex)));
+            emit fieldChanged(ToQString(path + "." + (keys.empty() ? ToString(axisIndex) : keys[axisIndex])));
         });
     }
     return container;
@@ -969,7 +1018,11 @@ QWidget* EditorJsonWidget::buildColorField(const String& path, const Json& value
     container->setObjectName(QStringLiteral("inspectorColorField"));
     auto* hbox = new QHBoxLayout(container);
     hbox->setContentsMargins(4, 2, 4, 2);
-    auto color = create_ref<QColor>(ColorFromArray(value));
+    const bool objectValue = value.is_object();
+    Json channels = objectValue
+        ? Json::array({value.value("r", 0.0), value.value("g", 0.0), value.value("b", 0.0), value.value("a", 1.0)})
+        : value;
+    auto color = create_ref<QColor>(ColorFromArray(channels));
     auto* swatch = new QPushButton(container);
     swatch->setObjectName(QStringLiteral("inspectorColorSwatch"));
     swatch->setFixedSize(32, 22);
@@ -978,20 +1031,20 @@ QWidget* EditorJsonWidget::buildColorField(const String& path, const Json& value
     swatch->setStyleSheet(SwatchStyle(*color));
     hbox->addWidget(swatch);
     hbox->addStretch();
-    const bool hasAlpha = value.size() >= 4;
-    connect(swatch, &QPushButton::clicked, this, [this, path, swatch, color, hasAlpha](bool) {
-        const QColor picked = selectEditorColor(*color, swatch, tr("Select Color"));
+    const bool hasAlpha = objectValue ? value.contains("a") : value.size() >= 4;
+    connect(swatch, &QPushButton::clicked, this, [this, path, swatch, color, hasAlpha, objectValue](bool) {
+        const QColor picked = selectEditorColor(*color, swatch, tr("Select Color"), hasAlpha);
         if (!picked.isValid()) {
             return;
         }
         *color = picked;
         swatch->setStyleSheet(SwatchStyle(*color));
-        Json array = Json::array();
-        array.push_back(picked.redF());
-        array.push_back(picked.greenF());
-        array.push_back(picked.blueF());
+        Json array = objectValue
+            ? Json{{"r", picked.redF()}, {"g", picked.greenF()}, {"b", picked.blueF()}}
+            : Json::array({picked.redF(), picked.greenF(), picked.blueF()});
         if (hasAlpha) {
-            array.push_back(picked.alphaF());
+            if (objectValue) array["a"] = picked.alphaF();
+            else array.push_back(picked.alphaF());
         }
         valueAt(path) = array;
         emit valueChanged();

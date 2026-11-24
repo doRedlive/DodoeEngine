@@ -29,12 +29,16 @@ public static partial class ScriptHub
         {
             foreach (var t in EnumerateTypes(asm))
             {
-                if (!t.IsPublic || t.IsAbstract)
+                if (!t.IsVisible || t.IsAbstract || t.ContainsGenericParameters)
                     continue;
                 types.Add(new
                 {
                     ns = t.Namespace ?? "",
                     name = t.Name,
+                    fullName = t.FullName ?? t.Name,
+                    isComponent = typeof(CakeComponent).IsAssignableFrom(t) &&
+                        !typeof(NativeComponent).IsAssignableFrom(t) &&
+                        t.GetConstructor(Type.EmptyTypes) != null,
                     baseNs = t.BaseType?.Namespace ?? "",
                     baseName = t.BaseType?.Name ?? ""
                 });

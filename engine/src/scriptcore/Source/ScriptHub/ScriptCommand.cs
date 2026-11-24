@@ -51,4 +51,6 @@ internal enum ScriptCommand : ushort
     EditorListWindows,
     EditorGetWindowUI,
     EditorDispatchEvent,
+    GetComponentDefaults,
+    GetComponentMetadata,
 }

@@ -7,6 +7,8 @@
 #include "core/Signal.h"
 
 #include <QStringList>
+#include <QMap>
+#include <QByteArray>
 #include <utility>
 #include <vector>
 
@@ -79,6 +81,7 @@ private:
 
     void rebuildWorkspace();
     void scheduleWorkspaceRefresh();
+    void checkScriptSources();
     bool addWorkspaceChildren(QTreeWidgetItem* parent, const QString& directory,
                               QStringList& watchedDirectories);
     void applyWorkspaceFilter();
@@ -138,6 +141,9 @@ private:
     QTimer* m_outlineTimer = nullptr;
     QTimer* m_indexTimer = nullptr;
     QTimer* m_workspaceTimer = nullptr;
+    QTimer* m_sourcePollTimer = nullptr;
+    QMap<QString, QByteArray> m_sourceFingerprints;
+    QString m_sourceRoot;
     QVector<EditorPage> m_pages;
     QVector<Pair<QString, int>> m_history;
     ScopedConnection m_assetSubscription;

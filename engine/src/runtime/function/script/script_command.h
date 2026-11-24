@@ -56,6 +56,8 @@ namespace dodoe {
         EditorListWindows,
         EditorGetWindowUI,
         EditorDispatchEvent,
+        GetComponentDefaults,
+        GetComponentMetadata,
     };
 
     using ScriptCallFn = int (*)(ScriptCommand command, void** args, void** result);

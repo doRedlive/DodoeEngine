@@ -34,6 +34,7 @@
 #include "runtime/function/render/render_view/render_view_manager.h"
 #include "runtime/function/render/render_view/render_view_target.h"
 #include "runtime/function/script/script_system.h"
+#include "runtime/function/script/script_runtime.h"
 #include "runtime/function/time/time_system.h"
 #include "runtime/function/window/window.h"
 #include "runtime/function/window/window_manager.h"
@@ -269,7 +270,33 @@ bool RuntimeBackend::inspectComponent(
     TypeMeta meta = TypeMeta::newMetaFromName(
         String(typeName.data(), typeName.size()));
     if (!meta.isValid()) {
-        return false;
+        if (!m_booted) return false;
+        auto* scripts = GetScriptSystem();
+        auto* runtime = scripts ? scripts->getScriptRuntime() : nullptr;
+        Json metadata;
+        if (!runtime || !runtime->getManagedComponentMetadata(typeName, metadata)) return false;
+        for (const auto& item : metadata) {
+            InspectorFieldMetadata field;
+            field.name = item.value("name", String());
+            field.typeName = item.value("typeName", String());
+            field.readOnly = item.value("readOnly", false);
+            field.hidden = item.value("hidden", false);
+            const String kind = item.value("kind", String());
+            const Pair<const char*, InspectorFieldKind> kinds[] = {
+                {"Bool", InspectorFieldKind::Bool}, {"Float", InspectorFieldKind::Float},
+                {"Double", InspectorFieldKind::Double}, {"Integer", InspectorFieldKind::Integer},
+                {"UnsignedInteger", InspectorFieldKind::UnsignedInteger}, {"String", InspectorFieldKind::String},
+                {"Enum", InspectorFieldKind::Enum}, {"Vector", InspectorFieldKind::Vector},
+                {"Color", InspectorFieldKind::Color}, {"Struct", InspectorFieldKind::Struct},
+                {"Array", InspectorFieldKind::Array}};
+            for (const auto& [name, value] : kinds) if (kind == name) field.kind = value;
+            if (item.contains("enumValues")) {
+                for (const auto& value : item["enumValues"])
+                    field.enumValues.push_back({value.value("name", String()), value.value("value", 0)});
+            }
+            fields.push_back(std::move(field));
+        }
+        return true;
     }
 
     if (m_fieldAttributes) {
@@ -1515,6 +1542,7 @@ void RuntimeBackend::shutdown()
     m_camera.reset();
     m_cameraProvider.reset();
     m_gameCameraProvider.reset();
+    m_reconciledDocument = {};
     m_sceneTarget = nullptr;
     m_selectedUuid = 0;
     m_booted = false;
@@ -1594,6 +1622,24 @@ bool RuntimeBackend::invokeToolAction(const String& path)
 bool RuntimeBackend::getCustomInspectorUI(const String& typeName, Json& out) const
 {
     return EditorScriptBridge::GetCustomInspectorUI(typeName, out);
+}
+
+bool RuntimeBackend::listManagedComponentTypes(DynamicArray<String>& out) const
+{
+    out.clear();
+    auto* scripts = m_booted ? GetScriptSystem() : nullptr;
+    auto* runtime = scripts ? scripts->getScriptRuntime() : nullptr;
+    if (!runtime) return false;
+    for (const auto& [name, info] : runtime->getComponentClassUmap()) out.push_back(name);
+    std::sort(out.begin(), out.end());
+    return true;
+}
+
+bool RuntimeBackend::getManagedComponentDefaults(const String& typeName, Json& out) const
+{
+    auto* scripts = m_booted ? GetScriptSystem() : nullptr;
+    auto* runtime = scripts ? scripts->getScriptRuntime() : nullptr;
+    return runtime && runtime->getManagedComponentDefaults(typeName, out);
 }
 
 bool RuntimeBackend::listEditorWindows(DynamicArray<Pair<String, String>>& out) const

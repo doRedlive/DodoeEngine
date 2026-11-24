@@ -144,6 +144,77 @@ public static partial class ScriptHub
 
     private static unsafe int AddEntityComponent(void** args)
     {
+        try { return AddEntityComponentCore(args); }
+        catch { return 0; }
+    }
+
+    private static unsafe int GetComponentDefaults(void** args, void** result)
+    {
+        try
+        {
+            var type = FindComponentType(Marshal.PtrToStringUTF8((IntPtr)args[0]));
+            if (type == null || type.IsAbstract || type.ContainsGenericParameters ||
+                typeof(NativeComponent).IsAssignableFrom(type) ||
+                type.GetConstructor(Type.EmptyTypes) == null) return 0;
+            var component = Activator.CreateInstance(type);
+            var fields = new Dictionary<string, JsonElement>();
+            foreach (var field in type.GetFields(BindingFlags.Public | BindingFlags.Instance))
+            {
+                try
+                {
+                    fields[field.Name] = JsonSerializer.SerializeToElement(
+                        field.GetValue(component), field.FieldType, FieldSerializerOptions);
+                }
+                catch { }
+            }
+            *result = (void*)Marshal.StringToCoTaskMemUTF8(JsonSerializer.Serialize(fields));
+            return 1;
+        }
+        catch { return 0; }
+    }
+
+    private static unsafe int GetComponentMetadata(void** args, void** result)
+    {
+        try
+        {
+            var type = FindComponentType(Marshal.PtrToStringUTF8((IntPtr)args[0]));
+            if (type == null) return 0;
+            var fields = new List<object>();
+            foreach (var field in type.GetFields(BindingFlags.Public | BindingFlags.Instance))
+            {
+                var valueType = field.FieldType;
+                var kind = valueType == typeof(bool) ? "Bool"
+                    : valueType == typeof(float) ? "Float"
+                    : valueType == typeof(double) || valueType == typeof(decimal) ? "Double"
+                    : valueType == typeof(string) ? "String"
+                    : valueType.IsEnum ? "Enum"
+                    : valueType == typeof(Color) ? "Color"
+                    : valueType == typeof(Vector2f) || valueType == typeof(Vector3f) || valueType == typeof(Vector4f)
+                      || valueType == typeof(Vector2i) || valueType == typeof(Vector3i) || valueType == typeof(Vector4i) ? "Vector"
+                    : valueType == typeof(uint) || valueType == typeof(ulong) || valueType == typeof(ushort) || valueType == typeof(byte) ? "UnsignedInteger"
+                    : valueType.IsPrimitive ? "Integer" : valueType.IsArray ? "Array" : "Struct";
+                var enumValues = new List<object>();
+                if (valueType.IsEnum)
+                    foreach (var name in Enum.GetNames(valueType))
+                    {
+                        try { enumValues.Add(new { name, value = Convert.ToInt32(Enum.Parse(valueType, name)) }); }
+                        catch (OverflowException) { }
+                    }
+                fields.Add(new {
+                    name = field.Name, typeName = valueType.FullName ?? valueType.Name, kind,
+                    readOnly = field.IsInitOnly,
+                    hidden = field.GetCustomAttributesData().Any(a => a.AttributeType.Name == "HideInInspectorAttribute"),
+                    enumValues
+                });
+            }
+            *result = (void*)Marshal.StringToCoTaskMemUTF8(JsonSerializer.Serialize(fields));
+            return 1;
+        }
+        catch { return 0; }
+    }
+
+    private static unsafe int AddEntityComponentCore(void** args)
+    {
         var entityId = *(ulong*)args[0];
         var fullName = Marshal.PtrToStringUTF8((IntPtr)args[1]);
 
@@ -152,23 +223,29 @@ public static partial class ScriptHub
 
         Type? componentType = FindComponentType(fullName);
 
-        if (componentType is null || !typeof(CakeComponent).IsAssignableFrom(componentType))
-            return 0;
-
-        if (Activator.CreateInstance(componentType) is not CakeComponent component)
+        if (componentType is null || componentType.IsAbstract || componentType.ContainsGenericParameters ||
+            !typeof(CakeComponent).IsAssignableFrom(componentType) ||
+            typeof(NativeComponent).IsAssignableFrom(componentType) ||
+            componentType.GetConstructor(Type.EmptyTypes) == null)
             return 0;
 
         var entity = new Entity(entityId);
         var generic = typeof(Entity).GetMethods(BindingFlags.Instance | BindingFlags.Public)
-            .FirstOrDefault(m => m.Name == "AddComponent" && m.IsGenericMethodDefinition && m.GetParameters().Length == 1);
+            .FirstOrDefault(m => m.Name == "AddComponent" && m.IsGenericMethodDefinition && m.GetParameters().Length == 0);
         if (generic is null) return 0;
 
         var closed = generic.MakeGenericMethod(componentType);
-        closed.Invoke(entity, new object[] { component });
+        closed.Invoke(entity, null);
         return 1;
     }
 
     private static unsafe int RemoveEntityComponent(void** args)
+    {
+        try { return RemoveEntityComponentCore(args); }
+        catch { return 0; }
+    }
+
+    private static unsafe int RemoveEntityComponentCore(void** args)
     {
         var entityId = *(ulong*)args[0];
         var fullName = Marshal.PtrToStringUTF8((IntPtr)args[1]);

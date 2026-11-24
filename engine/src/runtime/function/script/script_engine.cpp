@@ -1,6 +1,9 @@
 #include "dopch.h"
 
 #include <windows.h>
+#include <algorithm>
+#include <cctype>
+#include <fstream>
 
 #include "script_engine.h"
 
@@ -53,28 +56,39 @@ namespace dodoe {
 
             DynamicArray<FsPath> script_files;
             for (const auto& entry : fs::recursive_directory_iterator(asset_directory)) {
-                if (!entry.is_regular_file() || entry.path().extension() != ".cs") {
+                String extension = entry.path().extension().string();
+                std::transform(extension.begin(), extension.end(), extension.begin(),
+                    [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+                if (!entry.is_regular_file() || extension != ".cs") {
                     continue;
                 }
                 script_files.push_back(entry.path().lexically_normal());
             }
 
-            if (script_files.empty()) {
-                return false;
-            }
-
             std::ranges::sort(script_files);
             std::ostringstream stream;
+            stream << "scripts-v2\n";
             for (const auto& script_file : script_files) {
                 std::error_code ec;
                 const auto relative_path = fs::relative(script_file, asset_directory, ec);
                 const auto last_write_time = fs::last_write_time(script_file, ec);
                 const auto file_size = fs::file_size(script_file, ec);
+                std::ifstream source(script_file, std::ios::binary);
+                if (!source) return false;
+                UInt64 hash = 14695981039346656037ull;
+                char buffer[4096];
+                while (source.read(buffer, sizeof(buffer)) || source.gcount() > 0) {
+                    for (std::streamsize i = 0; i < source.gcount(); ++i) {
+                        hash = (hash ^ static_cast<unsigned char>(buffer[i])) * 1099511628211ull;
+                    }
+                }
+                if (!source.eof()) return false;
                 stream << (ec ? script_file.lexically_normal().generic_string() : relative_path.lexically_normal().generic_string())
                     << '|'
                     << (ec ? 0ull : static_cast<unsigned long long>(file_size))
                     << '|'
                     << (ec ? 0ll : static_cast<long long>(last_write_time.time_since_epoch().count()))
+                    << '|' << hash
                     << '\n';
             }
 

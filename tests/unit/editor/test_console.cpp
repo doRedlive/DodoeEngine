@@ -3,6 +3,9 @@
 #include <gtest/gtest.h>
 
 #include "core/EditorSession.h"
+#include "core/commands/EditorCommand.h"
+#include "core/document/EditorDocumentModel.h"
+#include "core/document/EditorDocumentSerializer.h"
 #include "core/console/CommandRegistry.h"
 #include "core/console/ExecutionRecorder.h"
 #include "core/console/WorkflowTemplate.h"
@@ -188,6 +191,28 @@ TEST(WorkflowTemplate, LibraryRoundTripInMemory) {
 
     const DynamicArray<String> names = library.names();
     EXPECT_TRUE(std::find(names.begin(), names.end(), "roundtrip") != names.end());
+}
+
+TEST(EditorDocument, ManagedComponentAddUndoRedoPreservesFieldsAndNativeComponents) {
+    cakery::EditorDocumentModel model;
+    const UInt64 uuid = model.createEntity("Object", 42);
+    const auto nativeCount = model.findEntity(uuid)->nativeComponents.size();
+    const Json fields = {{"Speed", 2.5}, {"Enabled", true}};
+    cakery::AddComponentCommand add(uuid, {"Game.Movement", fields}, true);
+    ASSERT_TRUE(add.execute(model));
+    EXPECT_EQ(model.findEntity(uuid)->nativeComponents.size(), nativeCount);
+    ASSERT_EQ(model.findEntity(uuid)->managedComponents.size(), 1u);
+    EXPECT_EQ(model.findEntity(uuid)->managedComponents[0].value, fields);
+    cakery::AddComponentCommand duplicate(uuid, {"Game.Movement", fields}, true);
+    EXPECT_FALSE(duplicate.execute(model));
+    add.revert(model);
+    EXPECT_TRUE(model.findEntity(uuid)->managedComponents.empty());
+    ASSERT_TRUE(add.execute(model));
+    cakery::EditorDocument restored;
+    ASSERT_TRUE(cakery::EditorDocumentSerializer::fromJson(
+        cakery::EditorDocumentSerializer::toJson(model.document()), restored));
+    ASSERT_EQ(restored.entities[0].managedComponents.size(), 1u);
+    EXPECT_EQ(restored.entities[0].managedComponents[0].value, fields);
 }
 
 struct TemporaryAssetDirectory {

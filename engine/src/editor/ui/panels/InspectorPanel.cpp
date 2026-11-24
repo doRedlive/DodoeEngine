@@ -22,6 +22,10 @@
 #include <QImage>
 #include <QLabel>
 #include <QLineEdit>
+#include <QListWidget>
+#include <QScreen>
+#include <QMap>
+#include <QFrame>
 #include <QMenu>
 #include <QPainter>
 #include <QPaintEvent>
@@ -134,6 +138,15 @@ InspectorPanel::InspectorPanel(EditorWorkspaceContext& context, QWidget* parent)
 
     m_viewModelSubscription = ScopedConnection(
         m_viewModel->changed, m_viewModel->changed.connect([this]() { onViewModelChanged(); }));
+    auto* runtimeRefresh = new QTimer(this);
+    runtimeRefresh->setInterval(200);
+    connect(runtimeRefresh, &QTimer::timeout, this, [this]() {
+        if (!isVisible() || m_editing || QApplication::activePopupWidget()) return;
+        QWidget* focus = QApplication::focusWidget();
+        if (focus && isAncestorOf(focus)) return;
+        m_viewModel->refreshRuntimeValues();
+    });
+    runtimeRefresh->start();
     refresh();
 }
 
@@ -182,8 +195,14 @@ void InspectorPanel::refresh()
     };
 
     QLayoutItem* child = nullptr;
+    m_viewModel->endInteractiveEdit();
     while ((child = m_layout->takeAt(0)) != nullptr) {
         if (child->widget()) {
+            QObject::disconnect(child->widget(), nullptr, this, nullptr);
+            for (QObject* object : child->widget()->findChildren<QObject*>()) {
+                QObject::disconnect(object, nullptr, this, nullptr);
+            }
+            child->widget()->hide();
             child->widget()->deleteLater();
         }
         delete child;
@@ -485,8 +504,7 @@ void InspectorPanel::refresh()
             });
         }
         sectionMenu->addSeparator();
-        QAction* removeAction = sectionMenu->addAction(
-            managed ? tr("Remove Managed Component") : tr("Remove Component"));
+        QAction* removeAction = sectionMenu->addAction(tr("Remove Component"));
         removeAction->setEnabled(managed || component.typeName != "TransformComponent");
         connect(removeAction, &QAction::triggered, this, [this, index, managed]() {
             if (managed) {
@@ -529,7 +547,7 @@ void InspectorPanel::refresh()
         bodyLayout->setContentsMargins(4, 5, 4, 2);
         bodyLayout->setSpacing(4);
 
-        if (!managed && component.hasCustomUI) {
+        if (component.hasCustomUI) {
             const String typeName = component.typeName;
             EditorRemoteWidget::PropertyContext property;
             property.value = component.value;
@@ -622,36 +640,99 @@ void InspectorPanel::refresh()
     auto* addBtn = new QPushButton(tr("Add Component"), this);
     addBtn->setObjectName(QStringLiteral("inspectorAddButton"));
     addBtn->setCursor(Qt::PointingHandCursor);
-    auto* addMenu = new QMenu(addBtn);
+    auto* addMenu = new QFrame(addBtn, Qt::Popup);
+    addMenu->setObjectName(QStringLiteral("inspectorComponentPicker"));
+    addMenu->setFixedSize(320, 360);
+    auto* pickerLayout = new QVBoxLayout(addMenu);
     auto* search = new QLineEdit(addMenu);
     search->setObjectName(QStringLiteral("inspectorAddSearch"));
     search->setPlaceholderText(tr("Search components..."));
-    auto* searchAction = new QWidgetAction(addMenu);
-    searchAction->setDefaultWidget(search);
-    addMenu->addAction(searchAction);
-    UnorderedSet<String> existingTypes;
-    for (const InspectorComponentModel& component : entity.nativeComponents) {
-        existingTypes.insert(component.typeName);
-    }
-    DynamicArray<QAction*> typeActions;
-    for (const String& typeName : m_viewModel->componentTypes()) {
-        if (existingTypes.contains(typeName)) {
-            continue;
+    search->setClearButtonEnabled(true);
+    pickerLayout->addWidget(search);
+    auto* back = new QToolButton(addMenu);
+    back->setText(tr("Back"));
+    pickerLayout->addWidget(back);
+    auto* list = new QListWidget(addMenu);
+    list->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    pickerLayout->addWidget(list, 1);
+    const auto populate = [this, addMenu, search, list, back]() {
+        list->clear();
+        const QString category = addMenu->property("category").toString();
+        const QString query = search->text().trimmed();
+        back->setVisible(!category.isEmpty() && query.isEmpty());
+        QMap<QString, QStringList> groups;
+        UnorderedSet<String> existingTypes;
+        const auto& current = m_viewModel->entity();
+        for (const auto& component : current.nativeComponents) existingTypes.insert(component.typeName);
+        for (const auto& component : current.managedComponents) existingTypes.insert(component.typeName);
+        for (const String& typeName : m_viewModel->componentTypes()) {
+            if (existingTypes.contains(typeName)) continue;
+            const QString type = ToQString(typeName);
+            QString group = tr("Scripts");
+            if (type.contains(QStringLiteral("Collider")) || type.contains(QStringLiteral("Rigidbody"))) group = tr("Physics");
+            else if (type.contains(QStringLiteral("Renderer")) || type.contains(QStringLiteral("Light"))) group = tr("Rendering");
+            else if (type == QStringLiteral("CameraComponent")) group = tr("Camera");
+            else if (type.contains(QStringLiteral("Animator"))) group = tr("Animation");
+            else if (type == QStringLiteral("TagComponent") || type == QStringLiteral("TransformComponent")
+                || type == QStringLiteral("HierarchyComponent")) group = tr("General");
+            groups[group].append(type);
         }
-        QAction* action = addMenu->addAction(ToQString(typeName));
-        typeActions.push_back(action);
-        connect(action, &QAction::triggered, this, [this, typeName]() {
-            m_viewModel->addComponent(typeName);
-        });
-    }
-    connect(search, &QLineEdit::textChanged, this, [typeActions](const QString& text) {
-        for (QAction* action : typeActions) {
-            action->setVisible(action->text().contains(text, Qt::CaseInsensitive));
+        for (auto it = groups.begin(); it != groups.end(); ++it) {
+            if (query.isEmpty() && category.isEmpty()) {
+                auto* item = new QListWidgetItem(it.key() + QStringLiteral("  >"), list);
+                item->setData(Qt::UserRole + 1, it.key());
+                continue;
+            }
+            if (query.isEmpty() && category != it.key()) continue;
+            it.value().sort(Qt::CaseInsensitive);
+            for (const QString& type : it.value()) {
+                if (!query.isEmpty() && !type.contains(query, Qt::CaseInsensitive)) continue;
+                auto* item = new QListWidgetItem(inspectorSectionName(type), list);
+                item->setData(Qt::UserRole, type);
+                item->setToolTip(type);
+            }
         }
+        if (list->count() == 0) {
+            auto* empty = new QListWidgetItem(tr("No matching components"), list);
+            empty->setFlags(Qt::NoItemFlags);
+        } else list->setCurrentRow(0);
+    };
+    connect(search, &QLineEdit::textChanged, addMenu, [populate](const QString&) { populate(); });
+    connect(back, &QToolButton::clicked, addMenu, [addMenu, populate]() {
+        addMenu->setProperty("category", QString());
+        populate();
     });
-    connect(addBtn, &QPushButton::clicked, this, [addBtn, addMenu, search]() {
+    const auto activate = [this, addMenu, populate](QListWidgetItem* item) {
+        if (!item) return;
+        const QString category = item->data(Qt::UserRole + 1).toString();
+        if (!category.isEmpty()) {
+            addMenu->setProperty("category", category);
+            populate();
+            return;
+        }
+        const String typeName = ToDodoeString(item->data(Qt::UserRole).toString());
+        if (typeName.empty()) return;
+        addMenu->hide();
+        const UInt64 uuid = m_viewModel->entity().uuid;
+        QTimer::singleShot(0, this, [this, typeName, uuid]() {
+            if (m_viewModel->entity().uuid == uuid) m_viewModel->addComponent(typeName);
+        });
+    };
+    connect(list, &QListWidget::itemClicked, addMenu, activate);
+    connect(list, &QListWidget::itemActivated, addMenu, activate);
+    connect(search, &QLineEdit::returnPressed, addMenu, [list, activate]() { activate(list->currentItem()); });
+    connect(addBtn, &QPushButton::clicked, this, [addBtn, addMenu, search, populate]() {
+        addMenu->setProperty("category", QString());
         search->clear();
-        addMenu->popup(addBtn->mapToGlobal(QPoint(0, -addMenu->sizeHint().height())));
+        populate();
+        const QRect available = addBtn->screen()->availableGeometry();
+        QPoint position = addBtn->mapToGlobal(QPoint(0, addBtn->height()));
+        if (position.y() + addMenu->height() > available.bottom())
+            position.setY(addBtn->mapToGlobal(QPoint(0, -addMenu->height())).y());
+        position.setX(qBound(available.left(), position.x(), available.right() - addMenu->width() + 1));
+        position.setY(qMax(available.top(), position.y()));
+        addMenu->move(position);
+        addMenu->show();
         search->setFocus(Qt::PopupFocusReason);
     });
     m_layout->addWidget(addBtn);

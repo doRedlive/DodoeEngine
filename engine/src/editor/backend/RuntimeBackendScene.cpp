@@ -37,8 +37,18 @@ namespace cakery {
 
 namespace {
 
-void SyncNativeComponents(Entity entity, const DynamicArray<EditorComponent>& components) {
+void SyncNativeComponents(Entity entity, const DynamicArray<EditorComponent>& components,
+                          const EditorEntity* previous) {
     auto& component_db = ComponentDB::self();
+    if (previous) {
+        for (const auto& old : previous->nativeComponents) {
+            if (old.typeName == "IDComponent" || old.typeName == "TransformComponent"
+                || old.typeName == "HierarchyComponent" || old.typeName == "ActiveComponent") continue;
+            const bool retained = std::any_of(components.begin(), components.end(),
+                [&old](const auto& component) { return component.typeName == old.typeName; });
+            if (!retained) component_db.removeComponent(entity, old.typeName);
+        }
+    }
     for (const auto& component : components) {
         if (component.typeName == "HierarchyComponent") continue;
         const auto* entry = component_db.find(
@@ -99,6 +109,34 @@ void SyncManagedComponents(SystemContext& context, Entity entity,
 
 } // anonymous namespace
 
+bool RuntimeBackend::readRuntimeInspectorEntity(UInt64 uuid, EditorEntity& out) const
+{
+    if (!m_booted || m_playState == "edit") return false;
+    const auto* authored = m_session->documentModel().findEntity(uuid);
+    World* world = runtimeWorld();
+    Scene* scene = world ? world->getActiveScene() : nullptr;
+    if (!authored || !scene) return false;
+    Entity entity = scene->tryGetEntityByUUID(UUID(uuid));
+    if (!entity.valid()) return false;
+    out = *authored;
+    for (auto& component : out.nativeComponents) {
+        const auto* entry = ComponentDB::self().find(component.typeName);
+        if (!entry || !entry->writeJson) continue;
+        if (void* data = entry->get(entity)) component.value = entry->writeJson(data);
+    }
+    auto* scripts = m_app->context().getScriptSystem();
+    auto* runtime = scripts ? scripts->getScriptRuntime() : nullptr;
+    DynamicArray<Pair<String, Json>> managed;
+    if (runtime && runtime->getEntityManagedComponentFields(uuid, managed)) {
+        for (auto& component : out.managedComponents) {
+            for (const auto& [type, fields] : managed) {
+                if (type == component.typeName) component.value = fields;
+            }
+        }
+    }
+    return true;
+}
+
 bool RuntimeBackend::reconcileScene(const EditorDocument& document)
 {
     if (m_playState != "edit") {
@@ -136,7 +174,10 @@ bool RuntimeBackend::reconcileScene(const EditorDocument& document)
             sceneEntity.getComponent<IDComponent>().setName(
                 String(entity.name.data(), entity.name.size()));
         }
-        SyncNativeComponents(sceneEntity, entity.nativeComponents);
+        const auto previous = std::find_if(m_reconciledDocument.entities.begin(), m_reconciledDocument.entities.end(),
+            [&entity](const auto& old) { return old.uuid == entity.uuid; });
+        SyncNativeComponents(sceneEntity, entity.nativeComponents,
+            previous != m_reconciledDocument.entities.end() ? &*previous : nullptr);
         SyncManagedComponents(*ctx, sceneEntity, entity.managedComponents);
     }
     DO_INFO("Cakery reconcile: {} entities synced", document.entities.size());
@@ -178,6 +219,7 @@ bool RuntimeBackend::reconcileScene(const EditorDocument& document)
     }
 
     rebuildHierarchy(*scene, document);
+    m_reconciledDocument = document;
     return true;
 }
 

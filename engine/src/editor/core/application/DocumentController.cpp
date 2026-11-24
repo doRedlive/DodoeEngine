@@ -18,6 +18,11 @@ DocumentController::DocumentController(EditorSession& session, DomainEventBus& e
 
 DocumentController::~DocumentController() = default;
 
+bool DocumentController::readRuntimeInspectorEntity(UInt64 uuid, EditorEntity& out) const
+{
+    return m_session.readRuntimeInspectorEntity(uuid, out);
+}
+
 EditorDocumentModel& DocumentController::documentModel()
 {
     return m_session.documentModel();
@@ -111,6 +116,21 @@ bool DocumentController::hasEntityClipboard() const
 bool DocumentController::addComponent(UInt64 uuid, const EditorComponent& component)
 {
     return report(m_session.addComponent(uuid, component), "Add component");
+}
+
+bool DocumentController::listManagedComponentTypes(DynamicArray<String>& out) const
+{
+    return m_session.listManagedComponentTypes(out);
+}
+
+bool DocumentController::getManagedComponentDefaults(const String& typeName, Json& out) const
+{
+    return m_session.getManagedComponentDefaults(typeName, out);
+}
+
+bool DocumentController::addManagedComponent(UInt64 uuid, const String& typeName)
+{
+    return report(m_session.addManagedComponent(uuid, typeName), "Add C# component");
 }
 
 bool DocumentController::removeComponent(UInt64 uuid, Size_t index)

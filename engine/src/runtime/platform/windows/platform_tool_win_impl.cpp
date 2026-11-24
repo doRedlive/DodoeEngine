@@ -8,6 +8,8 @@
 #include <commdlg.h>
 #include <shobjidl.h>
 #include <fstream>
+#include <algorithm>
+#include <cctype>
 
 namespace dodoe {
 
@@ -66,7 +68,10 @@ namespace dodoe {
                     continue;
                 }
 
-                if (entry.path().extension() == ".cs") {
+                String extension = entry.path().extension().string();
+                std::transform(extension.begin(), extension.end(), extension.begin(),
+                    [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+                if (extension == ".cs") {
                     out_files.push_back(entry.path().lexically_normal());
                 }
             }
@@ -231,10 +236,6 @@ namespace dodoe {
 
         std::error_code ec;
         fs::create_directories(output_directory, ec);
-
-        if (source_files.empty()) {
-            return true;
-        }
 
         const FsPath core_assembly_path = FindCoreAssemblyPath();
         if (core_assembly_path.empty()) {

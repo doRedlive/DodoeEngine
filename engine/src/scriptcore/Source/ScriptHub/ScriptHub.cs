@@ -9,7 +9,11 @@ using System.Text.Json;
 public static partial class ScriptHub
 {
     internal static readonly Dictionary<long, object> ObjectRegistry = new();
-    internal static readonly JsonSerializerOptions FieldSerializerOptions = new() { IncludeFields = true };
+    internal static readonly JsonSerializerOptions FieldSerializerOptions = new()
+    {
+        IncludeFields = true,
+        IgnoreReadOnlyProperties = true
+    };
     private static long NextHandle = 1;
 
     private static readonly Dictionary<string, Type> SystemTypeCache = new();
@@ -62,6 +66,8 @@ public static partial class ScriptHub
             ScriptCommand.EditorListWindows => EditorListWindows(args, result),
             ScriptCommand.EditorGetWindowUI => EditorGetWindowUI(args, result),
             ScriptCommand.EditorDispatchEvent => EditorDispatchEvent(args, result),
+            ScriptCommand.GetComponentDefaults => GetComponentDefaults(args, result),
+            ScriptCommand.GetComponentMetadata => GetComponentMetadata(args, result),
             _ => -1
         };
     }

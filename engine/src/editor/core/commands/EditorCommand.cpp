@@ -98,8 +98,8 @@ String RenameEntityCommand::label() const {
     return "Rename GameObject";
 }
 
-AddComponentCommand::AddComponentCommand(UInt64 uuid, EditorComponent component)
-    : m_uuid(uuid), m_component(std::move(component))
+AddComponentCommand::AddComponentCommand(UInt64 uuid, EditorComponent component, bool managed)
+    : m_uuid(uuid), m_component(std::move(component)), m_managed(managed)
 {
 }
 
@@ -108,13 +108,18 @@ bool AddComponentCommand::execute(EditorDocumentModel& model) {
     if (!entity) {
         return false;
     }
-    m_index = entity->nativeComponents.size();
-    model.addComponent(m_uuid, m_component);
-    return true;
+    const auto& components = m_managed ? entity->managedComponents : entity->nativeComponents;
+    for (const auto& existing : components) {
+        if (existing.typeName == m_component.typeName) return false;
+    }
+    m_index = components.size();
+    return m_managed ? model.insertManagedComponent(m_uuid, m_index, m_component)
+                     : model.addComponent(m_uuid, m_component);
 }
 
 void AddComponentCommand::revert(EditorDocumentModel& model) {
-    model.removeComponent(m_uuid, m_index);
+    if (m_managed) model.removeManagedComponent(m_uuid, m_index);
+    else model.removeComponent(m_uuid, m_index);
 }
 
 String AddComponentCommand::label() const {

@@ -71,7 +71,7 @@ private:
 
 class AddComponentCommand final : public EditorCommand {
 public:
-    AddComponentCommand(UInt64 uuid, EditorComponent component);
+    AddComponentCommand(UInt64 uuid, EditorComponent component, bool managed = false);
     bool execute(EditorDocumentModel& model) override;
     void revert(EditorDocumentModel& model) override;
     String label() const override;
@@ -80,6 +80,7 @@ private:
     UInt64 m_uuid = 0;
     EditorComponent m_component;
     Size_t m_index = 0;
+    bool m_managed = false;
 };
 
 class RemoveComponentCommand final : public EditorCommand {

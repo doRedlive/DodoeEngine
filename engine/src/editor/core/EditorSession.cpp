@@ -67,6 +67,22 @@ Json* ResolveJsonPath(Json& root, const String& path)
     return ResolveJsonNode(root, path);
 }
 
+Json MergeComponentSchema(const Json& defaults, const Json& previous)
+{
+    if (defaults.is_object()) {
+        Json merged = defaults;
+        if (previous.is_object()) {
+            for (auto& [name, value] : merged.items()) {
+                if (previous.contains(name)) value = MergeComponentSchema(value, previous.at(name));
+            }
+        }
+        return merged;
+    }
+    if (defaults.is_number_float() && previous.is_number()) return previous.get<double>();
+    if (defaults.is_number_integer() && previous.is_number_integer()) return previous;
+    return defaults.is_null() || defaults.type() == previous.type() ? previous : defaults;
+}
+
 } // namespace
 
 EditorSession::EditorSession()
@@ -195,6 +211,7 @@ bool EditorSession::openDocument(const String& documentPath)
         m_history.clear();
         return false;
     }
+    refreshManagedComponentSchema();
     return true;
 }
 
@@ -333,7 +350,9 @@ bool EditorSession::bootEngine()
                        m_state != EditorSessionState::Degraded)) {
         return false;
     }
-    return m_backend->bootEngine();
+    if (!m_backend->bootEngine()) return false;
+    refreshManagedComponentSchema();
+    return true;
 }
 
 bool EditorSession::applyRenderSettingsOverlay(const Json& renderSettings)
@@ -843,6 +862,37 @@ bool EditorSession::addComponent(UInt64 uuid, const EditorComponent& component)
     return true;
 }
 
+bool EditorSession::listManagedComponentTypes(DynamicArray<String>& out) const
+{
+    out.clear();
+    return m_backend && m_backend->listManagedComponentTypes(out);
+}
+
+bool EditorSession::getManagedComponentDefaults(const String& typeName, Json& out) const
+{
+    return m_backend && m_backend->getManagedComponentDefaults(typeName, out);
+}
+
+bool EditorSession::readRuntimeInspectorEntity(UInt64 uuid, EditorEntity& out) const
+{
+    return m_backend && m_backend->readRuntimeInspectorEntity(uuid, out);
+}
+
+bool EditorSession::addManagedComponent(UInt64 uuid, const String& typeName)
+{
+    const auto* entity = m_documentModel.findEntity(uuid);
+    if (!canEditDocument() || !entity) return false;
+    for (const auto& component : entity->managedComponents) {
+        if (component.typeName == typeName) return false;
+    }
+    Json defaults;
+    if (!getManagedComponentDefaults(typeName, defaults)) return false;
+    if (!m_history.execute(create_scope<AddComponentCommand>(
+            uuid, EditorComponent{typeName, defaults}, true), m_documentModel)) return false;
+    notifyDocumentChanged();
+    return true;
+}
+
 bool EditorSession::moveComponent(UInt64 uuid, Size_t nativeIndex, int delta)
 {
     if (!canEditDocument() || delta == 0) {
@@ -874,7 +924,7 @@ bool EditorSession::removeComponent(UInt64 uuid, Size_t nativeIndex)
     if (!entity || nativeIndex >= entity->nativeComponents.size()) {
         return false;
     }
-    m_history.execute(create_scope<RemoveComponentCommand>(uuid, nativeIndex), m_documentModel);
+    if (!m_history.execute(create_scope<RemoveComponentCommand>(uuid, nativeIndex), m_documentModel)) return false;
     notifyDocumentChanged();
     return true;
 }
@@ -981,7 +1031,7 @@ bool EditorSession::removeManagedComponent(UInt64 uuid, Size_t index)
     if (!entity || index >= entity->managedComponents.size()) {
         return false;
     }
-    m_history.execute(create_scope<RemoveManagedComponentCommand>(uuid, index), m_documentModel);
+    if (!m_history.execute(create_scope<RemoveManagedComponentCommand>(uuid, index), m_documentModel)) return false;
     notifyDocumentChanged();
     return true;
 }
@@ -1039,10 +1089,30 @@ void EditorSession::requestScriptReload()
     }
 }
 
+void EditorSession::refreshManagedComponentSchema()
+{
+    if (!m_documentModel.hasDocument()) return;
+    EditorDocument updated = m_documentModel.document();
+    bool changed = false;
+    for (auto& entity : updated.entities) {
+        for (auto& component : entity.managedComponents) {
+            Json defaults;
+            if (!getManagedComponentDefaults(component.typeName, defaults)) continue;
+            Json merged = MergeComponentSchema(defaults, component.value);
+            changed = changed || merged != component.value;
+            component.value = std::move(merged);
+        }
+    }
+    if (changed) m_documentModel.replaceDocument(updated);
+    else m_documentModel.notifyChanged();
+    notifyDocumentChanged();
+}
+
 void EditorSession::handleBackendEvent(const BackendEventMessage& event)
 {
     if (event.name == "script_reload_status") {
         m_scriptReloadState = event.payload;
+        if (event.payload == "succeeded") refreshManagedComponentSchema();
         m_events.publish(ScriptReloadStatusEvent{m_scriptReloadState});
         return;
     }

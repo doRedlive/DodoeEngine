@@ -18,6 +18,8 @@
 #include <QEvent>
 #include <QFileInfo>
 #include <QFileSystemWatcher>
+#include <QCryptographicHash>
+#include <QDirIterator>
 #include <QFontMetrics>
 #include <QHeaderView>
 #include <QHBoxLayout>
@@ -243,6 +245,8 @@ ScriptPanel::ScriptPanel(EditorWorkspaceContext& context, QWidget* parent)
     m_workspaceWatcher = new QFileSystemWatcher(this);
     connect(m_workspaceWatcher, &QFileSystemWatcher::directoryChanged,
             this, [this](const QString&) { scheduleWorkspaceRefresh(); });
+    connect(m_workspaceWatcher, &QFileSystemWatcher::fileChanged,
+            this, [this](const QString&) { scheduleWorkspaceRefresh(); });
 
     m_outlineTimer = new QTimer(this);
     m_outlineTimer->setSingleShot(true);
@@ -266,7 +270,12 @@ ScriptPanel::ScriptPanel(EditorWorkspaceContext& context, QWidget* parent)
     connect(m_workspaceTimer, &QTimer::timeout, this, [this]() {
         rebuildWorkspace();
         scheduleIndexRebuild();
+        checkScriptSources();
     });
+    m_sourcePollTimer = new QTimer(this);
+    m_sourcePollTimer->setInterval(1000);
+    connect(m_sourcePollTimer, &QTimer::timeout, this, &ScriptPanel::checkScriptSources);
+    m_sourcePollTimer->start();
 
     m_assetSubscription = m_context.assets().subscribeChanged(
         [this]() { scheduleWorkspaceRefresh(); });
@@ -754,6 +763,7 @@ void ScriptPanel::reopenProject()
     ensureIndexBuilt();
     rebuildCompletionModel();
     rebuildWorkspace();
+    checkScriptSources();
 }
 
 bool ScriptPanel::hasUnsavedChanges() const
@@ -843,6 +853,7 @@ bool ScriptPanel::savePage(int index)
     }
     scheduleIndexRebuild();
     updateStatus();
+    checkScriptSources();
     m_context.session().requestScriptReload();
     return true;
 }
@@ -1131,6 +1142,38 @@ void ScriptPanel::scheduleWorkspaceRefresh()
 {
     if (m_workspaceTimer) {
         m_workspaceTimer->start();
+    }
+}
+
+void ScriptPanel::checkScriptSources()
+{
+    const QString root = workspaceRoot(m_context);
+    if (root.isEmpty() || !QDir(root).exists()) return;
+    QMap<QString, QByteArray> fingerprints;
+    QDirIterator files(root, QDir::Files | QDir::NoSymLinks, QDirIterator::Subdirectories);
+    while (files.hasNext()) {
+        const QString path = CSharpSymbolIndex::normalizePath(files.next());
+        if (QFileInfo(path).suffix().compare(QStringLiteral("cs"), Qt::CaseInsensitive) != 0) continue;
+        QFile file(path);
+        if (!file.open(QIODevice::ReadOnly)) return;
+        fingerprints.insert(path, QCryptographicHash::hash(file.readAll(), QCryptographicHash::Sha256));
+    }
+    const bool newProject = m_sourceRoot != root;
+    const bool changed = !newProject && fingerprints != m_sourceFingerprints;
+    const QStringList watched = m_workspaceWatcher->files();
+    for (const QString& path : watched) {
+        if (!fingerprints.contains(path)) m_workspaceWatcher->removePath(path);
+    }
+    for (auto it = fingerprints.cbegin(); it != fingerprints.cend(); ++it) {
+        if (!watched.contains(it.key())) m_workspaceWatcher->addPath(it.key());
+        if (changed && m_sourceFingerprints.value(it.key()) != it.value()) onWatcherFileChanged(it.key());
+    }
+    m_sourceRoot = root;
+    m_sourceFingerprints = std::move(fingerprints);
+    if (changed) {
+        scheduleWorkspaceRefresh();
+        scheduleIndexRebuild();
+        m_context.session().requestScriptReload();
     }
 }
 

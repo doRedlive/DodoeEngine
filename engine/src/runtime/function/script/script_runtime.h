@@ -67,6 +67,8 @@ namespace dodoe {
         bool setEntityManagedComponentFields(uint64_t entity_uuid, const String& full_name,
                                               const Json& fields);
         bool addEntityManagedComponentFromManaged(uint64_t entity_uuid, const String& full_name);
+        bool getManagedComponentDefaults(const String& full_name, Json& out);
+        bool getManagedComponentMetadata(const String& full_name, Json& out);
         bool removeEntityManagedComponentFromManaged(uint64_t entity_uuid, const String& full_name);
         void removeEntityFromManagedWorld(uint64_t entity_uuid);
         [[nodiscard]] const UnorderedMap<String, ComponentTypeInfo>& getComponentClassUmap() const { return m_component_class_umap; }

@@ -80,6 +80,12 @@ InspectorViewModel::InspectorViewModel(DocumentController& documents,
         [this](const AssetCatalogChangedEvent&) {
             if (m_selection.target() == EditorSelection::Target::Asset) rebuild();
         });
+    m_scriptSubscription = m_events.subscribe<ScriptReloadStatusEvent>(
+        [this](const ScriptReloadStatusEvent& event) {
+            if (event.state == "succeeded") rebuild();
+        });
+    m_playSubscription = m_events.subscribe<PlayStateChangedEvent>(
+        [this](const PlayStateChangedEvent&) { rebuild(); });
     rebuild();
 }
 
@@ -99,15 +105,13 @@ void InspectorViewModel::endInteractiveEdit()
     m_documents.history().endMerge();
 }
 
-const DynamicArray<String>& InspectorViewModel::componentTypes() const
+DynamicArray<String> InspectorViewModel::componentTypes() const
 {
-    static const DynamicArray<String> types = [] {
-        DynamicArray<String> out;
-        for (const ComponentTemplate& entry : ComponentTemplates()) {
-            out.push_back(String(entry.typeName));
-        }
-        return out;
-    }();
+    DynamicArray<String> types;
+    for (const ComponentTemplate& entry : ComponentTemplates()) types.push_back(String(entry.typeName));
+    DynamicArray<String> managed;
+    m_documents.listManagedComponentTypes(managed);
+    types.insert(types.end(), managed.begin(), managed.end());
     return types;
 }
 
@@ -115,7 +119,7 @@ bool InspectorViewModel::defaultComponentValue(const String& typeName, Json& out
 {
     const Json* value = DefaultComponentValue(typeName);
     if (!value) {
-        return false;
+        return m_documents.getManagedComponentDefaults(typeName, out);
     }
     out = *value;
     return true;
@@ -125,6 +129,8 @@ void InspectorViewModel::renameEntity(const String& name)
 {
     const UInt64 uuid = m_selection.selected();
     if (uuid != 0) {
+        const auto* entity = m_documents.documentModel().findEntity(uuid);
+        if (entity && entity->name == name) return;
         m_documents.renameEntity(uuid, name);
     }
 }
@@ -155,6 +161,8 @@ void InspectorViewModel::addComponent(const String& typeName)
     const Json* defaultValue = DefaultComponentValue(typeName);
     if (defaultValue) {
         m_documents.addComponent(uuid, EditorComponent{typeName, *defaultValue});
+    } else {
+        m_documents.addManagedComponent(uuid, typeName);
     }
 }
 
@@ -229,6 +237,22 @@ void InspectorViewModel::dispatchInspectorEvent(const String& typeName, const St
     m_documents.dispatchEditorEvent("inspector", typeName, controlId, eventName, value);
 }
 
+void InspectorViewModel::refreshRuntimeValues()
+{
+    if (m_interactiveEdit || !m_entity.valid) return;
+    EditorEntity runtime;
+    if (!m_documents.readRuntimeInspectorEntity(m_entity.uuid, runtime)) return;
+    const auto changed = [](const auto& values, const auto& models) {
+        if (values.size() != models.size()) return true;
+        for (Size_t i = 0; i < values.size(); ++i) {
+            if (values[i].typeName != models[i].typeName || values[i].value != models[i].value) return true;
+        }
+        return false;
+    };
+    if (changed(runtime.nativeComponents, m_entity.nativeComponents)
+        || changed(runtime.managedComponents, m_entity.managedComponents)) rebuild();
+}
+
 void InspectorViewModel::rebuild()
 {
     m_entity = InspectorEntityModel{};
@@ -284,6 +308,8 @@ void InspectorViewModel::rebuildEntity()
     if (!entity) {
         return;
     }
+    EditorEntity runtime;
+    if (m_documents.readRuntimeInspectorEntity(uuid, runtime)) entity = &runtime;
 
     m_entity.valid = true;
     m_entity.uuid = uuid;
@@ -332,12 +358,10 @@ void InspectorViewModel::rebuildEntity()
             model.typeName = component.typeName;
             model.value = component.value;
             model.managed = managed;
-            if (!managed) {
-                m_documents.inspectComponent(component.typeName, model.reflectedFields);
-                Json customUI;
-                if (m_documents.getCustomInspectorUI(component.typeName, customUI)) {
-                    model.hasCustomUI = true;
-                }
+            m_documents.inspectComponent(component.typeName, model.reflectedFields);
+            Json customUI;
+            if (m_documents.getCustomInspectorUI(component.typeName, customUI)) {
+                model.hasCustomUI = true;
             }
             target.push_back(std::move(model));
         }

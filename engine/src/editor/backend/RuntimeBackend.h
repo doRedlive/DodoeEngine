@@ -55,6 +55,9 @@ public:
     bool listToolActions(DynamicArray<String>& actions) const;
     bool invokeToolAction(const String& path);
     bool getCustomInspectorUI(const String& typeName, Json& out) const;
+    bool listManagedComponentTypes(DynamicArray<String>& out) const;
+    bool getManagedComponentDefaults(const String& typeName, Json& out) const;
+    bool readRuntimeInspectorEntity(UInt64 uuid, EditorEntity& out) const;
     bool listEditorWindows(DynamicArray<Pair<String, String>>& out) const;
     bool getEditorWindowUI(const String& id, Json& out) const;
     bool dispatchEditorEvent(const String& owner, const String& ownerId,
@@ -135,6 +138,7 @@ private:
     SceneSurfaceDescriptor m_surface;
     ViewportMetrics m_pending;
     EditorDocument m_document;
+    EditorDocument m_reconciledDocument;
     Scope<AssetDatabase> m_assetDatabase;
     UInt64 m_selectedUuid = 0;
     UInt64 m_pick_sequence = 0;
