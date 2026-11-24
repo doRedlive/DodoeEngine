@@ -68,6 +68,11 @@ struct SceneMouseWheelCommand {
 struct SceneKeyCommand {
     int key = 0;
     bool down = false;
+    int runtimeKey = -1;
+};
+
+struct SceneFocusCommand {
+    bool focused = false;
 };
 
 struct SelectionChangedCommand {
@@ -231,6 +236,7 @@ using EditorOperation = std::variant<
     SceneMouseUpCommand,
     SceneMouseWheelCommand,
     SceneKeyCommand,
+    SceneFocusCommand,
     SelectionChangedCommand,
     GizmoModeCommand,
     GizmoSnapCommand,

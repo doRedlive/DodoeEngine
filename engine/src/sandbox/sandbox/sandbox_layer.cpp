@@ -116,7 +116,7 @@ namespace sandbox {
         if (auto* render_system = dodoe::GetRenderSystem()) {
             if (auto* view_manager = render_system->getViewManager()) {
                 for (auto& target : view_manager->getTargets()) {
-                    if (target->getCamera() == &m_provider) {
+                    if (target->getCamera() == &m_provider || target->getCamera() == &m_runtimeProvider) {
                         target->setCamera(nullptr);
                     }
                 }
@@ -125,6 +125,19 @@ namespace sandbox {
     }
 
     void SandboxLayer::updateTick(const float delta_time) {
+        const auto* world = dodoe::GetWorld();
+        const bool editing = world && world->getState() == dodoe::WorldState::Simulation;
+        if (auto* input = dodoe::GetInputManager()) input->setActionMapEnabled("Sandbox", editing);
+        if (auto* render = dodoe::GetRenderSystem()) {
+            if (auto* views = render->getViewManager()) {
+                for (auto& target : views->getTargets()) {
+                    target->setCamera(editing
+                        ? static_cast<dodoe::ICameraProvider*>(&m_provider)
+                        : static_cast<dodoe::ICameraProvider*>(&m_runtimeProvider));
+                }
+            }
+        }
+        if (!editing) return;
         if (auto* window_manager = dodoe::GetWindowManager()) {
             if (auto* window = window_manager->getWindow()) {
                 m_camera->setViewportSize(

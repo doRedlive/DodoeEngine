@@ -93,6 +93,7 @@ private:
     bool handleCommand(const SceneMouseUpCommand& command);
     bool handleCommand(const SceneMouseWheelCommand& command);
     bool handleCommand(const SceneKeyCommand& command);
+    bool handleCommand(const SceneFocusCommand& command);
     bool handleCommand(const SelectionChangedCommand& command);
     bool handleCommand(const GizmoModeCommand& command);
     bool handleCommand(const GizmoSnapCommand& command);
@@ -127,6 +128,7 @@ private:
     Scope<dodoe::Application> m_app;
     Scope<EditorCamera> m_camera;
     Scope<dodoe::EditorCameraProvider> m_cameraProvider;
+    Scope<dodoe::IndexedCameraProvider> m_gameCameraProvider;
     dodoe::RenderViewTarget* m_sceneTarget = nullptr;
     std::function<void(const BackendEventMessage&)> m_eventCallback;
     ProjectDescriptor m_project;
@@ -142,6 +144,7 @@ private:
     bool m_ctrlHeld = false;
     bool m_shiftHeld = false;
     bool m_altHeld = false;
+    bool m_sceneFocused = false;
     String m_playState = "edit";
     EditorSession* m_session = nullptr;
     const Json* m_inspectorConfig = nullptr;

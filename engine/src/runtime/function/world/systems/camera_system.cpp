@@ -1,6 +1,7 @@
 // do@Redlive
 
 #include "camera_system.h"
+#include <algorithm>
 
 #include "runtime/core/context/system_context.h"
 #include "runtime/core/math/math.h"
@@ -35,7 +36,15 @@ namespace dodoe {
                 }
             }
         }
+        DynamicArray<Entity> cameras;
         for (auto entity : view) {
+            if (entity.activeInHierarchy()) cameras.push_back(entity);
+        }
+        std::stable_sort(cameras.begin(), cameras.end(), [](const Entity& left, const Entity& right) {
+            return left.getComponent<TagComponent>().tag == "PrimaryCamera"
+                && right.getComponent<TagComponent>().tag != "PrimaryCamera";
+        });
+        for (auto entity : cameras) {
             if (!entity.activeInHierarchy()) {
                 continue;
             }

@@ -21,6 +21,7 @@ namespace sandbox {
     private:
         std::unique_ptr<SandboxCamera> m_camera;
         SandboxCameraProvider m_provider;
+        dodoe::IndexedCameraProvider m_runtimeProvider{0};
     };
 
 } // sandbox

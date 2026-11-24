@@ -6,8 +6,10 @@
 
 #include "ui/common/EditorWorkspaceContext.h"
 #include "ui/common/QtStringInterop.h"
+#include "runtime/function/input/key_code.h"
 
 #include <QDragEnterEvent>
+#include <QHideEvent>
 #include <QApplication>
 #include <QAction>
 #include <QFocusEvent>
@@ -43,6 +45,51 @@ int toCameraButton(Qt::MouseButton button)
     if (button == Qt::LeftButton) return 0;
     if (button == Qt::MiddleButton) return 1;
     return 2;
+}
+
+int toRuntimeKey(const QKeyEvent* event)
+{
+    using dodoe::KeyCode;
+    const int key = event->key();
+    if (event->modifiers().testFlag(Qt::KeypadModifier)) {
+        if (key >= Qt::Key_0 && key <= Qt::Key_9) return static_cast<int>(KeyCode::KP0) + key - Qt::Key_0;
+        switch (key) {
+        case Qt::Key_Period: return static_cast<int>(KeyCode::KPDecimal);
+        case Qt::Key_Slash: return static_cast<int>(KeyCode::KPDivide);
+        case Qt::Key_Asterisk: return static_cast<int>(KeyCode::KPMultiply);
+        case Qt::Key_Minus: return static_cast<int>(KeyCode::KPSubtract);
+        case Qt::Key_Plus: return static_cast<int>(KeyCode::KPAdd);
+        case Qt::Key_Equal: return static_cast<int>(KeyCode::KPEqual);
+        default: break;
+        }
+    }
+    if (key >= Qt::Key_Space && key <= Qt::Key_AsciiTilde) return key;
+    if (key >= Qt::Key_F1 && key <= Qt::Key_F25) return static_cast<int>(KeyCode::F1) + key - Qt::Key_F1;
+    switch (key) {
+    case Qt::Key_Escape: return static_cast<int>(KeyCode::Escape);
+    case Qt::Key_Return: return static_cast<int>(KeyCode::Enter);
+    case Qt::Key_Enter: return static_cast<int>(KeyCode::KPEnter);
+    case Qt::Key_Tab: case Qt::Key_Backtab: return static_cast<int>(KeyCode::Tab);
+    case Qt::Key_Backspace: return static_cast<int>(KeyCode::Backspace);
+    case Qt::Key_Insert: return static_cast<int>(KeyCode::Insert);
+    case Qt::Key_Delete: return static_cast<int>(KeyCode::Delete);
+    case Qt::Key_Left: return static_cast<int>(KeyCode::Left);
+    case Qt::Key_Right: return static_cast<int>(KeyCode::Right);
+    case Qt::Key_Up: return static_cast<int>(KeyCode::Up);
+    case Qt::Key_Down: return static_cast<int>(KeyCode::Down);
+    case Qt::Key_Home: return static_cast<int>(KeyCode::Home);
+    case Qt::Key_End: return static_cast<int>(KeyCode::End);
+    case Qt::Key_PageUp: return static_cast<int>(KeyCode::PageUp);
+    case Qt::Key_PageDown: return static_cast<int>(KeyCode::PageDown);
+    case Qt::Key_Shift: return static_cast<int>(event->nativeVirtualKey() == 0xA1 ? KeyCode::RightShift : KeyCode::LeftShift);
+    case Qt::Key_Control: return static_cast<int>(event->nativeVirtualKey() == 0xA3 ? KeyCode::RightControl : KeyCode::LeftControl);
+    case Qt::Key_Alt: case Qt::Key_AltGr: return static_cast<int>(event->nativeVirtualKey() == 0xA5 ? KeyCode::RightAlt : KeyCode::LeftAlt);
+    case Qt::Key_Meta: return static_cast<int>(KeyCode::LeftSuper);
+    case Qt::Key_CapsLock: return static_cast<int>(KeyCode::CapsLock);
+    case Qt::Key_NumLock: return static_cast<int>(KeyCode::NumLock);
+    case Qt::Key_ScrollLock: return static_cast<int>(KeyCode::ScrollLock);
+    default: return -1;
+    }
 }
 
 } // namespace
@@ -102,7 +149,8 @@ void SceneSurface::mousePressEvent(QMouseEvent* event)
 {
     setFocus(Qt::MouseFocusReason);
     if (event->button() == Qt::LeftButton) {
-        m_handPanning = m_context.view().gizmoMode() == GizmoMode::None
+        m_handPanning = m_context.playMode().state() == PlayState::Edit
+            && m_context.view().gizmoMode() == GizmoMode::None
             && !event->modifiers().testFlag(Qt::AltModifier);
     }
     if (event->button() == Qt::RightButton) {
@@ -142,7 +190,8 @@ void SceneSurface::mouseReleaseEvent(QMouseEvent* event)
         setCursor(m_context.view().gizmoMode() == GizmoMode::None
             ? Qt::OpenHandCursor : Qt::ArrowCursor);
     }
-    if (event->button() == Qt::RightButton && !m_rightNavigated) {
+    if (m_context.playMode().state() == PlayState::Edit
+        && event->button() == Qt::RightButton && !m_rightNavigated) {
         QMenu menu(this);
         auto* frame = menu.addAction(tr("Frame Selected"));
         frame->setEnabled(m_context.selection().target() == EditorSelection::Target::Entity
@@ -183,6 +232,11 @@ void SceneSurface::keyPressEvent(QKeyEvent* event)
         event->accept();
         return;
     }
+    if (m_context.playMode().state() != PlayState::Edit) {
+        m_context.session().execute(SceneKeyCommand{event->key(), true, toRuntimeKey(event)});
+        event->accept();
+        return;
+    }
     if (QApplication::mouseButtons().testFlag(Qt::RightButton)) m_rightNavigated = true;
     // Tool hotkeys are local to the viewport; right-mouse navigation keeps WASDQE.
     if (event->modifiers() == Qt::NoModifier && QApplication::mouseButtons() == Qt::NoButton) {
@@ -213,12 +267,13 @@ void SceneSurface::keyPressEvent(QKeyEvent* event)
 void SceneSurface::keyReleaseEvent(QKeyEvent* event)
 {
     if (event->isAutoRepeat()) return;
-    m_context.session().execute(SceneKeyCommand{event->key(), false});
-    QWidget::keyReleaseEvent(event);
+    m_context.session().execute(SceneKeyCommand{event->key(), false, toRuntimeKey(event)});
+    event->accept();
 }
 
 void SceneSurface::focusOutEvent(QFocusEvent* event)
 {
+    m_context.session().execute(SceneFocusCommand{false});
     for (const int key : {Qt::Key_W, Qt::Key_A, Qt::Key_S, Qt::Key_D, Qt::Key_Q, Qt::Key_E, Qt::Key_Shift}) {
         m_context.session().execute(SceneKeyCommand{key, false});
     }
@@ -231,8 +286,31 @@ void SceneSurface::focusOutEvent(QFocusEvent* event)
     QWidget::focusOutEvent(event);
 }
 
+void SceneSurface::focusInEvent(QFocusEvent* event)
+{
+    QWidget::focusInEvent(event);
+    m_context.session().execute(SceneFocusCommand{true});
+}
+
+void SceneSurface::hideEvent(QHideEvent* event)
+{
+    m_context.session().execute(SceneFocusCommand{false});
+    QWidget::hideEvent(event);
+}
+
 bool SceneSurface::event(QEvent* event)
 {
+    if (event->type() == QEvent::ShortcutOverride && m_context.playMode().state() != PlayState::Edit) {
+        const auto* key = static_cast<QKeyEvent*>(event);
+        if (key->key() != Qt::Key_F5 && key->key() != Qt::Key_F6) {
+            event->accept();
+            return true;
+        }
+    }
+    if (event->type() == QEvent::KeyPress && m_context.playMode().state() != PlayState::Edit) {
+        keyPressEvent(static_cast<QKeyEvent*>(event));
+        return true;
+    }
     const bool handled = QWidget::event(event);
     if (event->type() == QEvent::ScreenChangeInternal
 #if QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)

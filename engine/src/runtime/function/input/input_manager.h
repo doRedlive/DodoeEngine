@@ -11,6 +11,7 @@
 namespace dodoe {
 
     class InputBackend;
+    class InputBackendQt;
 
     struct InputManagerInitInfo {
         void* native_window{nullptr};
@@ -24,6 +25,11 @@ namespace dodoe {
     public:
         void beginFrame();
         void update(Float delta_time);
+        void setHostFocused(Bool focused);
+        void submitHostKey(KeyCode key, Bool down);
+        void submitHostMouseButton(MouseCode button, Bool down);
+        void submitHostMousePosition(Vector2f position);
+        void submitHostMouseWheel(Vector2f delta);
 
         Bool registerActionMap(const String& map_name, Int priority = 0);
         Bool unregisterActionMap(StringView map_name);
@@ -164,6 +170,7 @@ namespace dodoe {
 
         InputRawState m_raw_state_{};
         InputBackend* m_backend_{nullptr};
+        InputBackendQt* m_host_backend_{nullptr};
         Bool m_has_focus_{true};
 
         std::unordered_map<String, ActionMap> action_maps_{};

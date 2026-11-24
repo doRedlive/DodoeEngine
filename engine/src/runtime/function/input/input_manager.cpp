@@ -62,7 +62,8 @@ namespace dodoe {
             m_backend_ = DODOE_NEW(InputBackendGlfw, AllocCategory::Object);
             m_backend_->initialize(m_raw_state_, init_info.native_window);
         } else {
-            m_backend_ = DODOE_NEW(InputBackendQt, AllocCategory::Object);
+            m_host_backend_ = DODOE_NEW(InputBackendQt, AllocCategory::Object);
+            m_backend_ = m_host_backend_;
             m_backend_->initialize(m_raw_state_, init_info.native_window);
         }
 
@@ -70,6 +71,26 @@ namespace dodoe {
 
         Input::initialize(this);
         return true;
+    }
+
+    void InputManager::setHostFocused(Bool focused) {
+        if (m_host_backend_) m_host_backend_->setFocused(focused);
+    }
+
+    void InputManager::submitHostKey(KeyCode key, Bool down) {
+        if (m_host_backend_) m_host_backend_->key(key, down);
+    }
+
+    void InputManager::submitHostMouseButton(MouseCode button, Bool down) {
+        if (m_host_backend_) m_host_backend_->mouseButton(button, down);
+    }
+
+    void InputManager::submitHostMousePosition(Vector2f position) {
+        if (m_host_backend_) m_host_backend_->mousePosition(position);
+    }
+
+    void InputManager::submitHostMouseWheel(Vector2f delta) {
+        if (m_host_backend_) m_host_backend_->mouseWheel(delta);
     }
 
     void InputManager::beginFrame() {
@@ -774,6 +795,7 @@ namespace dodoe {
             DODOE_DELETE(m_backend_, InputBackend, AllocCategory::Object);
             m_backend_ = nullptr;
         }
+        m_host_backend_ = nullptr;
         m_raw_state_.keys.clear();
         action_maps_.clear();
         action_by_id_.clear();
@@ -788,6 +810,7 @@ namespace dodoe {
 
     void InputManager::on_window_lost_focus_(const WindowLostFocusEvent& event) {
         (void)event;
+        setHostFocused(false);
         for (auto& [key, state] : m_raw_state_.keys) {
             (void)key;
             state.down = false;

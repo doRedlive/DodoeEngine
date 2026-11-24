@@ -8,6 +8,7 @@
 #include "scene/TilemapOverlay.h"
 
 #include "EditorCamera.h"
+#include "runtime/function/input/input_manager.h"
 #include "core/EditorSession.h"
 #include "scene/TilemapEditController.h"
 #include "backend/script/EditorScriptBridge.h"
@@ -506,6 +507,15 @@ bool RuntimeBackend::handleCommand(const DocumentChangedCommand& command)
 
 bool RuntimeBackend::handleCommand(const SceneMouseDownCommand& command)
 {
+    if (m_playState != "edit") {
+        if (auto* input = GetInputManager()) {
+            input->submitHostMousePosition({command.x, command.y});
+            const MouseCode button = command.button == 1 ? MouseCode::ButtonMiddle
+                : command.button == 2 ? MouseCode::ButtonRight : MouseCode::ButtonLeft;
+            input->submitHostMouseButton(button, true);
+        }
+        return true;
+    }
     m_altHeld = command.alt;
     m_ctrlHeld = command.ctrl;
     m_shiftHeld = command.shift;
@@ -540,6 +550,10 @@ bool RuntimeBackend::handleCommand(const SceneMouseDownCommand& command)
 
 bool RuntimeBackend::handleCommand(const SceneMouseMoveCommand& command)
 {
+    if (m_playState != "edit") {
+        if (auto* input = GetInputManager()) input->submitHostMousePosition({command.x, command.y});
+        return true;
+    }
     m_ctrlHeld = command.ctrl;
     m_shiftHeld = command.shift;
     m_altHeld = command.alt;
@@ -569,6 +583,13 @@ bool RuntimeBackend::handleCommand(const SceneMouseMoveCommand& command)
 
 bool RuntimeBackend::handleCommand(const SceneMouseUpCommand& command)
 {
+    if (m_playState != "edit") {
+        if (auto* input = GetInputManager()) {
+            input->submitHostMouseButton(command.button == 1 ? MouseCode::ButtonMiddle
+                : command.button == 2 ? MouseCode::ButtonRight : MouseCode::ButtonLeft, false);
+        }
+        return true;
+    }
     if (m_tilePaintActive && command.button == 0) {
         m_session->tilemapEdit().paint().onCellUp();
         m_tilePaintActive = false;
@@ -584,6 +605,10 @@ bool RuntimeBackend::handleCommand(const SceneMouseUpCommand& command)
 
 bool RuntimeBackend::handleCommand(const SceneMouseWheelCommand& command)
 {
+    if (m_playState != "edit") {
+        if (auto* input = GetInputManager()) input->submitHostMouseWheel({0.0f, command.delta});
+        return true;
+    }
     if (m_camera) {
         m_camera->onScroll(command.delta);
     }
@@ -592,6 +617,13 @@ bool RuntimeBackend::handleCommand(const SceneMouseWheelCommand& command)
 
 bool RuntimeBackend::handleCommand(const SceneKeyCommand& command)
 {
+    if (m_playState != "edit") {
+        const int key = command.runtimeKey >= 0 ? command.runtimeKey
+            : command.key >= 32 && command.key <= 126 ? command.key : -1;
+        if (auto* input = GetInputManager(); input && key >= 0)
+            input->submitHostKey(static_cast<KeyCode>(key), command.down);
+        return true;
+    }
     if (command.key == 0x01000000 && command.down && m_sceneGizmos.dragging()) {
         m_sceneGizmos.cancelDrag(sceneGizmoContext());
         return true;
@@ -617,6 +649,20 @@ bool RuntimeBackend::handleCommand(const SceneKeyCommand& command)
             return true;
         }
         m_camera->onKey(command.key, command.down);
+    }
+    return true;
+}
+
+bool RuntimeBackend::handleCommand(const SceneFocusCommand& command)
+{
+    m_sceneFocused = command.focused;
+    if (m_booted) {
+        if (auto* input = GetInputManager()) input->setHostFocused(m_sceneFocused && m_playState == "playing");
+    }
+    if (!command.focused && m_camera) {
+        for (int key : {'W', 'A', 'S', 'D', 'Q', 'E'}) m_camera->onKey(key, false);
+        m_camera->onKey(0x01000020, false);
+        for (int button = 0; button < 3; ++button) m_camera->onMouseUp(button);
     }
     return true;
 }
@@ -1325,7 +1371,7 @@ void RuntimeBackend::updateSceneOverlays()
 {
     auto& data = GetGizmoChannel().get<GizmoChannelData>();
     data.clear();
-    if (!m_camera) return;
+    if (!m_camera || m_playState != "edit") return;
     configureSceneGrid(*m_camera, data.grid);
     TilemapEditController& tileEdit = m_session->tilemapEdit();
     if (tileEdit.paint().hasTarget()) {
@@ -1422,8 +1468,10 @@ void RuntimeBackend::tickAtSafePoint()
     }
 
     m_app->stepFrame([this](const float dt) {
-        m_camera->update(dt);
-        m_camera->commitToRenderChannel();
+        if (m_playState == "edit") {
+            m_camera->update(dt);
+            m_camera->commitToRenderChannel();
+        }
         updateSceneOverlays();
     });
 
@@ -1468,9 +1516,12 @@ void RuntimeBackend::shutdown()
     m_session->tilemapEdit().setCamera(nullptr);
     m_camera.reset();
     m_cameraProvider.reset();
+    m_gameCameraProvider.reset();
     m_sceneTarget = nullptr;
     m_selectedUuid = 0;
     m_booted = false;
+    m_sceneFocused = false;
+    m_playState = "edit";
     m_app.reset();
     m_state = BackendState::Closed;
     m_diagnostic = "Runtime backend shut down.";
@@ -1618,6 +1669,7 @@ bool RuntimeBackend::bootRuntime()
     m_camera = create_scope<EditorCamera>();
     m_session->tilemapEdit().setCamera(m_camera.get());
     m_cameraProvider = create_scope<EditorCameraProvider>();
+    m_gameCameraProvider = create_scope<IndexedCameraProvider>(0);
 
     auto* viewMgr = ctx.getRenderSystem()->getViewManager();
     RenderViewTargetCreateInfo info;
@@ -1712,6 +1764,14 @@ void RuntimeBackend::setPlayAction(PlayAction action)
         m_playState = "edit";
         break;
     }
+    if (auto* input = GetInputManager()) input->setHostFocused(m_sceneFocused && m_playState == "playing");
+    for (int key : {'W', 'A', 'S', 'D', 'Q', 'E'}) m_camera->onKey(key, false);
+    m_camera->onKey(0x01000020, false);
+    for (int button = 0; button < 3; ++button) m_camera->onMouseUp(button);
+    m_sceneTarget->setCamera(m_playState == "edit"
+        ? static_cast<ICameraProvider*>(m_cameraProvider.get())
+        : static_cast<ICameraProvider*>(m_gameCameraProvider.get()));
+    GetPickChannel().get<PickChannelData>().request = {};
     m_eventCallback(BackendEventMessage{"play_state_changed", m_playState});
     if (m_scriptReloadPending || m_scriptBuild.valid()) {
         m_eventCallback(BackendEventMessage{"script_reload_status",
