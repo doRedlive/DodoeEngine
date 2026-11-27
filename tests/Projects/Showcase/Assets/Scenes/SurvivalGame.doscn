@@ -7,7 +7,7 @@
                     "m_type_name": "Showcase.SurvivalGame"
                 },
                 {
-                    "m_component": "{\"testBoolValue\":false,\"testFloatValue\":10,\"testIntValue\":100,\"testIntValue2\":10}",
+                    "m_component": "{\"testBoolValue\":false,\"testFloatValue\":10,\"testIntValue\":100,\"testIntValue2\":10,\"testIntValue3\":1,\"testStringValue\":\"Test\"}",
                     "m_type_name": "GameController"
                 }
             ],
