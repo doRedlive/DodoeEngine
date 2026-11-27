@@ -7,7 +7,9 @@ bin/
 build/
 build_check/
 obj/
+!engine/external/assimp/code/AssetLib/Obj/
 _generated/
+!engine/src/_generated/
 
 DodoeProfile.json
 CakeryProfile.json
