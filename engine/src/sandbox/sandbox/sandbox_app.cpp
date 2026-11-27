@@ -41,7 +41,7 @@ namespace dodoe {
         sandbox_spec.height = 900;
         sandbox_spec.render_settings.api = RenderBackendApiType::D3D12;
         sandbox_spec.render_settings.pipeline = RenderingPipelineType::Deferred;
-        sandbox_spec.render_settings.enable_baseline_renderer = true;
+        sandbox_spec.render_settings.enable_baseline_renderer = false;
         sandbox_spec.cli_args = cli_args;
 
         return new sandbox::SandboxApp(sandbox_spec);

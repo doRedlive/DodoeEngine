@@ -115,7 +115,7 @@ if (NOT TARGET json)
     endif ()
 endif()
 
-if(NOT TARGET nethost::nethost)
+if(DODOE_SCRIPTING AND NOT TARGET nethost::nethost)
     include(nethost.cmake)
 endif()
 

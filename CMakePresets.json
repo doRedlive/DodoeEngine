@@ -58,6 +58,16 @@
       }
     },
     {
+      "name": "mode-renderer",
+      "hidden": true,
+      "cacheVariables": {
+        "DODOE_EDITOR": "OFF",
+        "DODOE_SCRIPTING": "OFF",
+        "DODOE_CODEGEN": "OFF",
+        "DODOE_BUILD_TESTS": "OFF"
+      }
+    },
+    {
       "name": "mode-shipping",
       "hidden": true,
       "cacheVariables": {
@@ -126,6 +136,20 @@
       "inherits": ["base-common", "gen-msvc", "cfg-release", "mode-sandbox", "mode-shipping"],
       "binaryDir": "${sourceDir}/build/sandbox-shipping",
       "installDir": "${sourceDir}/bin/sandbox-shipping"
+    },
+    {
+      "name": "msvc-renderer-debug",
+      "displayName": "MSVC Renderer Debug",
+      "inherits": ["base-common", "gen-msvc", "cfg-debug", "mode-renderer"],
+      "binaryDir": "${sourceDir}/build/renderer-debug",
+      "installDir": "${sourceDir}/bin/renderer-debug"
+    },
+    {
+      "name": "msvc-renderer-release",
+      "displayName": "MSVC Renderer Release",
+      "inherits": ["base-common", "gen-msvc", "cfg-release", "mode-renderer"],
+      "binaryDir": "${sourceDir}/build/renderer-release",
+      "installDir": "${sourceDir}/bin/renderer-release"
     }
   ],
   "buildPresets": [
@@ -173,6 +197,16 @@
       "name": "msvc-sandbox-shipping",
       "configurePreset": "msvc-sandbox-shipping",
       "targets": "DodoeSandbox"
+    },
+    {
+      "name": "msvc-renderer-debug",
+      "configurePreset": "msvc-renderer-debug",
+      "targets": "DodoeRenderer"
+    },
+    {
+      "name": "msvc-renderer-release",
+      "configurePreset": "msvc-renderer-release",
+      "targets": "DodoeRenderer"
     }
   ]
 }

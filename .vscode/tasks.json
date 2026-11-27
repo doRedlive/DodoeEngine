@@ -39,6 +39,25 @@
       "problemMatcher": [
         "$msCompile"
       ]
+    },
+    {
+      "label": "Build DodoeRenderer",
+      "type": "shell",
+      "command": "cmake",
+      "args": [
+        "--build",
+        "--preset",
+        "msvc-renderer-debug"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": {
+        "kind": "build"
+      },
+      "problemMatcher": [
+        "$msCompile"
+      ]
     }
   ]
 }
