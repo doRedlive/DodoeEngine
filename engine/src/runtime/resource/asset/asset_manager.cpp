@@ -13,6 +13,7 @@
 #include "runtime/resource/asset/importer/model_importer.h"
 #include "runtime/resource/asset/importer/tiled_map_importer.h"
 #include "runtime/resource/asset/importer/audio_importer.h"
+#include "runtime/resource/asset/importer/cubemap_importer.h"
 #include "runtime/resource/asset/types/animator_controller_asset.h"
 #include "runtime/resource/asset/types/tileset_asset.h"
 #include "runtime/resource/asset/types/input_action_asset.h"
@@ -330,7 +331,8 @@ namespace dodoe {
 
         if (std::ranges::find(kImageExts, ext) == kImageExts.end()
             && std::ranges::find(kModelExts, ext) == kModelExts.end()
-            && std::ranges::find(kTiledMapExts, ext) == kTiledMapExts.end()) {
+            && std::ranges::find(kTiledMapExts, ext) == kTiledMapExts.end()
+            && ext != kCubemapExt) {
             DO_ERROR("AssetManager::ensureImported: unsupported format '{}'", ext);
             return {};
         }
@@ -557,6 +559,7 @@ namespace dodoe {
         }
 
         auto& registry = ImporterRegistry::Self();
+        registry.registerImporter(kCubemapExt, create_scope<CubemapImporter>());
         for (const auto& ext : kImageExts) {
             registry.registerImporter(ext, create_scope<TextureImporter>());
         }
@@ -699,7 +702,8 @@ namespace dodoe {
         std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
 
         const bool is_importer_asset = std::ranges::find(kImageExts, ext) != kImageExts.end()
-            || std::ranges::find(kModelExts, ext) != kModelExts.end();
+            || std::ranges::find(kModelExts, ext) != kModelExts.end()
+            || ext == kCubemapExt;
         if (!is_importer_asset) {
             return false;
         }
@@ -798,7 +802,9 @@ namespace dodoe {
         for (const auto& entry : result.entries) {
             live_paths.insert(entry.source_path);
             try {
-                if (entry.text_type != AssetType::Unknown) {
+                if (entry.text_type == AssetType::Cubemap) {
+                    importSourceFile(entry.absolute_path, entry.source_path, entry.ext);
+                } else if (entry.text_type != AssetType::Unknown) {
                     registerTextAsset(entry.source_path, entry.text_type);
                 } else if (entry.importable) {
                     importSourceFile(entry.absolute_path, entry.source_path, entry.ext);

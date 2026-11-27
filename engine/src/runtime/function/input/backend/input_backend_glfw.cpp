@@ -26,25 +26,31 @@ namespace dodoe {
         glfwSetKeyCallback(window, [](GLFWwindow* w, int key, int scancode, int action, int mods) {
 #if defined(DODOE_DEBUG_ENABLED) && defined(DODOE_IMGUI_ENABLED)
             if (ImGui::GetCurrentContext()) ImGui_ImplGlfw_KeyCallback(w, key, scancode, action, mods);
+            const Bool capture_keyboard = ImGui::GetCurrentContext() && ImGui::GetIO().WantCaptureKeyboard;
+#else
+            const Bool capture_keyboard = false;
 #endif
+            if (capture_keyboard && action != GLFW_RELEASE) return;
             auto* self = static_cast<InputBackendGlfw*>(glfwGetWindowUserPointer(w));
+            Bool was_down = false;
             if (self && self->m_raw_state) {
                 InputRawState& raw = *self->m_raw_state;
+                const auto it = raw.keys.find(static_cast<KeyCode>(key));
+                was_down = it != raw.keys.end() && it->second.down;
                 if (action == GLFW_PRESS) {
                     InputButtonState& state = raw.keys[static_cast<KeyCode>(key)];
                     if (!state.down) state.pressed_this_frame = true;
                     state.down = true;
                 } else if (action == GLFW_RELEASE) {
-                    const auto it = raw.keys.find(static_cast<KeyCode>(key));
-                    if (it != raw.keys.end()) {
-                        if (it->second.down) it->second.released_this_frame = true;
+                    if (was_down) {
+                        it->second.released_this_frame = true;
                         it->second.down = false;
                     }
                 }
             }
             switch (action) {
             case GLFW_PRESS: { KeyPressedEvent e(static_cast<KeyCode>(key), false); EventSystem::Enqueue<KeyPressedEvent>(e); break; }
-            case GLFW_RELEASE: { KeyReleasedEvent e(static_cast<KeyCode>(key)); EventSystem::Enqueue<KeyReleasedEvent>(e); break; }
+            case GLFW_RELEASE: if (was_down) { KeyReleasedEvent e(static_cast<KeyCode>(key)); EventSystem::Enqueue<KeyReleasedEvent>(e); } break;
             case GLFW_REPEAT: { KeyPressedEvent e(static_cast<KeyCode>(key), true); EventSystem::Enqueue<KeyPressedEvent>(e); break; }
             }
         });
@@ -58,31 +64,40 @@ namespace dodoe {
         glfwSetMouseButtonCallback(window, [](GLFWwindow* w, int button, int action, int mods) {
 #if defined(DODOE_DEBUG_ENABLED) && defined(DODOE_IMGUI_ENABLED)
             if (ImGui::GetCurrentContext()) ImGui_ImplGlfw_MouseButtonCallback(w, button, action, mods);
+            const Bool capture_mouse = ImGui::GetCurrentContext() && ImGui::GetIO().WantCaptureMouse;
+#else
+            const Bool capture_mouse = false;
 #endif
+            if (capture_mouse && action != GLFW_RELEASE) return;
             auto* self = static_cast<InputBackendGlfw*>(glfwGetWindowUserPointer(w));
+            Bool was_down = false;
             if (self && self->m_raw_state) {
                 InputRawState& raw = *self->m_raw_state;
                 const Size_t index = static_cast<Size_t>(button);
                 if (index < raw.mouse_buttons.size()) {
                     InputButtonState& state = raw.mouse_buttons[index];
+                    was_down = state.down;
                     if (action == GLFW_PRESS) {
                         if (!state.down) state.pressed_this_frame = true;
                         state.down = true;
-                    } else {
-                        if (state.down) state.released_this_frame = true;
+                    } else if (action == GLFW_RELEASE && was_down) {
+                        state.released_this_frame = true;
                         state.down = false;
                     }
                 }
             }
             switch (action) {
             case GLFW_PRESS: { MouseButtonPressedEvent e(static_cast<MouseCode>(button)); EventSystem::Enqueue<MouseButtonPressedEvent>(e); break; }
-            case GLFW_RELEASE: { MouseButtonReleasedEvent e(static_cast<MouseCode>(button)); EventSystem::Enqueue<MouseButtonReleasedEvent>(e); break; }
+            case GLFW_RELEASE: if (was_down) { MouseButtonReleasedEvent e(static_cast<MouseCode>(button)); EventSystem::Enqueue<MouseButtonReleasedEvent>(e); } break;
             }
         });
 
         glfwSetScrollCallback(window, [](GLFWwindow* w, double x_offset, double y_offset) {
 #if defined(DODOE_DEBUG_ENABLED) && defined(DODOE_IMGUI_ENABLED)
-            if (ImGui::GetCurrentContext()) ImGui_ImplGlfw_ScrollCallback(w, x_offset, y_offset);
+            if (ImGui::GetCurrentContext()) {
+                ImGui_ImplGlfw_ScrollCallback(w, x_offset, y_offset);
+                if (ImGui::GetIO().WantCaptureMouse) return;
+            }
 #endif
             auto* self = static_cast<InputBackendGlfw*>(glfwGetWindowUserPointer(w));
             if (self && self->m_raw_state) {
@@ -95,14 +110,18 @@ namespace dodoe {
         glfwSetCursorPosCallback(window, [](GLFWwindow* w, double x_pos, double y_pos) {
 #if defined(DODOE_DEBUG_ENABLED) && defined(DODOE_IMGUI_ENABLED)
             if (ImGui::GetCurrentContext()) ImGui_ImplGlfw_CursorPosCallback(w, x_pos, y_pos);
+            const Bool capture_mouse = ImGui::GetCurrentContext() && ImGui::GetIO().WantCaptureMouse;
+#else
+            const Bool capture_mouse = false;
 #endif
             auto* self = static_cast<InputBackendGlfw*>(glfwGetWindowUserPointer(w));
             if (self && self->m_raw_state) {
                 InputRawState& raw = *self->m_raw_state;
                 const Vector2f position(static_cast<Float>(x_pos), static_cast<Float>(y_pos));
-                raw.mouse_delta += position - raw.mouse_position;
+                if (!capture_mouse) raw.mouse_delta += position - raw.mouse_position;
                 raw.mouse_position = position;
             }
+            if (capture_mouse) return;
             MouseMovedEvent e(static_cast<Float>(x_pos), static_cast<Float>(y_pos));
             EventSystem::Enqueue<MouseMovedEvent>(e);
         });

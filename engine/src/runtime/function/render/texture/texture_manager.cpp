@@ -542,7 +542,7 @@ namespace dodoe {
 
     TextureCubemap* TextureManager::loadCubemapTexture(const DynamicArray<String>& face_paths, DrawCommandList& cmd_list, FrameStagingAllocator* staging) {
         DO_PROFILE_SCOPE_CATEGORY("TextureManager::loadCubemapTexture", "texture");
-        if (face_paths.size() < 6) {
+        if (face_paths.size() != 6) {
             DO_ERROR("TextureManager::loadCubemapTexture: expected 6 faces, got {}", face_paths.size());
             return nullptr;
         }
@@ -691,7 +691,7 @@ namespace dodoe {
         const InstanceID id = texture->getInstanceID();
         m_cubemap_cache.emplace(id, std::move(texture));
         m_cubemap_by_path[face_paths[0]] = id;
-        DO_INFO("TextureManager: loaded cubemap '{}' ({}x{})", face_paths[0], faces[0].width, faces[0].height);
+        DO_INFO("TextureManager: loaded cubemap '{}' ({}x{})", face_paths[0], face_size, face_size);
         return texture_raw;
     }
 
