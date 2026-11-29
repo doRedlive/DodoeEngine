@@ -62,6 +62,8 @@ namespace dodoe {
 	public:
 	    virtual ~BaseRenderer() = default;
 
+	    virtual Bool initialize(const RendererCreateInfo& info) = 0;
+
 	    virtual void shutdown() {
 	        clearFeatures();
 	        m_shared_render_service = nullptr;

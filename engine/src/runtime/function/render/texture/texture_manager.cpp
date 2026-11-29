@@ -3,6 +3,7 @@
 #include "texture_manager.h"
 
 #include "texture.h"
+#include "mip_chain.h"
 
 #include "runtime/core/utils/common.h"
 #include "runtime/core/object/object_id.h"
@@ -301,38 +302,45 @@ namespace dodoe {
         // DO_DEBUG("TextureManager: removed texture {}", static_cast<UInt64>(id));
     }
 
-    Texture2D* TextureManager::realizeTexture(ResourceCommand& cmd) {
-        DO_PROFILE_SCOPE_CATEGORY("TextureManager::realizeTexture", "render-command");
+    Texture2D* TextureManager::stageTexture(ResourceCommand& cmd) {
+        DO_PROFILE_SCOPE_CATEGORY("TextureManager::stageTexture", "render-command");
         auto texture = std::move(cmd.texture_object);
         if (!texture) {
-            DO_WARN("TextureManager::realizeTexture: command has no texture object");
+            DO_WARN("TextureManager::stageTexture: command has no texture object");
             return nullptr;
         }
         const String texture_path = texture->getPath();
         if (!m_resource_service) {
-            DO_ERROR("TextureManager::realizeTexture: render resource service is unavailable for '{}'", texture_path);
+            DO_ERROR("TextureManager::stageTexture: render resource service is unavailable for '{}'", texture_path);
             return nullptr;
         }
         if (RenderSettings::IsBindlessActive() && !m_descriptor_table) {
-            DO_ERROR("TextureManager::realizeTexture: bindless descriptor table is unavailable for '{}'", texture_path);
+            DO_ERROR("TextureManager::stageTexture: bindless descriptor table is unavailable for '{}'", texture_path);
             return nullptr;
         }
 
         const UInt32 width = static_cast<UInt32>(texture->getWidth());
         const UInt32 height = static_cast<UInt32>(texture->getHeight());
 
+        UInt32 mip_count = 1;
+        DynamicArray<DynamicArray<UByte>> generated_mips{};
+        if (!cmd.resource_data.empty()) {
+            mipgen::BuildMipChain(cmd.resource_data.data(), cmd.texture_is_hdr != 0, width, height,
+                                  generated_mips, mip_count);
+        }
+
         auto texture_desc = GfxTextureDesc()
             .setDimension(GfxTextureDimension::Texture2D)
             .setWidth(width)
             .setHeight(height)
             .setFormat(cmd.texture_is_hdr ? GfxFormat::RGBA32_FLOAT : GfxFormat::RGBA8_UNORM)
-            .setMipLevels(1)
+            .setMipLevels(Math::Max(mip_count, 1u))
             .enableAutomaticStateTracking(GfxResourceStates::ShaderResource)
             .setDebugName(texture->getPath());
 
         auto handle = m_resource_service->createTexture(texture_desc);
         if (!handle) {
-            DO_ERROR("TextureManager::realizeTexture: texture creation failed for '{}'", texture_path);
+            DO_ERROR("TextureManager::stageTexture: texture creation failed for '{}'", texture_path);
             return nullptr;
         }
 
@@ -342,6 +350,18 @@ namespace dodoe {
             if (!m_resource_service->enqueueTextureUpload(
                     GDrawCommandList, {handle, 0, 0, cmd.resource_data.data(), row_pitch})) {
                 return nullptr;
+            }
+            UInt32 mip_width = width;
+            UInt32 mip_height = height;
+            for (UInt32 mip = 1; mip < mip_count && mip - 1 < generated_mips.size(); ++mip) {
+                mip_width = Math::Max(mip_width / 2u, 1u);
+                mip_height = Math::Max(mip_height / 2u, 1u);
+                const auto& mip_bytes = generated_mips[mip - 1];
+                const Size_t mip_pitch = static_cast<Size_t>(mip_width) * bpp;
+                if (!m_resource_service->enqueueTextureUpload(
+                        GDrawCommandList, {handle, mip, 0, mip_bytes.data(), mip_pitch})) {
+                    return nullptr;
+                }
             }
         }
         texture->setGpuHandle(handle);
@@ -354,7 +374,7 @@ namespace dodoe {
             const DescriptorIndex desc_idx = m_descriptor_table->createDescriptor(
                 GDrawCommandList, handle);
             if (desc_idx < 0) {
-                DO_ERROR("TextureManager::realizeTexture: descriptor allocation failed for '{}'", texture_path);
+                DO_ERROR("TextureManager::stageTexture: descriptor allocation failed for '{}'", texture_path);
                 return nullptr;
             }
             DO_ASSERT(static_cast<UInt32>(desc_idx) == slot);
@@ -364,7 +384,7 @@ namespace dodoe {
         Texture2D* realized = texture.get();
         const InstanceID id = realized->getInstanceID();
         m_texture2d_cache.emplace(id, std::move(texture));
-        DO_INFO("TextureManager: realized texture '{}' ({}x{}, hdr={}, slot={})",
+        DO_INFO("TextureManager: staged texture '{}' ({}x{}, hdr={}, slot={})",
             texture_path,
             width, height, cmd.texture_is_hdr, slot);
         return realized;
@@ -468,7 +488,6 @@ namespace dodoe {
                 const Float view[3] = {ndot_v, std::sqrt(std::max(0.0f, 1.0f - ndot_v * ndot_v)), 0.0f};
                 const Float normal[3] = {0.0f, 0.0f, 1.0f};
                 const Float alpha = roughness * roughness;
-                const Float k = (roughness + 1.0f) * (roughness + 1.0f) / 8.0f;
                 Float sum_scale = 0.0f;
                 Float sum_bias = 0.0f;
                 for (UInt32 sample = 0; sample < kSampleCount; ++sample) {
@@ -487,16 +506,17 @@ namespace dodoe {
                         2.0f * ndot_h * h[1] - view[1],
                         2.0f * ndot_h * h[2] - view[2]
                     };
-                    const Float ndot_l = std::max(l[2], 0.0f);
-                    if (ndot_l > 0.0f) {
-                        const Float g_v = ndot_v / std::max(ndot_v * (1.0f - k) + k, 1e-5f);
-                        const Float g_l = ndot_l / std::max(ndot_l * (1.0f - k) + k, 1e-5f);
-                        const Float g = g_v * g_l;
-                        const Float g_vis = g * vdot_h / std::max(ndot_h * ndot_v, 1e-5f);
-                        const Float fc = std::pow(1.0f - vdot_h, 5.0f);
-                        sum_scale += (1.0f - fc) * g_vis;
-                        sum_bias += fc * g_vis;
-                    }
+                const Float ndot_l = std::max(l[2], 0.0f);
+                if (ndot_l > 0.0f) {
+                    const Float a = alpha;
+                    const Float vis_v = ndot_l * (ndot_v * (1.0f - a) + a);
+                    const Float vis_l = ndot_v * (ndot_l * (1.0f - a) + a);
+                    const Float vis = 0.5f / std::max(vis_v + vis_l, 1e-5f);
+                    const Float g_vis = vis * vdot_h / std::max(ndot_h * ndot_v, 1e-5f);
+                    const Float fc = std::pow(1.0f - vdot_h, 5.0f);
+                    sum_scale += (1.0f - fc) * g_vis;
+                    sum_bias += fc * g_vis;
+                }
                 }
                 const Size_t di = (static_cast<Size_t>(v) * kLutSize + u) * 4u;
                 lut[di] = sum_scale / static_cast<Float>(kSampleCount);
@@ -609,7 +629,15 @@ namespace dodoe {
             const ui32 w = faces[file].width;
             const ui32 h = faces[file].height;
             const Size_t rp = static_cast<Size_t>(w) * 4u * sizeof(Float);
-            const Float* src = static_cast<const Float*>(faces[file].pixels);
+            DynamicArray<Float> face_rgba{};
+            const Float* src = nullptr;
+            if (faces[file].is_hdr) {
+                src = static_cast<const Float*>(faces[file].pixels);
+            } else {
+                mipgen::DecodeToLinearRgba(static_cast<const UByte*>(faces[file].pixels), false,
+                    static_cast<Size_t>(w) * static_cast<Size_t>(h), face_rgba);
+                src = face_rgba.data();
+            }
             DynamicArray<Float> transformed(static_cast<Size_t>(w) * h * 4u);
             const ui32 mode = kFaceTransform[i];
             for (ui32 y = 0; y < h; ++y) {

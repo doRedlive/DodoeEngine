@@ -82,6 +82,12 @@ namespace dodoe {
         }
     }
 
+    void RenderSettings::SetRenderPath(const RenderingPipelineType pipeline, const Bool baseline) {
+        m_pipeline = pipeline;
+        m_enable_baseline_renderer = baseline;
+        m_aa_mode.store(ResolveAaMode(pipeline, baseline, GetAntialiasingMode()), std::memory_order_relaxed);
+    }
+
     void RenderSettings::SetMsaaSampleCount(const UInt32 sample_count) {
         const UInt32 snapped = SnapSampleCount(sample_count);
         const UInt32 previous = m_msaa_sample_count.exchange(snapped, std::memory_order_relaxed);
@@ -92,16 +98,20 @@ namespace dodoe {
 
     Bool RenderSettings::IsTaaEnabled() {
         return GetAntialiasingMode() == AntialiasingMode::TAA
-            && (IsDeferredPipeline(m_pipeline) || m_enable_baseline_renderer);
+            && (IsDeferredPipeline(m_pipeline)
+                || m_enable_baseline_renderer);
     }
 
     Bool RenderSettings::IsMsaaEnabled() {
-        return GetAntialiasingMode() == AntialiasingMode::MSAA && IsForwardPipeline(m_pipeline);
+        return GetAntialiasingMode() == AntialiasingMode::MSAA
+            && IsForwardPipeline(m_pipeline);
     }
 
     Bool RenderSettings::IsFxaaEnabled() {
         return GetAntialiasingMode() == AntialiasingMode::FXAA
-            && (IsForwardPipeline(m_pipeline) || IsDeferredPipeline(m_pipeline) || m_enable_baseline_renderer);
+            && (IsForwardPipeline(m_pipeline)
+                || IsDeferredPipeline(m_pipeline)
+                || m_enable_baseline_renderer);
     }
 
     void RenderSettings::ResolveFeatures(const RenderFeatureSettings& settings) {

@@ -147,10 +147,6 @@ namespace dodoe {
 
         GfxBindingSetHandle getTextureBindingSet(const MaterialInstance* instance) const;
 
-        void setInstanceParam(const String& instance_name,
-                              const String& param_name,
-                              MaterialParamValue value);
-
         Bool resolveTemplate(const String& name);
         Bool resolveInstance(const String& name);
         void resolveAll();
@@ -169,12 +165,15 @@ namespace dodoe {
 
         const UnorderedMap<String, MaterialTemplate>& getTemplates() const { return m_templates; }
         const UnorderedMap<String, MaterialInstance>& getInstances() const { return m_instances; }
+        void sweepInstancesWithPrefix(const String& prefix, const UnorderedSet<String>& keep);
         [[nodiscard]] UInt64 getGlobalRevision() const { return m_global_revision; }
 
     private:
         Bool initialize(const MaterialSystemCreateInfo& info);
         void shutdown();
 
+        static bool ParamsEqual(const UnorderedMap<String, MaterialParamValue>& a,
+                                const UnorderedMap<String, MaterialParamValue>& b);
         void getResolvedParams(const String& instance_name,
                                UnorderedMap<String, MaterialParamValue>& out_params) const;
 

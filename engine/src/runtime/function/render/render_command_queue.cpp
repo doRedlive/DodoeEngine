@@ -18,9 +18,9 @@ namespace dodoe {
             auto* rs = requireRenderSystem();
             if (!rs) { return; }
             if (RenderSettings::IsSingleThread()) {
-                rs->realizeResourceCommand(cmd);
+                rs->stageResourceCommand(cmd);
             } else {
-                rs->enqueueResourceCommand(std::move(cmd));
+                rs->getCommandRecorder().recordResourceCommand(std::move(cmd));
             }
         }
 
@@ -30,7 +30,7 @@ namespace dodoe {
             if (RenderSettings::IsSingleThread()) {
                 rs->applySceneCommand(*rs->getRenderScene(), cmd);
             } else {
-                rs->enqueueSceneCommand(std::move(cmd));
+                rs->getCommandRecorder().recordSceneCommand(std::move(cmd));
             }
         }
     }
@@ -69,6 +69,13 @@ namespace dodoe {
         cmd.type = SceneCommandType::UpdatePrimitiveTransform;
         cmd.id = id;
         cmd.transform = world_transform;
+        enqueueSceneCommand(std::move(cmd));
+    }
+
+    void RenderCommandQueue::UpdatePrimitiveMaterials(UUID id) {
+        SceneCommand cmd;
+        cmd.type = SceneCommandType::UpdatePrimitiveMaterials;
+        cmd.id = id;
         enqueueSceneCommand(std::move(cmd));
     }
 

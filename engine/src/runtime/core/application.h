@@ -47,6 +47,9 @@ namespace dodoe {
         EngineMode engine_mode{ EngineMode::Full };
 
         META(Enable)
+        Bool enable_script_system{ true };
+
+        META(Enable)
         UInt32 width{ 1920 };
         META(Enable)
         UInt32 height{ 1080 };

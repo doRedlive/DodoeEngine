@@ -9,6 +9,7 @@
 namespace dodoe {
 
     class GfxContext;
+    struct ResourceCommand;
 
     struct RenderResourceServiceCreateInfo {
         GfxContext* gfx_context{nullptr};
@@ -44,6 +45,7 @@ namespace dodoe {
 
         Bool enqueueTextureUpload(DrawCommandList& commands, const TextureUploadData& upload) const;
         Bool enqueueBufferUpload(DrawCommandList& commands, const BufferUploadData& upload) const;
+        void stageBuffer(ResourceCommand& cmd) const;
 
         // Records a startup batch through the same resource preparation/replay path.
         // Waits for completion before releasing its locally owned command data.

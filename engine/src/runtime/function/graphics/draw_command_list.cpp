@@ -190,9 +190,6 @@ namespace dodoe {
             DO_ERROR("DrawCommandList::writeBuffer: invalid data or upload range (size={})", data_size);
             return;
         }
-        if (!buffer->isGpuReady()) {
-            DO_DEBUG("DrawCommandList::writeBuffer: buffer pending realize, upload replayed after prepare");
-        }
         requestRealize(buffer);
         WriteBufferCommand::Create(*this, buffer, data, data_size, destination_offset_bytes);
     }
@@ -202,9 +199,6 @@ namespace dodoe {
         if (!texture || !m_device || !data || row_pitch == 0) {
             DO_ERROR("DrawCommandList::writeTexture: invalid texture, device, data, or row pitch");
             return;
-        }
-        if (!texture->isGpuReady()) {
-            DO_DEBUG("DrawCommandList::writeTexture: texture pending realize, upload replayed after prepare");
         }
         const auto& desc = texture->getDesc();
         if (mip_level >= desc.mipLevels || mip_level >= 32 || array_slice >= desc.arraySize) {

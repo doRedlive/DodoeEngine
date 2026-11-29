@@ -281,7 +281,7 @@ namespace dodoe {
         DO_PROFILE_SCOPE_CATEGORY("World::setupSystems", "startup");
         const bool is_2d_only = Application::Self().getEngineMode() == EngineMode::TwoD;
 
-        Ref<System> mono = create_ref<MonoSystem>();
+        Ref<System> mono = GetScriptSystem() ? create_ref<MonoSystem>() : nullptr;
         Ref<System> animator = create_ref<AnimatorSystem>();
         Ref<System> camera_system = create_ref<CameraSystem>();
         Ref<System> light_system = create_ref<LightSystem>();

@@ -1391,7 +1391,8 @@ bool RuntimeBackend::queryRenderSettings(Json& out) const
     out = Json::object();
     out["api"] = static_cast<int>(RenderSettings::GetRenderBackendApiType());
     out["api_name"] = String(RenderSettings::GetRenderBackendApiTypeStr());
-    out["pipeline"] = static_cast<int>(RenderSettings::GetRenderingPipelineType());
+    const auto& render_path = GetRenderSystem()->getRenderPath();
+    out["pipeline"] = static_cast<int>(render_path.pipeline);
     out["present_mode"] = static_cast<int>(RenderSettings::GetPresentMode());
     out["aa_mode"] = static_cast<int>(RenderSettings::GetAntialiasingMode());
     out["msaa_sample_count"] = RenderSettings::GetMsaaSampleCountSetting();
@@ -1400,7 +1401,7 @@ bool RuntimeBackend::queryRenderSettings(Json& out) const
     out["fxaa_enabled"] = RenderSettings::IsFxaaEnabled();
     out["taa_enabled"] = RenderSettings::IsTaaEnabled();
     out["enable_single_thread"] = RenderSettings::IsSingleThread();
-    out["baseline_renderer"] = RenderSettings::IsEnableBaselineRender();
+    out["baseline_renderer"] = render_path.baseline;
     out["windowless"] = RenderSettings::IsWindowless();
 
     Json enums;

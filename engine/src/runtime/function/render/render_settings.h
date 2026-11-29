@@ -120,6 +120,17 @@ namespace dodoe {
         inline static RenderFeatureSettings m_feature_settings{};
         inline static ResolvedRenderFeatures m_resolved_features{};
 
+        inline static Bool m_reversed_z{ true };
+        inline static Bool m_auto_exposure_enabled{ true };
+        inline static Float m_exposure_compensation{ 0.0f };
+        inline static Float m_exposure_min_ev{ -10.0f };
+        inline static Float m_exposure_max_ev{ 20.0f };
+        inline static Float m_exposure_speed_up{ 3.0f };
+        inline static Float m_exposure_speed_down{ 1.0f };
+        inline static Float m_contact_shadow_length{ 0.25f };
+        inline static Float m_contact_shadow_thickness{ 0.05f };
+        inline static UInt32 m_contact_shadow_steps{ 8 };
+
     public:
         [[nodiscard]] static Bool Initialize(const RenderSettingsInitInfo& info);
 
@@ -131,6 +142,7 @@ namespace dodoe {
         [[nodiscard]] static Bool IsWindowless() { return m_windowless; }
         [[nodiscard]] static Bool IsCreateDefaultViewTarget() { return m_create_default_view_target; }
         [[nodiscard]] static Bool IsEnableBaselineRender() { return m_enable_baseline_renderer; }
+        static void SetRenderPath(RenderingPipelineType pipeline, Bool baseline);
 
         [[nodiscard]] static Bool IsGpuDrivenSupported() { return m_gpu_driven_supported; }
         static void SetGpuDrivenSupported(const Bool supported) { m_gpu_driven_supported = supported; }
@@ -163,6 +175,36 @@ namespace dodoe {
 
         static void ResolveFeatures(const RenderFeatureSettings& settings);
         static void ResolveFeatures(const RenderFeatureSettings& settings, const RenderDeviceCapabilities& device_caps);
+
+        [[nodiscard]] static Bool IsReversedZ() { return m_reversed_z; }
+        static void SetReversedZ(Bool enabled) { m_reversed_z = enabled; }
+
+        [[nodiscard]] static Bool IsAutoExposureEnabled() { return m_auto_exposure_enabled; }
+        static void SetAutoExposureEnabled(Bool enabled) { m_auto_exposure_enabled = enabled; }
+
+        [[nodiscard]] static Float GetExposureCompensation() { return m_exposure_compensation; }
+        static void SetExposureCompensation(Float value) { m_exposure_compensation = value; }
+
+        [[nodiscard]] static Float GetExposureMinEv() { return m_exposure_min_ev; }
+        static void SetExposureMinEv(Float value) { m_exposure_min_ev = value; }
+
+        [[nodiscard]] static Float GetExposureMaxEv() { return m_exposure_max_ev; }
+        static void SetExposureMaxEv(Float value) { m_exposure_max_ev = value; }
+
+        [[nodiscard]] static Float GetExposureSpeedUp() { return m_exposure_speed_up; }
+        static void SetExposureSpeedUp(Float value) { m_exposure_speed_up = value; }
+
+        [[nodiscard]] static Float GetExposureSpeedDown() { return m_exposure_speed_down; }
+        static void SetExposureSpeedDown(Float value) { m_exposure_speed_down = value; }
+
+        [[nodiscard]] static Float GetContactShadowLength() { return m_contact_shadow_length; }
+        static void SetContactShadowLength(Float value) { m_contact_shadow_length = value; }
+
+        [[nodiscard]] static Float GetContactShadowThickness() { return m_contact_shadow_thickness; }
+        static void SetContactShadowThickness(Float value) { m_contact_shadow_thickness = value; }
+
+        [[nodiscard]] static UInt32 GetContactShadowSteps() { return m_contact_shadow_steps; }
+        static void SetContactShadowSteps(UInt32 value) { m_contact_shadow_steps = value; }
     };
 
 } // dodoe

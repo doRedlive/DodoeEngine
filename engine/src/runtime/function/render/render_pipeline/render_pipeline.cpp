@@ -12,45 +12,47 @@ namespace dodoe {
 
     Bool RenderPipeline::initialize(const RendererCreateInfo& info) {
         DO_PROFILE_SCOPE_CATEGORY("RenderPipeline::initialize", "startup");
-        const auto pipeline_type = RenderSettings::GetRenderingPipelineType();
+        m_create_info = info;
+        return switchRenderer(RenderSettings::GetRenderingPipelineType());
+    }
 
-        switch (pipeline_type) {
-        case RenderingPipelineType::Deferred: {
-            auto renderer = create_scope<DeferredRenderer>();
-            if (!renderer->initialize(info)) {
-                return false;
-            }
-            m_active_renderer = std::move(renderer);
+    Bool RenderPipeline::switchRenderer(const RenderingPipelineType type) {
+        if (type == m_active_type && m_active_renderer) {
             return true;
         }
-        case RenderingPipelineType::Forward: {
-            auto renderer = create_scope<ForwardRenderer>();
-            if (!renderer->initialize(info)) {
-                return false;
-            }
-            m_active_renderer = std::move(renderer);
-            return true;
+        if (m_create_info.gfx_context) {
+            m_create_info.gfx_context->waitForIdle();
         }
-        case RenderingPipelineType::Only2D: {
-            auto renderer = create_scope<Only2DRenderer>();
-            if (!renderer->initialize(info)) {
-                return false;
-            }
-            m_active_renderer = std::move(renderer);
-            return true;
+        if (m_active_renderer) {
+            m_active_renderer->shutdown();
+            m_active_renderer.reset();
         }
-        case RenderingPipelineType::OnlyGUI: {
-            auto renderer = create_scope<OnlyGUIRenderer>();
-            if (!renderer->initialize(info)) {
-                return false;
-            }
-            m_active_renderer = std::move(renderer);
-            return true;
-        }
+        m_active_type = RenderingPipelineType::None;
+
+        Scope<BaseRenderer> renderer;
+        switch (type) {
+        case RenderingPipelineType::Deferred:
+            renderer = create_scope<DeferredRenderer>();
+            break;
+        case RenderingPipelineType::Forward:
+            renderer = create_scope<ForwardRenderer>();
+            break;
+        case RenderingPipelineType::Only2D:
+            renderer = create_scope<Only2DRenderer>();
+            break;
+        case RenderingPipelineType::OnlyGUI:
+            renderer = create_scope<OnlyGUIRenderer>();
+            break;
         default:
             DO_ASSERT(false, "RenderPipeline unsupported pipeline type");
             return false;
         }
+        if (!renderer->initialize(m_create_info)) {
+            return false;
+        }
+        m_active_renderer = std::move(renderer);
+        m_active_type = type;
+        return true;
     }
 
     void RenderPipeline::shutdown() {
@@ -58,6 +60,7 @@ namespace dodoe {
             m_active_renderer->shutdown();
             m_active_renderer.reset();
         }
+        m_active_type = RenderingPipelineType::None;
     }
 
     void RenderPipeline::onResize(UInt32 width, UInt32 height) {

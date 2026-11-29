@@ -21,6 +21,8 @@ namespace dodoe {
     Bool RenderSystem::initialize(const RenderSystemCreateInfo& info) {
         DO_PROFILE_SCOPE_CATEGORY("RenderSystem::initialize", "startup");
         m_window_manager = info.window_manager;
+        m_command_recorder.initialize(RenderSettings::GetRenderingPipelineType(),
+            RenderSettings::IsEnableBaselineRender());
 
         auto window = m_window_manager->getWindow();
         auto backend_api = RenderSettings::GetRenderBackendApiType();
@@ -71,14 +73,11 @@ namespace dodoe {
         while (m_frame_packet_queue.tryPop(leftover_packet)) {
         }
         m_frame_packet_queue.close();
-        {
-            std::lock_guard<std::mutex> lock(m_record_mutex);
-            m_recording_packet.resource_commands.clear();
-            m_recording_packet.scene_commands.clear();
-        }
+        m_command_recorder.clear();
         m_gfx->waitForIdle();
         m_retired_command_lists.clear();
         m_pending_resource_commands.beginFrame();
+        m_command_recorder.clear();
         RenderPipeline::Destroy(m_render_pipeline);
         RenderFrameScheduler::Destroy(m_frame_scheduler);
         RenderScene::Destroy(m_render_scene);
@@ -97,16 +96,6 @@ namespace dodoe {
         }
     }
 
-    void RenderSystem::enqueueResourceCommand(ResourceCommand&& cmd) {
-        std::lock_guard<std::mutex> lock(m_record_mutex);
-        m_recording_packet.resource_commands.push_back(std::move(cmd));
-    }
-
-    void RenderSystem::enqueueSceneCommand(SceneCommand&& cmd) {
-        std::lock_guard<std::mutex> lock(m_record_mutex);
-        m_recording_packet.scene_commands.push_back(std::move(cmd));
-    }
-
     Bool RenderSystem::acquireApplicationGraphicsContext() {
         DO_PROFILE_SCOPE_CATEGORY("RenderSystem::acquireApplicationGraphicsContext", "synchronization");
         return m_gfx->acquireOpenGLContext();
@@ -117,15 +106,12 @@ namespace dodoe {
         m_gfx->releaseOpenGLContext();
     }
 
-    Bool RenderSystem::beginMainThreadFrame() {
-        return true;
-    }
-
     void RenderSystem::submitFrame() {
         DO_PROFILE_SCOPE_CATEGORY("RenderSystem::submitFrame", "frame");
         if (!m_render_thread) return;
+        const bool baseline = m_command_recorder.requestedRenderPath().baseline;
 #if defined(DODOE_DEBUG_ENABLED) && defined(DODOE_IMGUI_ENABLED)
-        if (!RenderSettings::IsEnableBaselineRender()) {
+        if (!baseline) {
             ImGuiBuilder::RenderPlatformWindows();
         }
 #endif//DODOE_DEBUG_ENABLED && DODOE_IMGUI_ENABLED
@@ -155,18 +141,12 @@ namespace dodoe {
         RenderFramePacket packet{};
         packet.frame = std::move(frame_command);
 #if defined(DODOE_DEBUG_ENABLED) && defined(DODOE_IMGUI_ENABLED)
-        if (!RenderSettings::IsEnableBaselineRender()) {
-            packet.imgui = ImGuiBuilder::TakeRenderPacket();
+        packet.imgui = ImGuiBuilder::TakeRenderPacket();
+        if (!baseline) {
             packet.viewport_packets = ImGuiBuilder::TakeViewportPackets();
         }
 #endif
-        {
-            std::lock_guard<std::mutex> lock(m_record_mutex);
-            packet.resource_commands = std::move(m_recording_packet.resource_commands);
-            packet.scene_commands = std::move(m_recording_packet.scene_commands);
-            m_recording_packet.resource_commands.clear();
-            m_recording_packet.scene_commands.clear();
-        }
+        m_command_recorder.collectInto(packet);
         m_frame_packet_queue.push(std::move(packet));
 
         if (RenderSettings::IsSingleThread()) {
@@ -210,6 +190,21 @@ namespace dodoe {
         renderFrame();
     }
 
+    void RenderSystem::applyRenderPathCommand(RenderPathCommand& cmd) {
+        if (!cmd.valid) {
+            return;
+        }
+        cmd.valid = false;
+        if (m_render_pipeline && !m_render_pipeline->switchRenderer(cmd.pipeline)) {
+            DO_ERROR("RenderSystem: failed to switch renderer to {}, falling back to baseline",
+                static_cast<int>(cmd.pipeline));
+            cmd.baseline = true;
+        }
+        RenderSettings::SetRenderPath(cmd.pipeline, cmd.baseline);
+        DO_INFO("RenderSystem: render path switched (pipeline={}, baseline={})",
+            static_cast<int>(cmd.pipeline), static_cast<Bool>(cmd.baseline));
+    }
+
     void RenderSystem::renderFrame() {
         DO_PROFILE_SCOPE_CATEGORY("RenderSystem::renderFrame", "frame");
         GfxRenderScope render_scope;
@@ -223,6 +218,7 @@ namespace dodoe {
         } else {
             m_last_frame_command = packet.frame;
         }
+        applyRenderPathCommand(packet.render_path);
 #if defined(DODOE_DEBUG_ENABLED) && defined(DODOE_IMGUI_ENABLED)
         ImGuiBuilder::SetActiveRenderPacket(&packet.imgui);
 #endif
@@ -272,9 +268,9 @@ namespace dodoe {
         auto* scene = m_render_scene.get();
 
         {
-            DO_PROFILE_SCOPE_CATEGORY("RenderSystem::realizeResourceCommands", "render-command");
+            DO_PROFILE_SCOPE_CATEGORY("RenderSystem::stageResourceCommands", "render-command");
             for (auto& cmd : packet.resource_commands) {
-                realizeResourceCommand(cmd);
+                stageResourceCommand(cmd);
             }
         }
 
@@ -463,19 +459,16 @@ namespace dodoe {
 #endif//DODOE_DEBUG_ENABLED && DODOE_IMGUI_ENABLED
     }
 
-    void RenderSystem::realizeResourceCommand(ResourceCommand& cmd) {
+    void RenderSystem::stageResourceCommand(ResourceCommand& cmd) {
         switch (cmd.type) {
         case ResourceCommandType::CreateTexture:
             if (auto* texture_manager = m_shared_render_service->getTextureManager()) {
-                (void)texture_manager->realizeTexture(cmd);
+                (void)texture_manager->stageTexture(cmd);
             }
             break;
         case ResourceCommandType::CreateBuffer:
-            if (cmd.buffer) {
-                GDrawCommandList.requestRealize(cmd.buffer);
-                if (!cmd.resource_data.empty()) {
-                    GDrawCommandList.writeBuffer(cmd.buffer, cmd.resource_data.data(), cmd.resource_data.size(), 0);
-                }
+            if (auto* resource_service = m_shared_render_service->getResourceService()) {
+                resource_service->stageBuffer(cmd);
             }
             break;
         default:
@@ -493,6 +486,9 @@ namespace dodoe {
             break;
         case SceneCommandType::UpdatePrimitiveTransform:
             scene.updatePrimitiveTransform(cmd.id, cmd.transform);
+            break;
+        case SceneCommandType::UpdatePrimitiveMaterials:
+            scene.markPrimitiveMaterialsDirty(cmd.id);
             break;
         case SceneCommandType::AddLight:
             scene.addLightSceneInfo(std::move(cmd.light));

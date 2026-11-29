@@ -112,7 +112,7 @@ namespace dodoe {
             cmd.resource_data.assign(static_cast<const UInt8*>(data.pixels), static_cast<const UInt8*>(data.pixels) + data_size);
         }
         if (auto* rs = GetRenderSystem()) {
-            rs->enqueueResourceCommand(std::move(cmd));
+            rs->getCommandRecorder().recordResourceCommand(std::move(cmd));
         }
         return texture_raw;
     }

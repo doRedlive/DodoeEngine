@@ -114,6 +114,10 @@ namespace dodoe {
         markPrimitiveDirty(id, PrimitiveUpdateType::Removed);
     }
 
+    void RenderScene::markPrimitiveMaterialsDirty(const UUID id) {
+        markPrimitiveDirty(id, PrimitiveUpdateType::MaterialChanged);
+    }
+
     void RenderScene::addLightSceneInfo(LightSceneInfo&& info) {
         const RenderId id = info.getId();
         const auto it = m_light_scene_info_indices.find(id);
@@ -371,6 +375,7 @@ namespace dodoe {
 
     void RenderScene::resolveBatchMaterialInstances(PrimitiveSceneInfo& info) {
         auto* material_system = m_shared_render_service->getMaterialSystem();
+        UnorderedSet<String> used_instances;
 
         const auto& materials = info.getMaterials();
         auto& batches = info.getMeshBatches();
@@ -410,8 +415,10 @@ namespace dodoe {
 
         for (Size_t i = 0; i < batches.size(); i++) {
             auto& batch = batches[i];
-            if (batch.getMaterialInstance()) continue;
-
+            if (batch.getMaterialInstance()) {
+                used_instances.insert(batch.getMaterialInstance()->desc.name);
+                continue;
+            }
             const PPtr<Material>& material_ptr = i < materials.size() ? materials[i] : PPtr<Material>{};
             Material* material = material_ptr.get();
             if (!material && material_ptr.getObjectID().isValid()) {
@@ -465,7 +472,13 @@ namespace dodoe {
             auto* material_instance = const_cast<MaterialInstance*>(
                 material_system->getOrCreateInstance(instance_name, "GBuffer", overrides));
             batch.setMaterialInstance(material_instance);
+            if (material_instance != nullptr) {
+                used_instances.insert(instance_name);
+            }
         }
+
+        material_system->sweepInstancesWithPrefix(
+            fmt::format("Mat_{}_", info.getId().value()), used_instances);
     }
 
     void RenderScene::updatePrimitiveState(const UUID id) {
@@ -487,6 +500,7 @@ namespace dodoe {
             return;
         }
 
+        const RenderId removed_id = m_primitive_scene_infos[it->second].getId();
         const Size_t remove_index = it->second;
         const Size_t last_index = m_primitive_scene_infos.size() - 1;
         if (remove_index != last_index) {
@@ -496,6 +510,10 @@ namespace dodoe {
         }
         m_primitive_scene_infos.pop_back();
         m_primitive_scene_info_indices.erase(it);
+
+        static const UnorderedSet<String> no_keep;
+        m_shared_render_service->getMaterialSystem()->sweepInstancesWithPrefix(
+            fmt::format("Mat_{}_", removed_id.value()), no_keep);
     }
 
     void RenderScene::upsertSpriteSceneInfo(const UUID id) {

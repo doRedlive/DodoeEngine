@@ -3,6 +3,7 @@
 #include "render_resource_service.h"
 
 #include "runtime/function/graphics/gfx_context.h"
+#include "runtime/function/render/render_command.h"
 #include "submission_executor.h"
 
 namespace dodoe {
@@ -54,6 +55,14 @@ namespace dodoe {
         }
         commands.writeBuffer(upload.buffer, upload.data, upload.data_size, upload.destination_offset);
         return true;
+    }
+
+    void RenderResourceService::stageBuffer(ResourceCommand& cmd) const {
+        if (!cmd.buffer) return;
+        GDrawCommandList.requestRealize(cmd.buffer);
+        if (!cmd.resource_data.empty()) {
+            (void)enqueueBufferUpload(GDrawCommandList, {cmd.buffer, cmd.resource_data.data(), cmd.resource_data.size(), 0});
+        }
     }
 
     Bool RenderResourceService::submitStartupUploads(

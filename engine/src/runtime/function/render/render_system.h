@@ -8,6 +8,7 @@
 #include "render_settings.h"
 #include "runtime/function/graphics/gfx_context.h"
 #include "runtime/function/graphics/draw_command_list.h"
+#include "runtime/function/render/render_command_recorder.h"
 #include "runtime/function/render/render_frame/render_frame_scheduler.h"
 #include "render_service/shared_render_service.h"
 #include "render_view/render_view_manager.h"
@@ -22,40 +23,12 @@
 #include "runtime/function/ui/imgui/imgui_builder.h"
 #endif
 
-#include <mutex>
-
 namespace dodoe {
 
     class RenderViewFamily;
 
     struct RenderSystemCreateInfo {
         WindowManager* window_manager;
-    };
-
-    struct FrameCommandTargetView {
-        RenderViewTarget* target{nullptr};
-        Matrix4f view{1.0f};
-        Matrix4f proj{1.0f};
-        Vector4f background{0.0f, 0.0f, 0.0f, 1.0f};
-        Bool show_editor{false};
-    };
-
-    struct FrameCommand {
-        Float frame_time{0.0f};
-        Float frame_delta{0.0f};
-        Vector2i window_size{1, 1};
-        Vector2i pixel_size{1, 1};
-        DynamicArray<FrameCommandTargetView> targets{};
-    };
-
-    struct RenderFramePacket {
-        FrameCommand frame{};
-        DynamicArray<ResourceCommand> resource_commands{};
-        DynamicArray<SceneCommand> scene_commands{};
-#if defined(DODOE_DEBUG_ENABLED) && defined(DODOE_IMGUI_ENABLED)
-        ImGuiRenderPacket imgui{};
-        DynamicArray<ImGuiViewportPacket> viewport_packets{};
-#endif
     };
 
     class RenderSystem : public Managed<RenderSystem, RenderSystemCreateInfo> {
@@ -74,9 +47,9 @@ namespace dodoe {
 
         std::function<void(GfxContext&, UInt32, RenderViewFamily&, RenderScene&)> m_baseline_renderer_hook{nullptr};
 
+        RenderCommandRecorder m_command_recorder{};
+
         SpscQueue<RenderFramePacket, kFramePacketQueueCapacity> m_frame_packet_queue;
-        RenderFramePacket m_recording_packet{};
-        std::mutex m_record_mutex{};
         FrameCommand m_last_frame_command{};
         GfxTimerQuery m_gpu_frame_queries[2]{};
         UInt32 m_gpu_frame_query_slot{0};
@@ -97,15 +70,15 @@ namespace dodoe {
         [[nodiscard]] RenderScene* getRenderScene() const { return m_render_scene.get(); }
         [[nodiscard]] SharedRenderService* getSharedRenderService() const { return m_shared_render_service.get(); }
         [[nodiscard]] RenderFrameScheduler* getFrameScheduler() const { return m_frame_scheduler.get(); }
+        [[nodiscard]] const RenderPathCommand& getRenderPath() const { return m_command_recorder.requestedRenderPath(); }
+        [[nodiscard]] RenderCommandRecorder& getCommandRecorder() { return m_command_recorder; }
 
-        void enqueueResourceCommand(ResourceCommand&& cmd);
-        void enqueueSceneCommand(SceneCommand&& cmd);
         void stopRenderThread();
         void setBaselineRendererHook(std::function<void(GfxContext&, UInt32, RenderViewFamily&, RenderScene&)> hook) { m_baseline_renderer_hook = std::move(hook); }
-        void realizeResourceCommand(ResourceCommand& cmd);
+        void stageResourceCommand(ResourceCommand& cmd);
+        void applyRenderPathCommand(RenderPathCommand& cmd);
         void applySceneCommand(RenderScene& scene, SceneCommand& cmd);
         void retireCommandList(DrawCommandList&& list);
-        [[nodiscard]] Bool beginMainThreadFrame();
         void submitFrame();
 
     private:

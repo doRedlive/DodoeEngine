@@ -1,3 +1,5 @@
+// do@Redlive
+
 #include "dopch.h"
 
 #include "system_context.h"
@@ -122,7 +124,6 @@ namespace dodoe {
                 if (DebugSwitches::IsImguiEnabled()) {
                     DebugImGui::RegisterDebugPanel();
                 }
-                RenderGraphPanel::Register();
             }
 #endif//DODOE_DEBUG_ENABLED && DODOE_IMGUI_ENABLED
             m_render_system = RenderSystem::Create({m_window_manager.get()});
@@ -143,9 +144,11 @@ namespace dodoe {
         }
 
         if (engine_mode != EngineMode::GUI) {
-            m_script_system = ScriptSystem::Create({});
-            DO_ASSERT(m_script_system, "ScriptSystem init failed");
-            DO_INFO("ScriptSystem initialized.");
+            if (m_init_info.spec.enable_script_system) {
+                m_script_system = ScriptSystem::Create({});
+                DO_ASSERT(m_script_system, "ScriptSystem init failed");
+                DO_INFO("ScriptSystem initialized.");
+            }
 
             PhysicsSystemCreateInfo physics_create_info;
             physics_create_info.enable_3d = (engine_mode == EngineMode::Full);
@@ -164,10 +167,6 @@ namespace dodoe {
     void SystemContext::startRuntime() {
         DO_PROFILE_SCOPE_CATEGORY("SystemContext::startRuntime", "startup");
         DO_PROFILE_MARK("SystemContext::startRuntime.acquireGraphicsContext", "startup");
-        if (m_render_system) {
-            DO_ASSERT(m_render_system->beginMainThreadFrame(),
-                "SystemContext failed to acquire graphics context for startup.");
-        }
 
         if (m_init_info.spec.engine_mode == EngineMode::GUI) {
             DO_INFO("Runtime startup completed (GUI mode, no world).");
@@ -196,10 +195,6 @@ namespace dodoe {
 
     void SystemContext::finalizeModules() {
         DO_PROFILE_SCOPE_CATEGORY("SystemContext::finalizeModules", "shutdown");
-        if (m_render_system) {
-            DO_ASSERT(m_render_system->beginMainThreadFrame(),
-                "SystemContext failed to acquire graphics context for shutdown.");
-        }
 
         if (m_world) {
             m_world->finalize();
@@ -229,7 +224,6 @@ namespace dodoe {
         if (DebugSwitches::IsImguiEnabled()) {
             DebugImGui::UnregisterDebugPanel();
         }
-        RenderGraphPanel::Unregister();
 #endif//DODOE_DEBUG_ENABLED && DODOE_IMGUI_ENABLED
         Debugger::Destroy(m_debugger);
         WindowManager::Destroy(m_window_manager);
@@ -251,10 +245,6 @@ namespace dodoe {
 
     void SystemContext::updateTick(const float delta_time) {
         DO_PROFILE_SCOPE_CATEGORY("SystemContext::updateTick", "frame");
-        if (m_render_system) {
-            DO_ASSERT(m_render_system->beginMainThreadFrame(),
-                "SystemContext failed to acquire graphics context for update.");
-        }
 
         for (auto& layer : m_layer_stack) {
             layer->updateTick(delta_time);

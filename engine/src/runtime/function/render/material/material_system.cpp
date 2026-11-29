@@ -10,6 +10,8 @@
 #include "runtime/function/render/render_settings.h"
 #include "runtime/core/math/math.h"
 
+#include <cstring>
+
 namespace dodoe {
 
     Size_t MaterialTemplateDesc::computeHash() const {
@@ -135,35 +137,29 @@ namespace dodoe {
         return nullptr;
     }
 
-    void MaterialSystem::setInstanceParam(const String& instance_name,
-                                          const String& param_name,
-                                          MaterialParamValue value) {
-        DO_PROFILE_SCOPE_CATEGORY("MaterialSystem::setInstanceParam", "material");
-        auto it = m_instances.find(instance_name);
-        if (it == m_instances.end()) {
-            DO_ERROR("MaterialSystem::setInstanceParam instance not found: {}", instance_name);
-            return;
+    bool MaterialSystem::ParamsEqual(const UnorderedMap<String, MaterialParamValue>& a,
+                                     const UnorderedMap<String, MaterialParamValue>& b) {
+        if (a.size() != b.size()) {
+            return false;
         }
-        auto& instance = it->second;
-        instance.desc.param_overrides[param_name] = value;
-
-        if (param_name == "metallic") {
-            instance.metallic = value.f[0];
-        } else if (param_name == "roughness") {
-            instance.roughness = value.f[0];
-        } else if (param_name == "ao") {
-            instance.ao = value.f[0];
-        } else if (param_name == "emissive") {
-            instance.emissive = Vector3f(value.f[0], value.f[1], value.f[2]);
-        } else if (param_name.ends_with("_texture")) {
-            instance.resolved = false;
-            instance.gpu_ready = false;
-            resolveInstance(instance_name);
+        for (const auto& [name, value] : a) {
+            const auto it = b.find(name);
+            if (it == b.end() || std::memcmp(&value, &it->second, sizeof(MaterialParamValue)) != 0) {
+                return false;
+            }
         }
+        return true;
+    }
 
-        instance.revision++;
-        ++m_global_revision;
-        // DO_DEBUG("MaterialSystem: updated parameter '{}' on instance '{}'", param_name, instance_name);
+    void MaterialSystem::sweepInstancesWithPrefix(const String& prefix, const UnorderedSet<String>& keep) {
+        for (auto it = m_instances.begin(); it != m_instances.end();) {
+            if (!keep.contains(it->first) && it->first.starts_with(prefix)) {
+                it = m_instances.erase(it);
+            }
+            else {
+                ++it;
+            }
+        }
     }
 
     Bool MaterialSystem::resolveTemplate(const String& name) {
@@ -519,10 +515,21 @@ namespace dodoe {
             return nullptr;
         }
 
-        auto* existing = findInstance(name);
-        if (existing) {
-            // DO_DEBUG("MaterialSystem: reusing instance '{}'", name);
-            return existing;
+        auto it = m_instances.find(name);
+        if (it != m_instances.end()) {
+            MaterialInstance& existing = it->second;
+            if (existing.desc.template_name == template_name &&
+                ParamsEqual(existing.desc.param_overrides, param_overrides)) {
+                return &existing;
+            }
+            existing.desc.template_name = template_name;
+            existing.desc.param_overrides = param_overrides;
+            existing.resolved = false;
+            existing.gpu_ready = false;
+            if (!resolveInstance(name)) {
+                return nullptr;
+            }
+            return findInstance(name);
         }
 
         MaterialInstanceDesc desc;

@@ -18,6 +18,7 @@ namespace dodoe {
         static void AddPrimitive(Scope<PrimitiveRenderObject> primitive);
         static void RemovePrimitive(UUID id);
         static void UpdatePrimitiveTransform(UUID id, const Matrix4f& world_transform);
+        static void UpdatePrimitiveMaterials(UUID id);
 
         static void AddLight(LightSceneInfo&& info);
         static void RemoveLight(UUID id);
