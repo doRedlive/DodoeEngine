@@ -1,0 +1,672 @@
+[
+  {
+    "asset": "ArmChair_01",
+    "material": "Armchair_01",
+    "before": {
+      "metallic": 1,
+      "roughness": 1
+    },
+    "metallic": 0,
+    "roughness_min": 0.55
+  },
+  {
+    "asset": "CoffeeTable_01",
+    "material": "CoffeeTable_01",
+    "before": {
+      "metallic": 1,
+      "roughness": 1
+    },
+    "metallic": 0,
+    "roughness_min": 0.65
+  },
+  {
+    "asset": "wooden_crate_01",
+    "material": "wooden_crate_01",
+    "before": {
+      "metallic": 1,
+      "roughness": 1
+    },
+    "metallic": 0,
+    "roughness_min": 0.7
+  },
+  {
+    "asset": "wine_barrel_01",
+    "material": "wine_barrel_01",
+    "before": {
+      "metallic": 1,
+      "roughness": 1
+    },
+    "metallic": 1,
+    "roughness_min": 0.65
+  },
+  {
+    "asset": "marble_bust_01",
+    "material": "marble_bust_01",
+    "before": {
+      "metallic": 0,
+      "roughness": 1
+    },
+    "metallic": 0,
+    "roughness_min": 0.72
+  },
+  {
+    "asset": "potted_plant_01",
+    "material": "potted_plant_01_pot",
+    "before": {
+      "metallic": 0,
+      "roughness": 1
+    },
+    "metallic": 0,
+    "roughness_min": 0.55
+  },
+  {
+    "asset": "potted_plant_01",
+    "material": "potted_plant_01_leaves",
+    "before": {
+      "metallic": 0,
+      "roughness": 1
+    },
+    "metallic": 0,
+    "roughness_min": 0.55
+  },
+  {
+    "asset": "potted_plant_02",
+    "material": "potted_plant_02_pot",
+    "before": {
+      "metallic": 0,
+      "roughness": 1
+    },
+    "metallic": 0,
+    "roughness_min": 0.55
+  },
+  {
+    "asset": "potted_plant_02",
+    "material": "potted_plant_02_leaves",
+    "before": {
+      "metallic": 0,
+      "roughness": 1
+    },
+    "metallic": 0,
+    "roughness_min": 0.55
+  },
+  {
+    "asset": "antique_ceramic_vase_01",
+    "material": "antique_ceramic_vase_01",
+    "before": {
+      "metallic": 1,
+      "roughness": 1
+    },
+    "metallic": 0,
+    "roughness_min": 0.45
+  },
+  {
+    "asset": "book_encyclopedia_set_01",
+    "material": "book_encyclopedia_set_01_cover",
+    "before": {
+      "metallic": 1,
+      "roughness": 1
+    },
+    "metallic": 0,
+    "roughness_min": 0.7
+  },
+  {
+    "asset": "book_encyclopedia_set_01",
+    "material": "book_encyclopedia_set_01_paper",
+    "before": {
+      "metallic": 0,
+      "roughness": 1
+    },
+    "metallic": 0,
+    "roughness_min": 0.7
+  },
+  {
+    "asset": "Sponza",
+    "material": "leaf",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.82
+    },
+    "metallic": 0,
+    "roughness_min": 0.85
+  },
+  {
+    "asset": "Sponza",
+    "material": "Material__57",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.82
+    },
+    "metallic": 0,
+    "roughness_min": 0.85
+  },
+  {
+    "asset": "Sponza",
+    "material": "vase_round",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.36
+    },
+    "metallic": 0,
+    "roughness_min": 0.65
+  },
+  {
+    "asset": "Sponza",
+    "material": "Material__298",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.82
+    },
+    "metallic": 0,
+    "roughness_min": 0.85
+  },
+  {
+    "asset": "Sponza",
+    "material": "bricks",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.82
+    },
+    "metallic": 0,
+    "roughness_min": 0.85
+  },
+  {
+    "asset": "Sponza",
+    "material": "arch",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.82
+    },
+    "metallic": 0,
+    "roughness_min": 0.85
+  },
+  {
+    "asset": "Sponza",
+    "material": "ceiling",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.82
+    },
+    "metallic": 0,
+    "roughness_min": 0.85
+  },
+  {
+    "asset": "Sponza",
+    "material": "column_a",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.82
+    },
+    "metallic": 0,
+    "roughness_min": 0.85
+  },
+  {
+    "asset": "Sponza",
+    "material": "floor",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.42
+    },
+    "metallic": 0,
+    "roughness_min": 0.9
+  },
+  {
+    "asset": "Sponza",
+    "material": "column_c",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.82
+    },
+    "metallic": 0,
+    "roughness_min": 0.85
+  },
+  {
+    "asset": "Sponza",
+    "material": "details",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.82
+    },
+    "metallic": 0,
+    "roughness_min": 0.85
+  },
+  {
+    "asset": "Sponza",
+    "material": "column_b",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.82
+    },
+    "metallic": 0,
+    "roughness_min": 0.85
+  },
+  {
+    "asset": "Sponza",
+    "material": "Material__47",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.82
+    },
+    "metallic": 0,
+    "roughness_min": 0.85
+  },
+  {
+    "asset": "Sponza",
+    "material": "flagpole",
+    "before": {
+      "metallic": 0.7,
+      "roughness": 0.38
+    },
+    "metallic": 0.7,
+    "roughness_min": 0.55
+  },
+  {
+    "asset": "Sponza",
+    "material": "fabric_e",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.95
+    },
+    "metallic": 0,
+    "roughness_min": 0.95
+  },
+  {
+    "asset": "Sponza",
+    "material": "fabric_d",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.95
+    },
+    "metallic": 0,
+    "roughness_min": 0.95
+  },
+  {
+    "asset": "Sponza",
+    "material": "fabric_a",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.95
+    },
+    "metallic": 0,
+    "roughness_min": 0.95
+  },
+  {
+    "asset": "Sponza",
+    "material": "fabric_g",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.95
+    },
+    "metallic": 0,
+    "roughness_min": 0.95
+  },
+  {
+    "asset": "Sponza",
+    "material": "fabric_c",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.95
+    },
+    "metallic": 0,
+    "roughness_min": 0.95
+  },
+  {
+    "asset": "Sponza",
+    "material": "fabric_f",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.95
+    },
+    "metallic": 0,
+    "roughness_min": 0.95
+  },
+  {
+    "asset": "Sponza",
+    "material": "chain",
+    "before": {
+      "metallic": 0.7,
+      "roughness": 0.38
+    },
+    "metallic": 0.7,
+    "roughness_min": 0.55
+  },
+  {
+    "asset": "Sponza",
+    "material": "vase_hanging",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.36
+    },
+    "metallic": 0,
+    "roughness_min": 0.65
+  },
+  {
+    "asset": "Sponza",
+    "material": "vase",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.36
+    },
+    "metallic": 0,
+    "roughness_min": 0.65
+  },
+  {
+    "asset": "Sponza",
+    "material": "Material__25",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.82
+    },
+    "metallic": 0,
+    "roughness_min": 0.85
+  },
+  {
+    "asset": "Sponza",
+    "material": "roof",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.82
+    },
+    "metallic": 0,
+    "roughness_min": 0.85
+  },
+  {
+    "asset": "CharacterFemale",
+    "material": "F00_000_00_FaceMouth_00_FACE",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.75
+    },
+    "metallic": 0,
+    "roughness_min": 0.7
+  },
+  {
+    "asset": "CharacterFemale",
+    "material": "F00_000_00_EyeWhite_00_EYE",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.75
+    },
+    "metallic": 0,
+    "roughness_min": 0.7
+  },
+  {
+    "asset": "CharacterFemale",
+    "material": "F00_000_00_FaceEyeline_00_FACE",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.75
+    },
+    "metallic": 0,
+    "roughness_min": 0.7
+  },
+  {
+    "asset": "CharacterFemale",
+    "material": "F00_000_00_FaceEyelash_00_FACE",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.75
+    },
+    "metallic": 0,
+    "roughness_min": 0.7
+  },
+  {
+    "asset": "CharacterFemale",
+    "material": "F00_000_00_FaceBrow_00_FACE",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.75
+    },
+    "metallic": 0,
+    "roughness_min": 0.7
+  },
+  {
+    "asset": "CharacterFemale",
+    "material": "F00_000_00_EyeIris_00_EYE",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.75
+    },
+    "metallic": 0,
+    "roughness_min": 0.7
+  },
+  {
+    "asset": "CharacterFemale",
+    "material": "F00_000_00_EyeHighlight_00_EYE",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.75
+    },
+    "metallic": 0,
+    "roughness_min": 0.7
+  },
+  {
+    "asset": "CharacterFemale",
+    "material": "F00_000_00_Face_00_SKIN",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.75
+    },
+    "metallic": 0,
+    "roughness_min": 0.7
+  },
+  {
+    "asset": "CharacterFemale",
+    "material": "F00_000_00_EyeExtra_01_EYE",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.75
+    },
+    "metallic": 0,
+    "roughness_min": 0.7
+  },
+  {
+    "asset": "CharacterFemale",
+    "material": "F00_002_02_Body_00_SKIN",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.75
+    },
+    "metallic": 0,
+    "roughness_min": 0.7
+  },
+  {
+    "asset": "CharacterFemale",
+    "material": "F00_002_01_Tops_01_CLOTH",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.75
+    },
+    "metallic": 0,
+    "roughness_min": 0.7
+  },
+  {
+    "asset": "CharacterFemale",
+    "material": "F00_002_01_Shoes_01_CLOTH",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.75
+    },
+    "metallic": 0,
+    "roughness_min": 0.7
+  },
+  {
+    "asset": "CharacterFemale",
+    "material": "F00_000_Hair_00_HAIR_01",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.48
+    },
+    "metallic": 0,
+    "roughness_min": 0.62
+  },
+  {
+    "asset": "CharacterFemale",
+    "material": "F00_000_Hair_00_HAIR_02",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.48
+    },
+    "metallic": 0,
+    "roughness_min": 0.62
+  },
+  {
+    "asset": "CharacterMale",
+    "material": "M00_000_00_FaceBrow_00_FACE",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.75
+    },
+    "metallic": 0,
+    "roughness_min": 0.7
+  },
+  {
+    "asset": "CharacterMale",
+    "material": "M00_000_00_FaceMouth_00_FACE",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.75
+    },
+    "metallic": 0,
+    "roughness_min": 0.7
+  },
+  {
+    "asset": "CharacterMale",
+    "material": "M00_000_00_EyeIris_00_EYE",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.75
+    },
+    "metallic": 0,
+    "roughness_min": 0.7
+  },
+  {
+    "asset": "CharacterMale",
+    "material": "M00_000_00_EyeHighlight_00_EYE",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.75
+    },
+    "metallic": 0,
+    "roughness_min": 0.7
+  },
+  {
+    "asset": "CharacterMale",
+    "material": "M00_000_00_EyeWhite_00_EYE",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.75
+    },
+    "metallic": 0,
+    "roughness_min": 0.7
+  },
+  {
+    "asset": "CharacterMale",
+    "material": "M00_000_00_Face_00_SKIN",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.75
+    },
+    "metallic": 0,
+    "roughness_min": 0.7
+  },
+  {
+    "asset": "CharacterMale",
+    "material": "M00_000_00_FaceEyelash_00_FACE",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.75
+    },
+    "metallic": 0,
+    "roughness_min": 0.7
+  },
+  {
+    "asset": "CharacterMale",
+    "material": "M00_000_00_FaceEyeline_00_FACE",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.75
+    },
+    "metallic": 0,
+    "roughness_min": 0.7
+  },
+  {
+    "asset": "CharacterMale",
+    "material": "M00_000_00_EyeExtra_01_EYE",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.75
+    },
+    "metallic": 0,
+    "roughness_min": 0.7
+  },
+  {
+    "asset": "CharacterMale",
+    "material": "M00_001_01_Body_00_SKIN",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.75
+    },
+    "metallic": 0,
+    "roughness_min": 0.7
+  },
+  {
+    "asset": "CharacterMale",
+    "material": "M00_006_01_Tops_01_CLOTH",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.75
+    },
+    "metallic": 0,
+    "roughness_min": 0.7
+  },
+  {
+    "asset": "CharacterMale",
+    "material": "M00_001_01_Bottoms_01_CLOTH",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.75
+    },
+    "metallic": 0,
+    "roughness_min": 0.7
+  },
+  {
+    "asset": "CharacterMale",
+    "material": "M00_001_01_Shoes_01_CLOTH",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.75
+    },
+    "metallic": 0,
+    "roughness_min": 0.7
+  },
+  {
+    "asset": "CharacterMale",
+    "material": "F00_000_Hair_00_HAIR",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.48
+    },
+    "metallic": 0,
+    "roughness_min": 0.62
+  },
+  {
+    "asset": "Explorer",
+    "material": "playerobot",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.5
+    },
+    "metallic": 0,
+    "roughness_min": 0.7
+  },
+  {
+    "asset": "Explorer",
+    "material": "robotemitter",
+    "before": {
+      "metallic": 0,
+      "roughness": 0.5
+    },
+    "metallic": 0,
+    "roughness_min": 0.7
+  }
+]

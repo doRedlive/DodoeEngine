@@ -1,0 +1,137 @@
+[
+  {
+    "asset": "ArmChair_01",
+    "path": "assets/courtyard/ArmChair_01.glb",
+    "source": "https://polyhaven.com/a/ArmChair_01",
+    "license": "CC0-1.0",
+    "sha256": "ee50ed31ca8b4f436da4dbd31925556114e1cffd054689111c545978952f7c32",
+    "material_adjustment": "Explicit dielectric factors and matte roughness floors; original textures retained."
+  },
+  {
+    "asset": "marble_bust_01",
+    "path": "assets/courtyard/marble_bust_01.glb",
+    "source": "https://polyhaven.com/a/marble_bust_01",
+    "license": "CC0-1.0",
+    "sha256": "a00198cabd4ca8ce21f5ff6e7a3e9d0f3f264fed07ea0242ffc77c4dba95cdf7",
+    "material_adjustment": "Explicit dielectric factors and matte roughness floors; original textures retained."
+  },
+  {
+    "asset": "CoffeeTable_01",
+    "path": "assets/courtyard/CoffeeTable_01.glb",
+    "source": "https://polyhaven.com/a/CoffeeTable_01",
+    "license": "CC0-1.0",
+    "sha256": "75022e8dd9d0864a7b271eac7bc551f55a4b1f747d560bfe30a61c9752acc7d0",
+    "material_adjustment": "Explicit dielectric factors and matte roughness floors; original textures retained."
+  },
+  {
+    "asset": "potted_plant_01",
+    "path": "assets/courtyard/potted_plant_01.glb",
+    "source": "https://polyhaven.com/a/potted_plant_01",
+    "license": "CC0-1.0",
+    "sha256": "e59f0aceaba8899a2dc228f1213ef5590f1e184f3542e2d0f02b90a5f4ca47ee",
+    "material_adjustment": "Explicit dielectric factors and matte roughness floors; original textures retained."
+  },
+  {
+    "asset": "antique_ceramic_vase_01",
+    "path": "assets/courtyard/antique_ceramic_vase_01.glb",
+    "source": "https://polyhaven.com/a/antique_ceramic_vase_01",
+    "license": "CC0-1.0",
+    "sha256": "ddfa5bdcfcbdfce0d9570a66fa7c8c05c8ea224e8ddd6a6ee8e197cac34eaab0",
+    "material_adjustment": "Explicit dielectric factors and matte roughness floors; original textures retained."
+  },
+  {
+    "asset": "wooden_crate_01",
+    "path": "assets/courtyard/wooden_crate_01.glb",
+    "source": "https://polyhaven.com/a/wooden_crate_01",
+    "license": "CC0-1.0",
+    "sha256": "ab0a96649afc414dab4119e6f71af03773f0092973af31096e773f0903b03bc3",
+    "material_adjustment": "Explicit dielectric factors and matte roughness floors; original textures retained."
+  },
+  {
+    "asset": "potted_plant_02",
+    "path": "assets/courtyard/potted_plant_02.glb",
+    "source": "https://polyhaven.com/a/potted_plant_02",
+    "license": "CC0-1.0",
+    "sha256": "019fa41e454d3eb7eeb0502e2703658fc124ca081fc72c24fb81cf62f57bfd92",
+    "material_adjustment": "Explicit dielectric factors and matte roughness floors; original textures retained."
+  },
+  {
+    "asset": "wine_barrel_01",
+    "path": "assets/courtyard/wine_barrel_01.glb",
+    "source": "https://polyhaven.com/a/wine_barrel_01",
+    "license": "CC0-1.0",
+    "sha256": "06997f0414685953bc4ded155bc560b0876c7257459a54902573d63cf3f1cff1",
+    "material_adjustment": "Explicit dielectric factors and matte roughness floors; original textures retained."
+  },
+  {
+    "asset": "book_encyclopedia_set_01",
+    "path": "assets/courtyard/book_encyclopedia_set_01.glb",
+    "source": "https://polyhaven.com/a/book_encyclopedia_set_01",
+    "license": "CC0-1.0",
+    "sha256": "1fa72570957e213b166b61602546cf6254581eed053bcd43635e076a7f491eea",
+    "material_adjustment": "Explicit dielectric factors and matte roughness floors; original textures retained."
+  },
+  {
+    "asset": "TPS Explorer",
+    "source": "https://raw.githubusercontent.com/godotengine/tps-demo/master/player/model/player.glb",
+    "license": "CC-BY-3.0",
+    "path": "assets/courtyard/Explorer.glb",
+    "sha256": "12fd8692c1a7d71da259609e50b29562005394b642ff329423ebe4361dc3e5d5",
+    "material_adjustment": "Explicit dielectric factors and matte roughness floors; original textures retained."
+  },
+  {
+    "asset": "HairSample Female",
+    "source": "https://raw.githubusercontent.com/madjin/vrm-samples/master/vroid/beta/HairSample_Female.vrm",
+    "license": "CC0-1.0",
+    "path": "assets/courtyard/CharacterFemale.glb",
+    "sha256": "8f79b0b8a18e7d2f00aaf671f63840d77cf8ed675fe267fb278c9bfb4f57d038",
+    "material_adjustment": "Explicit dielectric factors and matte roughness floors; original textures retained."
+  },
+  {
+    "asset": "HairSample Male",
+    "source": "https://raw.githubusercontent.com/madjin/vrm-samples/master/vroid/beta/HairSample_Male.vrm",
+    "license": "CC0-1.0",
+    "path": "assets/courtyard/CharacterMale.glb",
+    "sha256": "62f18fa453c4e96e6d76675e0b8711d1525dc8387427c31fa049d6c3477f883a",
+    "material_adjustment": "Explicit dielectric factors and matte roughness floors; original textures retained."
+  },
+  {
+    "asset": "Sponza",
+    "path": "assets/courtyard/Sponza.glb",
+    "source": "https://casual-effects.com/g3d/data10/common/model/crytek_sponza/sponza.zip",
+    "credit": "Frank Meinl / Crytek; Marko Dabrovic; archive conversion Morgan McGuire",
+    "license": "CC-BY-3.0 as listed by the source archive; original notice retained",
+    "sha256": "c2136c6d422aa1d523214777926b942b0a58c87df2eeb94241c3eb29fca90b77",
+    "triangles": 262267,
+    "bounds": [
+      [
+        -26.045978546142578,
+        -1.7351081371307373,
+        -16.01763343811035
+      ],
+      [
+        26.045978546142578,
+        20.04715347290039,
+        16.01763343811035
+      ]
+    ],
+    "conversion": "OBJ triangulated, meter scale, textures limited to 2K, bump converted to tangent normals, alpha masks preserved.",
+    "material_adjustment": "Explicit dielectric factors and matte roughness floors; original textures retained."
+  },
+  {
+    "asset": "GlassVase",
+    "path": "assets/courtyard/GlassVase.glb",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/antique_ceramic_vase_01",
+    "modification": "Static material variation of the downloaded ceramic vase mesh",
+    "sha256": "892c6131397534fe8da5892560bd19c7413a1856dea06d9455f6e1b46eb70241"
+  },
+  {
+    "asset": "BrassVase",
+    "path": "assets/courtyard/BrassVase.glb",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/antique_ceramic_vase_01",
+    "modification": "Static material variation of the downloaded ceramic vase mesh",
+    "sha256": "9d826a6c34645cf3f787356711d2fd5dfe1252154ed6c50aef989fdf52e49794"
+  }
+]

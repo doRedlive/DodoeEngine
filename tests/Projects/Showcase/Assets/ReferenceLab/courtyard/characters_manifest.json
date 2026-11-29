@@ -1,0 +1,18 @@
+[
+  {
+    "asset": "HairSample Female",
+    "source": "https://raw.githubusercontent.com/madjin/vrm-samples/master/vroid/beta/HairSample_Female.vrm",
+    "license": "CC0-1.0",
+    "path": "assets/courtyard/CharacterFemale.glb",
+    "sha256": "8f79b0b8a18e7d2f00aaf671f63840d77cf8ed675fe267fb278c9bfb4f57d038",
+    "material_adjustment": "Explicit dielectric factors and matte roughness floors; original textures retained."
+  },
+  {
+    "asset": "HairSample Male",
+    "source": "https://raw.githubusercontent.com/madjin/vrm-samples/master/vroid/beta/HairSample_Male.vrm",
+    "license": "CC0-1.0",
+    "path": "assets/courtyard/CharacterMale.glb",
+    "sha256": "62f18fa453c4e96e6d76675e0b8711d1525dc8387427c31fa049d6c3477f883a",
+    "material_adjustment": "Explicit dielectric factors and matte roughness floors; original textures retained."
+  }
+]

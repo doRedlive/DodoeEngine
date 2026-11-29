@@ -1,0 +1,23 @@
+{
+  "asset": "Sponza",
+  "path": "assets/courtyard/Sponza.glb",
+  "source": "https://casual-effects.com/g3d/data10/common/model/crytek_sponza/sponza.zip",
+  "credit": "Frank Meinl / Crytek; Marko Dabrovic; archive conversion Morgan McGuire",
+  "license": "CC-BY-3.0 as listed by the source archive; original notice retained",
+  "sha256": "c2136c6d422aa1d523214777926b942b0a58c87df2eeb94241c3eb29fca90b77",
+  "triangles": 262267,
+  "bounds": [
+    [
+      -26.045978546142578,
+      -1.7351081371307373,
+      -16.01763343811035
+    ],
+    [
+      26.045978546142578,
+      20.04715347290039,
+      16.01763343811035
+    ]
+  ],
+  "conversion": "OBJ triangulated, meter scale, textures limited to 2K, bump converted to tangent normals, alpha masks preserved.",
+  "material_adjustment": "Explicit dielectric factors and matte roughness floors; original textures retained."
+}

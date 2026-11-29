@@ -1,0 +1,1641 @@
+{
+  "m_entities": [
+    {
+      "m_managed_components": [],
+      "m_name": "WorldEnvironment",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000001,\"name\":\"WorldEnvironment\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"WorldEnvironment\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[0,0,0],\"rotation\":[0,0,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"cubemap\":{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"Textures/Skybox/skybox_specular.docubemap\"},\"intensity\":0.35}",
+          "m_type_name": "SkyLightComponent"
+        }
+      ],
+      "m_uuid": 910000000000000001
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "Sun",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000002,\"name\":\"Sun\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"Sun\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[0,0,0],\"rotation\":[-52.0,-28.0,0.0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"color\":[1.0,0.97,0.92,1.0],\"intensity\":1.1}",
+          "m_type_name": "DirectionalLightComponent"
+        }
+      ],
+      "m_uuid": 910000000000000002
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "Camera3D",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000003,\"name\":\"Camera3D\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"PrimaryCamera\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[9.0,5.0,12.0],\"rotation\":[-15.477,38.535,0.0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"aspect_ratio\":1.7777778,\"background\":[0.32,0.43,0.58,1.0],\"far_plane\":800.0,\"fov\":66.0,\"near_plane\":0.05,\"type\":1,\"zoom\":1.0}",
+          "m_type_name": "CameraComponent"
+        }
+      ],
+      "m_uuid": 910000000000000003
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "Terrain",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000004,\"name\":\"Terrain\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"Terrain\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[0,0,0],\"rotation\":[0,0,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":0,\"child_count\":1}",
+          "m_type_name": "HierarchyComponent"
+        }
+      ],
+      "m_uuid": 910000000000000004
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "Landscape",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000005,\"name\":\"Landscape\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"Landscape\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[0,0,0],\"rotation\":[0,0,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000004,\"child_count\":0}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"cast_shadow\":true,\"mesh\":{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"ReferenceLab/terrain/reference_terrain.glb\"},\"mobility\":0,\"override_materials\":[],\"section_index\":-1,\"visible\":true}",
+          "m_type_name": "MeshRendererComponent"
+        }
+      ],
+      "m_uuid": 910000000000000005
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "ModelFloor",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000006,\"name\":\"ModelFloor\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"ModelFloor\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[0,0,0],\"rotation\":[0,0,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":0,\"child_count\":13}",
+          "m_type_name": "HierarchyComponent"
+        }
+      ],
+      "m_uuid": 910000000000000006
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "FloorSlab",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000007,\"name\":\"FloorSlab\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"FloorSlab\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[0,0.5,0],\"rotation\":[0,0,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000006,\"child_count\":0}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"cast_shadow\":true,\"mesh\":{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"Models/ReferenceLab/ReferenceFloor.obj\"},\"mobility\":0,\"override_materials\":[{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"materials/reference_floor.domat\"}],\"section_index\":-1,\"visible\":true}",
+          "m_type_name": "MeshRendererComponent"
+        }
+      ],
+      "m_uuid": 910000000000000007
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "JointX_-6",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000008,\"name\":\"JointX_-6\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"JointX_-6\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[-6,0.121,0.5],\"rotation\":[0,0,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000006,\"child_count\":0}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"cast_shadow\":true,\"mesh\":{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"Models/ReferenceLab/ReferenceGridX.obj\"},\"mobility\":0,\"override_materials\":[{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"materials/reference_grid.domat\"}],\"section_index\":-1,\"visible\":true}",
+          "m_type_name": "MeshRendererComponent"
+        }
+      ],
+      "m_uuid": 910000000000000008
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "JointX_-4",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000009,\"name\":\"JointX_-4\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"JointX_-4\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[-4,0.121,0.5],\"rotation\":[0,0,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000006,\"child_count\":0}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"cast_shadow\":true,\"mesh\":{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"Models/ReferenceLab/ReferenceGridX.obj\"},\"mobility\":0,\"override_materials\":[{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"materials/reference_grid.domat\"}],\"section_index\":-1,\"visible\":true}",
+          "m_type_name": "MeshRendererComponent"
+        }
+      ],
+      "m_uuid": 910000000000000009
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "JointX_-2",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000010,\"name\":\"JointX_-2\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"JointX_-2\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[-2,0.121,0.5],\"rotation\":[0,0,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000006,\"child_count\":0}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"cast_shadow\":true,\"mesh\":{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"Models/ReferenceLab/ReferenceGridX.obj\"},\"mobility\":0,\"override_materials\":[{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"materials/reference_grid.domat\"}],\"section_index\":-1,\"visible\":true}",
+          "m_type_name": "MeshRendererComponent"
+        }
+      ],
+      "m_uuid": 910000000000000010
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "JointX_0",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000011,\"name\":\"JointX_0\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"JointX_0\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[0,0.121,0.5],\"rotation\":[0,0,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000006,\"child_count\":0}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"cast_shadow\":true,\"mesh\":{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"Models/ReferenceLab/ReferenceGridX.obj\"},\"mobility\":0,\"override_materials\":[{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"materials/reference_grid.domat\"}],\"section_index\":-1,\"visible\":true}",
+          "m_type_name": "MeshRendererComponent"
+        }
+      ],
+      "m_uuid": 910000000000000011
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "JointX_2",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000012,\"name\":\"JointX_2\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"JointX_2\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[2,0.121,0.5],\"rotation\":[0,0,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000006,\"child_count\":0}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"cast_shadow\":true,\"mesh\":{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"Models/ReferenceLab/ReferenceGridX.obj\"},\"mobility\":0,\"override_materials\":[{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"materials/reference_grid.domat\"}],\"section_index\":-1,\"visible\":true}",
+          "m_type_name": "MeshRendererComponent"
+        }
+      ],
+      "m_uuid": 910000000000000012
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "JointX_4",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000013,\"name\":\"JointX_4\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"JointX_4\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[4,0.121,0.5],\"rotation\":[0,0,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000006,\"child_count\":0}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"cast_shadow\":true,\"mesh\":{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"Models/ReferenceLab/ReferenceGridX.obj\"},\"mobility\":0,\"override_materials\":[{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"materials/reference_grid.domat\"}],\"section_index\":-1,\"visible\":true}",
+          "m_type_name": "MeshRendererComponent"
+        }
+      ],
+      "m_uuid": 910000000000000013
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "JointX_6",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000014,\"name\":\"JointX_6\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"JointX_6\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[6,0.121,0.5],\"rotation\":[0,0,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000006,\"child_count\":0}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"cast_shadow\":true,\"mesh\":{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"Models/ReferenceLab/ReferenceGridX.obj\"},\"mobility\":0,\"override_materials\":[{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"materials/reference_grid.domat\"}],\"section_index\":-1,\"visible\":true}",
+          "m_type_name": "MeshRendererComponent"
+        }
+      ],
+      "m_uuid": 910000000000000014
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "JointZ_-3.5",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000015,\"name\":\"JointZ_-3.5\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"JointZ_-3.5\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[0,0.121,-3.5],\"rotation\":[0,0,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000006,\"child_count\":0}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"cast_shadow\":true,\"mesh\":{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"Models/ReferenceLab/ReferenceGridZ.obj\"},\"mobility\":0,\"override_materials\":[{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"materials/reference_grid.domat\"}],\"section_index\":-1,\"visible\":true}",
+          "m_type_name": "MeshRendererComponent"
+        }
+      ],
+      "m_uuid": 910000000000000015
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "JointZ_-1.5",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000016,\"name\":\"JointZ_-1.5\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"JointZ_-1.5\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[0,0.121,-1.5],\"rotation\":[0,0,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000006,\"child_count\":0}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"cast_shadow\":true,\"mesh\":{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"Models/ReferenceLab/ReferenceGridZ.obj\"},\"mobility\":0,\"override_materials\":[{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"materials/reference_grid.domat\"}],\"section_index\":-1,\"visible\":true}",
+          "m_type_name": "MeshRendererComponent"
+        }
+      ],
+      "m_uuid": 910000000000000016
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "JointZ_0.5",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000017,\"name\":\"JointZ_0.5\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"JointZ_0.5\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[0,0.121,0.5],\"rotation\":[0,0,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000006,\"child_count\":0}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"cast_shadow\":true,\"mesh\":{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"Models/ReferenceLab/ReferenceGridZ.obj\"},\"mobility\":0,\"override_materials\":[{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"materials/reference_grid.domat\"}],\"section_index\":-1,\"visible\":true}",
+          "m_type_name": "MeshRendererComponent"
+        }
+      ],
+      "m_uuid": 910000000000000017
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "JointZ_2.5",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000018,\"name\":\"JointZ_2.5\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"JointZ_2.5\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[0,0.121,2.5],\"rotation\":[0,0,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000006,\"child_count\":0}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"cast_shadow\":true,\"mesh\":{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"Models/ReferenceLab/ReferenceGridZ.obj\"},\"mobility\":0,\"override_materials\":[{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"materials/reference_grid.domat\"}],\"section_index\":-1,\"visible\":true}",
+          "m_type_name": "MeshRendererComponent"
+        }
+      ],
+      "m_uuid": 910000000000000018
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "JointZ_4.5",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000019,\"name\":\"JointZ_4.5\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"JointZ_4.5\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[0,0.121,4.5],\"rotation\":[0,0,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000006,\"child_count\":0}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"cast_shadow\":true,\"mesh\":{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"Models/ReferenceLab/ReferenceGridZ.obj\"},\"mobility\":0,\"override_materials\":[{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"materials/reference_grid.domat\"}],\"section_index\":-1,\"visible\":true}",
+          "m_type_name": "MeshRendererComponent"
+        }
+      ],
+      "m_uuid": 910000000000000019
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "Architecture",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000020,\"name\":\"Architecture\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"Architecture\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[0,0,0],\"rotation\":[0,0,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":0,\"child_count\":1}",
+          "m_type_name": "HierarchyComponent"
+        }
+      ],
+      "m_uuid": 910000000000000020
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "Sponza",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000021,\"name\":\"Sponza\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"Sponza\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[0,0,-36],\"rotation\":[0,0,0],\"scale\":[1.5,1.5,1.5]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000020,\"child_count\":0}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"cast_shadow\":true,\"mesh\":{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"ReferenceLab/courtyard/Sponza.glb\"},\"mobility\":0,\"override_materials\":[],\"section_index\":-1,\"visible\":true}",
+          "m_type_name": "MeshRendererComponent"
+        }
+      ],
+      "m_uuid": 910000000000000021
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "Characters",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000022,\"name\":\"Characters\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"Characters\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[0,0,0],\"rotation\":[0,0,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":0,\"child_count\":3}",
+          "m_type_name": "HierarchyComponent"
+        }
+      ],
+      "m_uuid": 910000000000000022
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "Female",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000023,\"name\":\"Female\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"Female\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[0.7,0.12,0.0],\"rotation\":[0,185,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000022,\"child_count\":1}",
+          "m_type_name": "HierarchyComponent"
+        }
+      ],
+      "m_uuid": 910000000000000023
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "Model",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000024,\"name\":\"Model\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"Model\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[-0.000355,0.000135,-0.022464],\"rotation\":[0,0,0],\"scale\":[1.048982,1.048982,1.048982]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000023,\"child_count\":0}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"cast_shadow\":true,\"mesh\":{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"ReferenceLab/courtyard/CharacterFemale.glb\"},\"mobility\":0,\"override_materials\":[],\"section_index\":-1,\"visible\":true}",
+          "m_type_name": "MeshRendererComponent"
+        }
+      ],
+      "m_uuid": 910000000000000024
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "Male",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000025,\"name\":\"Male\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"Male\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[2.7,0.12,-0.5],\"rotation\":[0,200,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000022,\"child_count\":1}",
+          "m_type_name": "HierarchyComponent"
+        }
+      ],
+      "m_uuid": 910000000000000025
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "Model",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000026,\"name\":\"Model\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"Model\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[-0.000521,-0.000507,0.014249],\"rotation\":[0,0,0],\"scale\":[1.024256,1.024256,1.024256]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000025,\"child_count\":0}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"cast_shadow\":true,\"mesh\":{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"ReferenceLab/courtyard/CharacterMale.glb\"},\"mobility\":0,\"override_materials\":[],\"section_index\":-1,\"visible\":true}",
+          "m_type_name": "MeshRendererComponent"
+        }
+      ],
+      "m_uuid": 910000000000000026
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "Robot",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000027,\"name\":\"Robot\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"Robot\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[3.5,0.12,1.8],\"rotation\":[0,25,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000022,\"child_count\":1}",
+          "m_type_name": "HierarchyComponent"
+        }
+      ],
+      "m_uuid": 910000000000000027
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "Model",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000028,\"name\":\"Model\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"Model\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[0.0,-0.00097,-0.021095],\"rotation\":[0,0,0],\"scale\":[1.150757,1.150757,1.150757]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000027,\"child_count\":0}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"cast_shadow\":true,\"mesh\":{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"ReferenceLab/courtyard/Explorer.glb\"},\"mobility\":0,\"override_materials\":[],\"section_index\":-1,\"visible\":true}",
+          "m_type_name": "MeshRendererComponent"
+        }
+      ],
+      "m_uuid": 910000000000000028
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "Objects",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000029,\"name\":\"Objects\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"Objects\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[0,0,0],\"rotation\":[0,0,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":0,\"child_count\":10}",
+          "m_type_name": "HierarchyComponent"
+        }
+      ],
+      "m_uuid": 910000000000000029
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "Armchair",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000030,\"name\":\"Armchair\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"Armchair\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[-3.5,0.12,1.2],\"rotation\":[0,25,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000029,\"child_count\":1}",
+          "m_type_name": "HierarchyComponent"
+        }
+      ],
+      "m_uuid": 910000000000000030
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "Model",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000031,\"name\":\"Model\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"Model\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[-0.0,0.000466,0.037171],\"rotation\":[0,0,0],\"scale\":[1.079723,1.079723,1.079723]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000030,\"child_count\":0}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"cast_shadow\":true,\"mesh\":{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"ReferenceLab/courtyard/ArmChair_01.glb\"},\"mobility\":0,\"override_materials\":[],\"section_index\":-1,\"visible\":true}",
+          "m_type_name": "MeshRendererComponent"
+        }
+      ],
+      "m_uuid": 910000000000000031
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "Table",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000032,\"name\":\"Table\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"Table\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[-1.8,0.12,0.1],\"rotation\":[0,0,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000029,\"child_count\":1}",
+          "m_type_name": "HierarchyComponent"
+        }
+      ],
+      "m_uuid": 910000000000000032
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "Model",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000033,\"name\":\"Model\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"Model\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[-3e-06,-0.002944,0.0],\"rotation\":[0,0,0],\"scale\":[1.528943,1.528943,1.528943]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000032,\"child_count\":0}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"cast_shadow\":true,\"mesh\":{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"ReferenceLab/courtyard/CoffeeTable_01.glb\"},\"mobility\":0,\"override_materials\":[],\"section_index\":-1,\"visible\":true}",
+          "m_type_name": "MeshRendererComponent"
+        }
+      ],
+      "m_uuid": 910000000000000033
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "Helmet",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000034,\"name\":\"Helmet\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"Helmet\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[-2.15,0.92,0.1],\"rotation\":[0,20,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000029,\"child_count\":1}",
+          "m_type_name": "HierarchyComponent"
+        }
+      ],
+      "m_uuid": 910000000000000034
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "Model",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000035,\"name\":\"Model\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"Model\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[0.021601,2.3e-05,-0.015116],\"rotation\":[0,0,0],\"scale\":[1.06142,1.06142,1.06142]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000034,\"child_count\":0}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"cast_shadow\":true,\"mesh\":{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"ReferenceLab/models/FlightHelmet/FlightHelmet.glb\"},\"mobility\":0,\"override_materials\":[],\"section_index\":-1,\"visible\":true}",
+          "m_type_name": "MeshRendererComponent"
+        }
+      ],
+      "m_uuid": 910000000000000035
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "Books",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000036,\"name\":\"Books\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"Books\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[-1.15,0.92,0.05],\"rotation\":[0,0,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000029,\"child_count\":1}",
+          "m_type_name": "HierarchyComponent"
+        }
+      ],
+      "m_uuid": 910000000000000036
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "Model",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000037,\"name\":\"Model\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"Model\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[-0.3239,0.0,-0.024591],\"rotation\":[0,0,0],\"scale\":[1.263593,1.263593,1.263593]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000036,\"child_count\":0}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"cast_shadow\":true,\"mesh\":{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"ReferenceLab/courtyard/book_encyclopedia_set_01.glb\"},\"mobility\":0,\"override_materials\":[],\"section_index\":-1,\"visible\":true}",
+          "m_type_name": "MeshRendererComponent"
+        }
+      ],
+      "m_uuid": 910000000000000037
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "MarbleBust",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000038,\"name\":\"MarbleBust\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"MarbleBust\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[-0.5,0.12,2.0],\"rotation\":[0,25,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000029,\"child_count\":1}",
+          "m_type_name": "HierarchyComponent"
+        }
+      ],
+      "m_uuid": 910000000000000038
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "Model",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000039,\"name\":\"Model\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"Model\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[-0.032806,-0.000193,-0.01328],\"rotation\":[0,0,0],\"scale\":[2.52455,2.52455,2.52455]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000038,\"child_count\":0}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"cast_shadow\":true,\"mesh\":{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"ReferenceLab/courtyard/marble_bust_01.glb\"},\"mobility\":0,\"override_materials\":[],\"section_index\":-1,\"visible\":true}",
+          "m_type_name": "MeshRendererComponent"
+        }
+      ],
+      "m_uuid": 910000000000000039
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "CeramicVase",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000040,\"name\":\"CeramicVase\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"CeramicVase\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[-3.5,0.12,-1.2],\"rotation\":[0,30,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000029,\"child_count\":1}",
+          "m_type_name": "HierarchyComponent"
+        }
+      ],
+      "m_uuid": 910000000000000040
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "Model",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000041,\"name\":\"Model\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"Model\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[0.0,0.000242,-0.0],\"rotation\":[0,0,0],\"scale\":[2.047534,2.047534,2.047534]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000040,\"child_count\":0}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"cast_shadow\":true,\"mesh\":{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"ReferenceLab/courtyard/antique_ceramic_vase_01.glb\"},\"mobility\":0,\"override_materials\":[],\"section_index\":-1,\"visible\":true}",
+          "m_type_name": "MeshRendererComponent"
+        }
+      ],
+      "m_uuid": 910000000000000041
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "GlassVase",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000042,\"name\":\"GlassVase\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"GlassVase\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[-2.2,0.12,2.5],\"rotation\":[0,-15,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000029,\"child_count\":1}",
+          "m_type_name": "HierarchyComponent"
+        }
+      ],
+      "m_uuid": 910000000000000042
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "Model",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000043,\"name\":\"Model\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"Model\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[0.0,0.000242,-0.0],\"rotation\":[0,0,0],\"scale\":[2.047534,2.047534,2.047534]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000042,\"child_count\":0}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"cast_shadow\":true,\"mesh\":{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"ReferenceLab/courtyard/GlassVase.glb\"},\"mobility\":0,\"override_materials\":[],\"section_index\":-1,\"visible\":true}",
+          "m_type_name": "MeshRendererComponent"
+        }
+      ],
+      "m_uuid": 910000000000000043
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "BrassVase",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000044,\"name\":\"BrassVase\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"BrassVase\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[-0.9,0.12,-1.6],\"rotation\":[0,15,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000029,\"child_count\":1}",
+          "m_type_name": "HierarchyComponent"
+        }
+      ],
+      "m_uuid": 910000000000000044
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "Model",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000045,\"name\":\"Model\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"Model\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[0.0,0.000242,-0.0],\"rotation\":[0,0,0],\"scale\":[2.047534,2.047534,2.047534]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000044,\"child_count\":0}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"cast_shadow\":true,\"mesh\":{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"ReferenceLab/courtyard/BrassVase.glb\"},\"mobility\":0,\"override_materials\":[],\"section_index\":-1,\"visible\":true}",
+          "m_type_name": "MeshRendererComponent"
+        }
+      ],
+      "m_uuid": 910000000000000045
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "WoodenCrate",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000046,\"name\":\"WoodenCrate\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"WoodenCrate\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[-4.4,0.12,-2.4],\"rotation\":[0,-20,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000029,\"child_count\":1}",
+          "m_type_name": "HierarchyComponent"
+        }
+      ],
+      "m_uuid": 910000000000000046
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "Model",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000047,\"name\":\"Model\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"Model\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[-0.0,0.014749,-0.0155],\"rotation\":[0,0,0],\"scale\":[1.859171,1.859171,1.859171]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000046,\"child_count\":0}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"cast_shadow\":true,\"mesh\":{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"ReferenceLab/courtyard/wooden_crate_01.glb\"},\"mobility\":0,\"override_materials\":[],\"section_index\":-1,\"visible\":true}",
+          "m_type_name": "MeshRendererComponent"
+        }
+      ],
+      "m_uuid": 910000000000000047
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "WineBarrel",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000048,\"name\":\"WineBarrel\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"WineBarrel\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[-4.5,0.12,0.1],\"rotation\":[0,35,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000029,\"child_count\":1}",
+          "m_type_name": "HierarchyComponent"
+        }
+      ],
+      "m_uuid": 910000000000000048
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "Model",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000049,\"name\":\"Model\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"Model\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[-2e-06,-0.000864,-0.00892],\"rotation\":[0,0,0],\"scale\":[1.262534,1.262534,1.262534]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000048,\"child_count\":0}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"cast_shadow\":true,\"mesh\":{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"ReferenceLab/courtyard/wine_barrel_01.glb\"},\"mobility\":0,\"override_materials\":[],\"section_index\":-1,\"visible\":true}",
+          "m_type_name": "MeshRendererComponent"
+        }
+      ],
+      "m_uuid": 910000000000000049
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "Vegetation",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000050,\"name\":\"Vegetation\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"Vegetation\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[0,0,0],\"rotation\":[0,0,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":0,\"child_count\":3}",
+          "m_type_name": "HierarchyComponent"
+        }
+      ],
+      "m_uuid": 910000000000000050
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "PlantA",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000051,\"name\":\"PlantA\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"PlantA\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[4.8,0.12,-1.5],\"rotation\":[0,20,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000050,\"child_count\":1}",
+          "m_type_name": "HierarchyComponent"
+        }
+      ],
+      "m_uuid": 910000000000000051
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "Model",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000052,\"name\":\"Model\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"Model\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[0.059559,0.018273,0.062521],\"rotation\":[0,0,0],\"scale\":[1.333171,1.333171,1.333171]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000051,\"child_count\":0}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"cast_shadow\":true,\"mesh\":{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"ReferenceLab/courtyard/potted_plant_01.glb\"},\"mobility\":0,\"override_materials\":[],\"section_index\":-1,\"visible\":true}",
+          "m_type_name": "MeshRendererComponent"
+        }
+      ],
+      "m_uuid": 910000000000000052
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "PlantB",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000053,\"name\":\"PlantB\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"PlantB\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[2.0,0.12,3.1],\"rotation\":[0,73,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000050,\"child_count\":1}",
+          "m_type_name": "HierarchyComponent"
+        }
+      ],
+      "m_uuid": 910000000000000053
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "Model",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000054,\"name\":\"Model\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"Model\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[0.065738,-7.6e-05,0.130701],\"rotation\":[0,0,0],\"scale\":[1.42657,1.42657,1.42657]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000053,\"child_count\":0}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"cast_shadow\":true,\"mesh\":{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"ReferenceLab/courtyard/potted_plant_02.glb\"},\"mobility\":0,\"override_materials\":[],\"section_index\":-1,\"visible\":true}",
+          "m_type_name": "MeshRendererComponent"
+        }
+      ],
+      "m_uuid": 910000000000000054
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "PlantC",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000055,\"name\":\"PlantC\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"PlantC\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[0.2,0.12,-2.7],\"rotation\":[0,147,0],\"scale\":[1,1,1]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000050,\"child_count\":1}",
+          "m_type_name": "HierarchyComponent"
+        }
+      ],
+      "m_uuid": 910000000000000055
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "Model",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":910000000000000056,\"name\":\"Model\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"Model\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[0.051287,0.015735,0.053837],\"rotation\":[0,0,0],\"scale\":[1.148009,1.148009,1.148009]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"parent_uuid\":910000000000000055,\"child_count\":0}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"cast_shadow\":true,\"mesh\":{\"asset_id\":0,\"sub_object_id\":0,\"legacy_path\":\"ReferenceLab/courtyard/potted_plant_01.glb\"},\"mobility\":0,\"override_materials\":[],\"section_index\":-1,\"visible\":true}",
+          "m_type_name": "MeshRendererComponent"
+        }
+      ],
+      "m_uuid": 910000000000000056
+    }
+  ],
+  "m_name": "ReferenceLab"
+}
