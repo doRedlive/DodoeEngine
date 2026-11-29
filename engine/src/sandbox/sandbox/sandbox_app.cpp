@@ -6,6 +6,7 @@
 #include "runtime/core/context/system_context.h"
 #include "runtime/function/render/render_settings.h"
 
+#include "runtime/service/camera/fly_camera_layer.h"
 #include "runtime/service/reference/render_reference_layer.h"
 
 namespace sandbox {
@@ -17,6 +18,7 @@ namespace sandbox {
                 if (getAppMode() == dodoe::AppMode::Sandbox) {
                     m_context->getLayerStack().pushLayer(DODOE_NEW(SandboxLayer, dodoe::AllocCategory::Object, "Sandbox"));
                 }
+                m_context->getLayerStack().pushLayer(DODOE_NEW(dodoe::FlyCameraLayer, dodoe::AllocCategory::Object, "FlyCamera"));
 
                 if (dodoe::RenderSettings::IsEnableBaselineRender() ||
                     specification().render_settings.enable_baseline_renderer) {
