@@ -4,6 +4,7 @@
 
 #include "baseline_imgui_pass.h"
 
+#include "runtime/service/reference/baseline_shaders.h"
 #include "runtime/function/ui/imgui/imgui_builder.h"
 #include "runtime/function/render/render_frame/frame_telemetry.h"
 #include "runtime/function/render/shader/shader_library.h"
@@ -48,7 +49,8 @@ namespace dodoe {
                 GfxVertexAttributeDesc().setName("a_UV").setFormat(GfxFormat::RG32_FLOAT).setOffset(sizeof(ImVec2)).setElementStride(sizeof(ImDrawVert)),
                 GfxVertexAttributeDesc().setName("a_Color").setFormat(GfxFormat::RGBA8_UNORM).setOffset(sizeof(ImVec2) * 2).setElementStride(sizeof(ImDrawVert)),
             };
-            m_input_layout = input_layout_cache->getOrCreate(attributes, m_shader_library->getImGuiVertexShader());
+            m_input_layout = input_layout_cache->getOrCreate(attributes,
+                baseline::FindShader(m_shader_library, "reference/baseline_imgui_pass.vert"));
         }
 
         GfxBufferDesc vb_desc;
@@ -95,8 +97,8 @@ namespace dodoe {
         if (!m_shader_library || !m_binding_layout || !m_input_layout) {
             return;
         }
-        const auto vertex_shader = m_shader_library->getImGuiVertexShader();
-        const auto pixel_shader = m_shader_library->getImGuiPixelShader();
+        const auto vertex_shader = baseline::FindShader(m_shader_library, "reference/baseline_imgui_pass.vert");
+        const auto pixel_shader = baseline::FindShader(m_shader_library, "reference/baseline_imgui_pass.frag");
         if (!vertex_shader || !pixel_shader) {
             DO_ERROR("BaselineImGuiPass: imgui shaders are not loaded");
             return;

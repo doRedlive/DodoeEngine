@@ -2,6 +2,7 @@
 
 #include "baseline_sprite_pass.h"
 
+#include "runtime/service/reference/baseline_shaders.h"
 #include "runtime/function/render/render_frame/frame_telemetry.h"
 #include "runtime/function/render/shader/shader_library.h"
 #include "runtime/function/render/shader/shader_parameter.h"
@@ -13,7 +14,6 @@
 #include "runtime/function/render/render_scene/sprite_scene_info.h"
 #include "runtime/function/render/texture/texture_manager.h"
 #include "runtime/function/render/texture/texture.h"
-#include "runtime/function/render/gpu_driven/gpu_scene.h"
 #include "runtime/core/math/math.h"
 
 namespace dodoe {
@@ -65,7 +65,8 @@ namespace dodoe {
             GfxVertexAttributeDesc().setName("TEXCOORD3").setFormat(GfxFormat::RGBA32_FLOAT).setBufferIndex(1).setOffset(sizeof(Vector4f) * 2).setElementStride(sizeof(SpriteInstance)).setIsInstanced(true),
             GfxVertexAttributeDesc().setName("TEXCOORD4").setFormat(GfxFormat::RGBA32_FLOAT).setBufferIndex(1).setOffset(sizeof(Vector4f) * 3).setElementStride(sizeof(SpriteInstance)).setIsInstanced(true),
         };
-        m_input_layout = input_layout_cache->getOrCreate(attributes, m_shader_library->getSpriteVertexShader());
+        m_input_layout = input_layout_cache->getOrCreate(attributes,
+            baseline::FindShader(m_shader_library, "reference/baseline_sprite_pass.vert"));
 
         GfxBufferDesc vp_desc;
         vp_desc.setByteSize(sizeof(Matrix4f))
@@ -73,6 +74,20 @@ namespace dodoe {
             .enableAutomaticStateTracking(GfxResourceStates::CopyDest)
             .setDebugName("BaselineSpriteVP");
         m_vp_buffer = m_device->createBuffer(vp_desc);
+
+        GfxBufferDesc quad_vertex_desc;
+        quad_vertex_desc.setByteSize(sizeof(kQuadVertices))
+            .setIsVertexBuffer(true)
+            .enableAutomaticStateTracking(GfxResourceStates::CopyDest)
+            .setDebugName("BaselineSpriteQuadVB");
+        m_quad_vertex_buffer = m_device->createBuffer(quad_vertex_desc);
+
+        GfxBufferDesc quad_index_desc;
+        quad_index_desc.setByteSize(sizeof(kQuadIndices))
+            .setIsIndexBuffer(true)
+            .enableAutomaticStateTracking(GfxResourceStates::CopyDest)
+            .setDebugName("BaselineSpriteQuadIB");
+        m_quad_index_buffer = m_device->createBuffer(quad_index_desc);
         return true;
     }
 
@@ -83,7 +98,10 @@ namespace dodoe {
         m_input_layout = nullptr;
         m_instance_buffer = nullptr;
         m_vp_buffer = nullptr;
+        m_quad_vertex_buffer = nullptr;
+        m_quad_index_buffer = nullptr;
         m_instance_capacity = 0;
+        m_quad_buffers_initialized = false;
         m_sampler = nullptr;
         m_shader_library = nullptr;
         m_shared_render_service = nullptr;
@@ -98,8 +116,8 @@ namespace dodoe {
         if (!m_shader_library || !m_shared_render_service) {
             return;
         }
-        const auto vertex_shader = m_shader_library->getSpriteVertexShader();
-        const auto pixel_shader = m_shader_library->getSpritePixelShaderTraditional();
+        const auto vertex_shader = baseline::FindShader(m_shader_library, "reference/baseline_sprite_pass.vert");
+        const auto pixel_shader = baseline::FindShader(m_shader_library, "reference/baseline_sprite_pass_traditional.frag");
         if (!vertex_shader || !pixel_shader) {
             DO_ERROR("BaselineSpritePass: sprite shaders are not loaded");
             return;
@@ -114,7 +132,7 @@ namespace dodoe {
         pipeline_desc.addBindingLayout(m_material_binding_layout.Get());
 
         GfxDepthStencilState depth_stencil_state;
-        depth_stencil_state.enableDepthTest().setDepthFunc(GfxComparisonFunc::LessOrEqual).disableDepthWrite().disableStencil();
+        depth_stencil_state.enableDepthTest().setDepthFunc(GfxComparisonFunc::GreaterOrEqual).disableDepthWrite().disableStencil();
         GfxRasterState raster_state;
         raster_state.setCullNone();
         GfxBlendState blend_state;
@@ -199,28 +217,31 @@ namespace dodoe {
             return;
         }
         ensureInstanceCapacity(static_cast<UInt32>(instances.size()));
-        const auto* gpu_scene = scene.getGpuScene();
-        if (!gpu_scene) {
-            return;
-        }
-        const auto scene_resources = gpu_scene->getPassResources();
-        if (!scene_resources.quad_vb || !scene_resources.quad_ib ||
-            !scene_resources.quad_vb->isGpuReady() || !scene_resources.quad_ib->isGpuReady()) {
+        if (!m_quad_vertex_buffer || !m_quad_index_buffer) {
             return;
         }
 
         m_command_list->setBufferState(m_instance_buffer.Get(), GfxResourceStates::CopyDest);
         m_command_list->setBufferState(m_vp_buffer.Get(), GfxResourceStates::CopyDest);
+        if (!m_quad_buffers_initialized) {
+            m_command_list->setBufferState(m_quad_vertex_buffer.Get(), GfxResourceStates::CopyDest);
+            m_command_list->setBufferState(m_quad_index_buffer.Get(), GfxResourceStates::CopyDest);
+        }
         RenderFrameCounters::Self().addBarrier(); m_command_list->commitBarriers();
         m_command_list->writeBuffer(m_instance_buffer.Get(), instances.data(),
             instances.size() * sizeof(SpriteInstance));
         const Matrix4f view_projection = view.getViewProjectionMatrix();
         m_command_list->writeBuffer(m_vp_buffer.Get(), &view_projection, sizeof(view_projection));
+        if (!m_quad_buffers_initialized) {
+            m_command_list->writeBuffer(m_quad_vertex_buffer.Get(), kQuadVertices, sizeof(kQuadVertices));
+            m_command_list->writeBuffer(m_quad_index_buffer.Get(), kQuadIndices, sizeof(kQuadIndices));
+            m_quad_buffers_initialized = true;
+        }
 
         m_command_list->setBufferState(m_instance_buffer.Get(), GfxResourceStates::VertexBuffer);
         m_command_list->setBufferState(m_vp_buffer.Get(), GfxResourceStates::ConstantBuffer);
-        m_command_list->setBufferState(scene_resources.quad_vb->getRHI(), GfxResourceStates::VertexBuffer);
-        m_command_list->setBufferState(scene_resources.quad_ib->getRHI(), GfxResourceStates::IndexBuffer);
+        m_command_list->setBufferState(m_quad_vertex_buffer.Get(), GfxResourceStates::VertexBuffer);
+        m_command_list->setBufferState(m_quad_index_buffer.Get(), GfxResourceStates::IndexBuffer);
         RenderFrameCounters::Self().addBarrier(); m_command_list->commitBarriers();
 
         Size_t start = 0;
@@ -253,12 +274,12 @@ namespace dodoe {
             graphics_state.addBindingSet(cb_binding_set.Get());
             graphics_state.addBindingSet(material_binding_set.Get());
             graphics_state.addVertexBuffer(
-                GfxVertexBufferBinding().setBuffer(scene_resources.quad_vb->getRHI()).setSlot(0).setOffset(0));
+                GfxVertexBufferBinding().setBuffer(m_quad_vertex_buffer.Get()).setSlot(0).setOffset(0));
             graphics_state.addVertexBuffer(
                 GfxVertexBufferBinding().setBuffer(m_instance_buffer.Get()).setSlot(1).setOffset(0));
             graphics_state.setIndexBuffer(
                 GfxIndexBufferBinding()
-                    .setBuffer(scene_resources.quad_ib->getRHI())
+                    .setBuffer(m_quad_index_buffer.Get())
                     .setFormat(GfxFormat::R16_UINT)
                     .setOffset(0));
 

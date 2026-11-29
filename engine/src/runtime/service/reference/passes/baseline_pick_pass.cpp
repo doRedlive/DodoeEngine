@@ -2,28 +2,31 @@
 
 #include "baseline_pick_pass.h"
 
-#include "runtime/function/render/render_frame/frame_telemetry.h"
+#include "runtime/service/reference/baseline_mesh_drawer.h"
+#include "runtime/service/reference/baseline_scene_textures.h"
+#include "runtime/service/reference/baseline_shaders.h"
+
 #include "runtime/function/render/shader/shader_library.h"
 #include "runtime/function/render/shader/shader_parameter.h"
 #include "runtime/function/render/render_service/shared_render_service.h"
 #include "runtime/function/render/render_service/input_layout_cache.h"
 #include "runtime/function/render/render_service/binding_layout_cache.h"
-#include "runtime/function/render/render_view/render_view.h"
-#include "runtime/function/render/render_view/mesh_view_extension.h"
+#include "runtime/function/render/render_scene/render_scene.h"
 #include "runtime/function/render/render_scene/primitive_scene_info.h"
 #include "runtime/function/render/mesh_draw/mesh_draw_types.h"
 #include "runtime/function/render/mesh_draw/mesh_pass_type.h"
 #include "runtime/function/render/mesh_draw/mesh_batch.h"
-#include "runtime/function/render/material/material_system.h"
-#include "runtime/function/render/render_settings.h"
-#include "runtime/core/math/math.h"
+#include "runtime/function/render/render_frame/frame_telemetry.h"
+#if defined(DODOE_DEBUG_ENABLED) && defined(DODOE_IMGUI_ENABLED)
+#include "runtime/service/debug/debug_imgui.h"
+#endif
 
 namespace dodoe {
 
     namespace {
         constexpr UInt32 kVolatileConstantBufferVersions = 256;
 
-        constexpr Size_t kMeshVertexStride = sizeof(Vector3f) + sizeof(UInt32) + sizeof(Vector2f);
+        constexpr Size_t kMeshVertexStride = sizeof(Vector3f) + sizeof(UInt32) + sizeof(Vector2f) + sizeof(UInt32) * 4 + sizeof(Vector4f);
         constexpr Size_t kMeshInstanceStride = sizeof(InstanceSceneData);
 
         DynamicArray<GfxVertexAttributeDesc> BuildPickVertexAttributes() {
@@ -53,20 +56,19 @@ namespace dodoe {
         DO_ASSERT(binding_layout_cache != nullptr, "BaselinePickPass: binding layout cache is unavailable");
         DO_ASSERT(input_layout_cache != nullptr, "BaselinePickPass: input layout cache is unavailable");
 
-        m_view_binding_layout = binding_layout_cache->getOrCreate(
-            GfxBindingLayoutDesc()
-                .setVisibility(GfxShaderType::Vertex)
-                .setRegisterSpaceIsDescriptorSet(true)
-                .setRegisterSpace(static_cast<UInt32>(ShaderParameterSet::View))
-                .addItem(GfxBindingLayoutItem::VolatileConstantBuffer(shader_bindings::kViewBindingConstants)));
-        m_primitive_binding_layout = binding_layout_cache->getOrCreate(
-            GfxBindingLayoutDesc()
-                .setVisibility(GfxShaderType::Vertex)
-                .setRegisterSpaceIsDescriptorSet(true)
-                .setRegisterSpace(static_cast<UInt32>(ShaderParameterSet::Primitive))
-                .addItem(GfxBindingLayoutItem::VolatileConstantBuffer(shader_bindings::kPrimitiveBindingConstants)));
+        const auto make_constant_layout = [binding_layout_cache](ShaderParameterSet set, UInt32 binding) {
+            return binding_layout_cache->getOrCreate(
+                GfxBindingLayoutDesc()
+                    .setVisibility(GfxShaderType::Vertex)
+                    .setRegisterSpaceIsDescriptorSet(true)
+                    .setRegisterSpace(static_cast<UInt32>(set))
+                    .addItem(GfxBindingLayoutItem::VolatileConstantBuffer(binding)));
+        };
+        m_view_binding_layout = make_constant_layout(ShaderParameterSet::View, shader_bindings::kViewBindingConstants);
+        m_primitive_binding_layout = make_constant_layout(ShaderParameterSet::Primitive, shader_bindings::kPrimitiveBindingConstants);
 
-        m_input_layout = input_layout_cache->getOrCreate(BuildPickVertexAttributes(), m_shader_library->getPickVertexShader());
+        m_input_layout = input_layout_cache->getOrCreate(BuildPickVertexAttributes(),
+            baseline::FindShader(m_shader_library, "reference/baseline_pick_pass.vert"));
 
         GfxBufferDesc cb_desc;
         cb_desc.setByteSize(static_cast<UInt32>(sizeof(ViewMeshShaderData)))
@@ -87,6 +89,13 @@ namespace dodoe {
             GfxBindingSetDesc().addItem(
                 GfxBindingSetItem::ConstantBuffer(shader_bindings::kPrimitiveBindingConstants, m_primitive_cb.Get())),
             m_primitive_binding_layout.Get());
+
+        GfxTextureDesc pick_staging_desc;
+        pick_staging_desc.setDimension(GfxTextureDimension::Texture2D)
+            .setFormat(GfxFormat::R32_UINT)
+            .setWidth(1)
+            .setHeight(1);
+        m_pick_staging = m_device->createStagingTexture(pick_staging_desc, GfxCpuAccessMode::Read);
         return true;
     }
 
@@ -99,18 +108,28 @@ namespace dodoe {
         m_primitive_cb = nullptr;
         m_view_binding_set = nullptr;
         m_primitive_binding_set = nullptr;
+        m_pick_staging = nullptr;
+        m_pick_ids.clear();
+        m_pick_requested = false;
+        m_pick_copied = false;
         m_shader_library = nullptr;
         m_shared_render_service = nullptr;
         m_command_list = nullptr;
         m_device = nullptr;
     }
 
+    void BaselinePickPass::requestPick(Int32 x, Int32 y) {
+        m_pick_x = x;
+        m_pick_y = y;
+        m_pick_requested = true;
+    }
+
     void BaselinePickPass::ensurePipeline(const cutie::FramebufferInfo& framebuffer_info) {
         if (m_pipeline || !m_shader_library) {
             return;
         }
-        const auto vertex_shader = m_shader_library->getPickVertexShader();
-        const auto pixel_shader = m_shader_library->getPickPixelShader();
+        const auto vertex_shader = baseline::FindShader(m_shader_library, "reference/baseline_pick_pass.vert");
+        const auto pixel_shader = baseline::FindShader(m_shader_library, "reference/baseline_pick_pass.frag");
         if (!vertex_shader || !pixel_shader) {
             if (!m_warning_logged) {
                 m_warning_logged = true;
@@ -128,7 +147,7 @@ namespace dodoe {
         pipeline_desc.addBindingLayout(m_primitive_binding_layout.Get());
 
         GfxDepthStencilState depth_stencil_state;
-        depth_stencil_state.enableDepthTest().disableDepthWrite().setDepthFunc(GfxComparisonFunc::LessOrEqual).disableStencil();
+        depth_stencil_state.enableDepthTest().disableDepthWrite().setDepthFunc(GfxComparisonFunc::GreaterOrEqual).disableStencil();
         GfxRasterState raster_state;
         raster_state.setCullNone();
         GfxRenderState render_state;
@@ -140,101 +159,88 @@ namespace dodoe {
         DO_INFO("BaselinePickPass: pick pipeline created");
     }
 
-    Bool BaselinePickPass::render(RenderView& view, const GfxViewportState& viewport_state,
-                                  cutie::IFramebuffer* framebuffer, cutie::IBuffer* instance_buffer,
-                                  DynamicArray<UInt64>& out_pick_ids) {
-        if (!m_pipeline || !instance_buffer) {
-            return false;
+    void BaselinePickPass::render(const BaselineFrameContext& frame, RenderView& view,
+                                  const GfxViewportState& viewport_state, const BaselineMeshDrawer& mesh_drawer) {
+        m_pick_copied = false;
+        m_pick_ids.clear();
+        if (!m_pick_requested || !m_pipeline || !mesh_drawer.getInstanceBuffer() || !frame.command_list) {
+            return;
         }
-        const auto* mesh_ext = view.getExtension<MeshViewExtension>();
-        if (!mesh_ext || mesh_ext->instance_scene_data.empty()) {
-            return false;
+        if (m_pick_x < 0 || m_pick_y < 0 || m_pick_x >= frame.extent.x || m_pick_y >= frame.extent.y) {
+            m_pick_requested = false;
+            return;
         }
-        const auto& primitive_indices = mesh_ext->getMeshPassPrimitiveIndices(MeshPassType::Opaque);
-        if (primitive_indices.empty()) {
-            return false;
-        }
+        const BaselineSceneTextures& textures = *frame.textures;
+        GfxCommandListHandle command_list = frame.command_list;
+
+        command_list->beginMarker("Baseline.Pick");
+        command_list->setTextureState(textures.getPickId()->getRHI(), GfxAllSubresources, GfxResourceStates::RenderTarget);
+        command_list->setTextureState(textures.getDepth()->getRHI(), GfxAllSubresources, GfxResourceStates::DepthRead);
+        RenderFrameCounters::Self().addBarrier(); command_list->commitBarriers();
+        command_list->clearTextureUInt(textures.getPickId()->getRHI(), GfxAllSubresources, 0);
 
         const ViewMeshShaderData view_data{view.getViewProjectionMatrix()};
         m_command_list->writeBuffer(m_view_cb.Get(), &view_data, sizeof(view_data));
 
-        DynamicArray<UInt32> instance_prefix(mesh_ext->visible_primitives.size() + 1, 0);
-        for (Size_t i = 0; i < mesh_ext->visible_primitives.size(); ++i) {
-            const auto* primitive = mesh_ext->visible_primitives[i];
-            instance_prefix[i + 1] = instance_prefix[i] + (primitive ? primitive->getInstanceCount() : 0);
-        }
-
         UInt32 slot = 0;
-        for (const UInt32 primitive_index : primitive_indices) {
-            if (primitive_index >= mesh_ext->visible_primitives.size()) {
-                continue;
-            }
-            const auto* primitive = mesh_ext->visible_primitives[primitive_index];
-            if (!primitive) {
-                continue;
-            }
-            const UInt64 instance_offset = static_cast<UInt64>(instance_prefix[primitive_index]) * kMeshInstanceStride;
+        RenderId drawn_primitive{};
+        Bool has_drawn_primitive = false;
+        mesh_drawer.forEachBatch(view, MeshPassType::Opaque, nullptr,
+            [&](const PrimitiveSceneInfo& primitive, const MeshBatch& batch, const MeshBatchElement& element, UInt64 instance_offset) {
+                if (has_drawn_primitive && drawn_primitive == primitive.getId()) {
+                    return;
+                }
+                if (!batch.getMaterialInstance()) {
+                    return;
+                }
+                drawn_primitive = primitive.getId();
+                has_drawn_primitive = true;
+                ++slot;
+                PrimitiveMeshDrawShaderData shader_data{};
+                shader_data.draw_data.w = static_cast<Int32>(slot);
+                m_command_list->writeBuffer(m_primitive_cb.Get(), &shader_data, sizeof(shader_data));
+                m_pick_ids.push_back(primitive.getId().value());
+                mesh_drawer.draw(m_pipeline, textures.getPickFramebuffer(), viewport_state, element, instance_offset,
+                    m_view_binding_set.Get(), m_primitive_binding_set.Get());
+            });
 
-            const MeshBatchElement* picked_element = nullptr;
-            for (const auto& batch : primitive->getMeshBatches()) {
-                if (!batch.isValid() || !batch.isRelevant(MeshPassType::Opaque) || batch.getElements().empty()) {
-                    continue;
-                }
-                const auto& element = batch.getElements()[0];
-                if (!element.isValid() || !element.vertex_buffer || !element.index_buffer ||
-                    !element.vertex_buffer->isGpuReady() || !element.index_buffer->isGpuReady()) {
-                    continue;
-                }
-                const auto* material_instance = batch.getMaterialInstance();
-                if (!material_instance) {
-                    continue;
-                }
-                auto* material_system = m_shared_render_service ? m_shared_render_service->getMaterialSystem() : nullptr;
-                if (!RenderSettings::IsBindlessActive()) {
-                    const auto material_binding_set = material_system
-                        ? material_system->getTextureBindingSet(material_instance)
-                        : GfxBindingSetHandle{};
-                    if (!material_binding_set || !material_binding_set->isGpuReady()) {
-                        continue;
-                    }
-                }
-                picked_element = &element;
-                break;
-            }
-            if (!picked_element) {
-                continue;
-            }
-
-            ++slot;
-            PrimitiveMeshDrawShaderData shader_data{};
-            shader_data.draw_data.w = static_cast<Int32>(slot);
-            m_command_list->writeBuffer(m_primitive_cb.Get(), &shader_data, sizeof(shader_data));
-            out_pick_ids.push_back(primitive->getId().value());
-
-            GfxGraphicsState graphics_state;
-            graphics_state.setPipeline(m_pipeline.Get());
-            graphics_state.setFramebuffer(framebuffer);
-            graphics_state.setViewport(viewport_state);
-            graphics_state.addBindingSet(m_view_binding_set.Get());
-            graphics_state.addBindingSet(m_primitive_binding_set.Get());
-            graphics_state.addVertexBuffer(
-                GfxVertexBufferBinding().setBuffer(picked_element->vertex_buffer->getRHI()).setSlot(0).setOffset(0));
-            graphics_state.addVertexBuffer(
-                GfxVertexBufferBinding().setBuffer(instance_buffer).setSlot(1).setOffset(instance_offset));
-            graphics_state.setIndexBuffer(
-                GfxIndexBufferBinding()
-                    .setBuffer(picked_element->index_buffer->getRHI())
-                    .setFormat(GfxFormat::R32_UINT)
-                    .setOffset(0));
-            m_command_list->setGraphicsState(graphics_state);
-            RenderFrameCounters::Self().addDrawCall(picked_element->instance_count);
-            m_command_list->drawIndexed(GfxDrawArguments()
-                .setVertexCount(picked_element->index_count)
-                .setInstanceCount(picked_element->instance_count)
-                .setStartIndexLocation(picked_element->index_offset)
-                .setStartVertexLocation(picked_element->vertex_offset));
+        if (slot > 0) {
+            command_list->setTextureState(textures.getPickId()->getRHI(), GfxAllSubresources, GfxResourceStates::CopySource);
+            RenderFrameCounters::Self().addBarrier(); command_list->commitBarriers();
+            const GfxTextureSlice src_slice = GfxTextureSlice()
+                .setOrigin(static_cast<UInt32>(m_pick_x), static_cast<UInt32>(m_pick_y))
+                .setSize(1, 1);
+            command_list->copyTexture(m_pick_staging.Get(), GfxTextureSlice().setSize(1, 1),
+                textures.getPickId()->getRHI(), src_slice);
+            m_pick_copied = true;
+        } else {
+            m_pick_requested = false;
         }
-        return slot > 0;
+        command_list->endMarker();
+    }
+
+    void BaselinePickPass::resolve() {
+#if defined(DODOE_DEBUG_ENABLED) && defined(DODOE_IMGUI_ENABLED)
+        if (!m_pick_copied || !m_device) {
+            return;
+        }
+        m_pick_copied = false;
+        m_pick_requested = false;
+        Size_t row_pitch = 0;
+        if (void* data = m_device->mapStagingTexture(m_pick_staging.Get(),
+                GfxTextureSlice().setSize(1, 1), GfxCpuAccessMode::Read, &row_pitch)) {
+            const UInt32 slot = *static_cast<const UInt32*>(data);
+            m_device->unmapStagingTexture(m_pick_staging.Get());
+            UInt64 picked_uuid = 0;
+            if (slot != 0 && static_cast<Size_t>(slot - 1) < m_pick_ids.size()) {
+                picked_uuid = m_pick_ids[slot - 1];
+            }
+            DebugImGui::SubmitPickResult(picked_uuid);
+        }
+#else
+        m_pick_copied = false;
+        m_pick_requested = false;
+#endif
     }
 
 } // namespace dodoe

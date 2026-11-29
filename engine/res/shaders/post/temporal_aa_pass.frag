@@ -5,9 +5,7 @@
 layout(location = 0) in vec2 v_UV;
 layout(location = 0) out vec4 o_Color;
 
-layout(set = DOE_SET_PASS, binding = DOE_PASS_BINDING_CONSTANTS) uniform TaaConstants {
-    mat4 u_PrevViewProjection;
-    mat4 u_CurrentViewProjection;
+layout(set = DOE_SET_PASS, binding = DOE_PASS_BINDING_CONSTANTS) uniform TemporalAAConstants {
     vec4 u_Params;     // xy: current jitter uv, z: reset flag, w: base blend weight
     vec4 u_PrevParams; // xy: previous frame jitter uv
     vec4 u_Tuning;     // x: variance gamma, y: disocclusion relative depth threshold, z: speed falloff (texels), w: sharpen
@@ -15,7 +13,7 @@ layout(set = DOE_SET_PASS, binding = DOE_PASS_BINDING_CONSTANTS) uniform TaaCons
 
 layout(set = DOE_SET_PASS, binding = DOE_PASS_BINDING_INPUT0) uniform texture2D u_CurrentColor;
 layout(set = DOE_SET_PASS, binding = DOE_PASS_BINDING_INPUT1) uniform texture2D u_HistoryColor;
-layout(set = DOE_SET_PASS, binding = DOE_PASS_BINDING_INPUT2) uniform texture2D u_Position;
+layout(set = DOE_SET_PASS, binding = DOE_PASS_BINDING_INPUT2) uniform texture2D u_SceneDepth;
 layout(set = DOE_SET_PASS, binding = DOE_PASS_BINDING_INPUT3) uniform texture2D u_MotionVector;
 layout(set = DOE_SET_PASS, binding = DOE_PASS_BINDING_INPUT4) uniform texture2D u_PrevDepth;
 layout(set = DOE_SET_PASS, binding = DOE_PASS_BINDING_SAMPLER) uniform sampler u_Sampler;
@@ -45,57 +43,30 @@ void main()
 {
     vec2 texel_size = 1.0 / vec2(textureSize(sampler2D(u_CurrentColor, u_Sampler), 0));
     vec2 resolution = vec2(textureSize(sampler2D(u_CurrentColor, u_Sampler), 0));
-    vec2 scene_uv = v_UV - u_Params.xy;
-
     vec3 current = texture(sampler2D(u_CurrentColor, u_Sampler), v_UV).rgb;
-    vec4 world = texture(sampler2D(u_Position, u_Sampler), v_UV);
+    float current_depth = texture(sampler2D(u_SceneDepth, u_Sampler), v_UV).x;
     vec2 motion = texture(sampler2D(u_MotionVector, u_Sampler), v_UV).xy;
-    bool has_world = dot(world.xyz, world.xyz) > 0.0;
+    bool has_geometry = current_depth < 0.99999;
 
-    vec2 history_uv = scene_uv + u_PrevParams.xy;
-    bool has_history = true;
-    if (has_world) {
-        vec4 prev_clip = u_PrevViewProjection * vec4(world.xyz, 1.0);
-        if (prev_clip.w > 0.0001) {
-            vec2 prev_uv = NdcToUv(prev_clip.xy / prev_clip.w) + u_PrevParams.xy;
-            if (prev_uv.x >= 0.0 && prev_uv.x <= 1.0 && prev_uv.y >= 0.0 && prev_uv.y <= 1.0) {
-                history_uv = prev_uv;
-            } else {
-                has_history = false;
-            }
-        } else {
-            has_history = false;
-        }
-    }
-    if (has_world && (abs(motion.x) > 0.0 || abs(motion.y) > 0.0)) {
-        vec2 motion_uv = v_UV - motion;
-        if (motion_uv.x >= 0.0 && motion_uv.x <= 1.0 && motion_uv.y >= 0.0 && motion_uv.y <= 1.0) {
-            history_uv = motion_uv;
-        } else {
-            has_history = false;
-        }
-    }
-    if (!has_history) {
+    vec2 current_jitter = vec2(u_Params.x, u_Params.y);
+    vec2 history_uv = has_geometry
+        ? v_UV - motion
+        : v_UV - current_jitter + u_PrevParams.xy;
+    if (history_uv.x < 0.0 || history_uv.x > 1.0 || history_uv.y < 0.0 || history_uv.y > 1.0) {
         o_Color = vec4(current, 1.0);
         return;
     }
 
     float disocclusion = 0.0;
-    if (has_world) {
-        vec4 expected_prev_clip = u_PrevViewProjection * vec4(world.xyz, 1.0);
-        if (expected_prev_clip.w > 0.0001) {
-            float expected_depth = expected_prev_clip.z / expected_prev_clip.w;
-            vec2 depth_texel = texel_size * 2.0;
-            float stored_depth = texture(sampler2D(u_PrevDepth, u_Sampler), history_uv).x;
-            stored_depth = min(stored_depth, texture(sampler2D(u_PrevDepth, u_Sampler), history_uv + vec2(-depth_texel.x, 0.0)).x);
-            stored_depth = min(stored_depth, texture(sampler2D(u_PrevDepth, u_Sampler), history_uv + vec2(depth_texel.x, 0.0)).x);
-            stored_depth = min(stored_depth, texture(sampler2D(u_PrevDepth, u_Sampler), history_uv + vec2(0.0, -depth_texel.y)).x);
-            stored_depth = min(stored_depth, texture(sampler2D(u_PrevDepth, u_Sampler), history_uv + vec2(0.0, depth_texel.y)).x);
-            float depth_threshold = max(0.005, u_Tuning.y * expected_depth);
-            disocclusion = abs(stored_depth - expected_depth) > depth_threshold ? 1.0 : 0.0;
-        } else {
-            disocclusion = 1.0;
-        }
+    if (has_geometry) {
+        vec2 depth_texel = texel_size * 2.0;
+        float stored_depth = texture(sampler2D(u_PrevDepth, u_Sampler), history_uv).x;
+        stored_depth = min(stored_depth, texture(sampler2D(u_PrevDepth, u_Sampler), history_uv + vec2(-depth_texel.x, 0.0)).x);
+        stored_depth = min(stored_depth, texture(sampler2D(u_PrevDepth, u_Sampler), history_uv + vec2(depth_texel.x, 0.0)).x);
+        stored_depth = min(stored_depth, texture(sampler2D(u_PrevDepth, u_Sampler), history_uv + vec2(0.0, -depth_texel.y)).x);
+        stored_depth = min(stored_depth, texture(sampler2D(u_PrevDepth, u_Sampler), history_uv + vec2(0.0, depth_texel.y)).x);
+        float depth_threshold = max(0.001, u_Tuning.y * current_depth);
+        disocclusion = abs(stored_depth - current_depth) > depth_threshold ? 1.0 : 0.0;
     }
 
     vec3 ycc_min = RGBToYCoCg(current);

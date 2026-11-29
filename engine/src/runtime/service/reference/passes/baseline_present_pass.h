@@ -4,7 +4,7 @@
 
 #include "dopch.h"
 
-#include "../baseline_pass.h"
+#include "runtime/service/reference/baseline_pass.h"
 
 namespace dodoe {
 

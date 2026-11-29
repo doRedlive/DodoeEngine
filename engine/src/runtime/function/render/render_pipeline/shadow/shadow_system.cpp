@@ -10,6 +10,7 @@
 #include "runtime/function/render/render_view/shadow_view_extension.h"
 #include "runtime/function/render/render_view/render_view.h"
 #include "runtime/function/render/render_view/render_view_family.h"
+#include "runtime/function/render/render_settings.h"
 
 namespace dodoe {
 
@@ -35,6 +36,17 @@ namespace dodoe {
             far_plane = 1000.0f;
             const Float a = projection[2][2];
             const Float b = projection[3][2];
+            if (RenderSettings::IsEnableBaselineRender() && RenderSettings::IsReversedZ()) {
+                const Float reversed_a = -1.0f - a;
+                const Float reversed_b = -b;
+                const Float extracted_near = reversed_b / (reversed_a - 1.0f);
+                const Float extracted_far = reversed_b / (reversed_a + 1.0f);
+                if (extracted_near > 0.0f && extracted_far > extracted_near) {
+                    near_plane = extracted_near;
+                    far_plane = extracted_far;
+                }
+                return;
+            }
             if (Math::Abs(projection[3][3]) > 1e-5f && Math::Abs(a) > 1e-8f) {
                 const Float extracted_near = (b + 1.0f) / a;
                 const Float extracted_far = (b - 1.0f) / a;
@@ -59,11 +71,14 @@ namespace dodoe {
             if (!(range_far > range_near)) {
                 return;
             }
-            const Float ratio = Math::Pow(
-                range_far / range_near, 1.0f / static_cast<Float>(kShadowCascadeCount));
+            const Float split_lerp = 0.75f;
+            const Float ratio = Math::Pow(range_far / range_near, 1.0f / static_cast<Float>(kShadowCascadeCount));
             Float split = range_near;
             for (UInt32 cascade = 0; cascade + 1 < kShadowCascadeCount; ++cascade) {
-                split *= ratio;
+                const Float t = static_cast<Float>(cascade + 1) / static_cast<Float>(kShadowCascadeCount);
+                const Float logarithmic = split * ratio;
+                const Float linear = range_near + (range_far - range_near) * t;
+                split = Math::Mix(logarithmic, linear, 1.0f - split_lerp);
                 split_depths[static_cast<Size_t>(cascade)] = split;
             }
         }
@@ -202,13 +217,25 @@ namespace dodoe {
     ShadowViewData ShadowSystem::BuildFrameData(const RenderView& view,
                                                 const RenderScene& scene) {
         ShadowViewData result{};
-
         for (const auto& light : scene.getLightSceneInfos()) {
             if (light.getLightType() == LightType::Directional && light.isEnabled() && light.castsShadow()) {
-                result.has_shadow = true;
-                result.light_direction = Math::Normalize(light.getDirectionalLightData().direction);
-                break;
+                return BuildLightFrameData(view, scene, light);
             }
+        }
+        return result;
+    }
+
+    ShadowViewData ShadowSystem::BuildLightFrameData(const RenderView& view,
+                                                     const RenderScene& scene,
+                                                     const LightSceneInfo& light) {
+        ShadowViewData result{};
+
+        if (light.getLightType() == LightType::Directional && light.isEnabled() && light.castsShadow()) {
+            result.has_shadow = true;
+            result.light_direction = Math::Normalize(light.getDirectionalLightData().direction);
+        }
+        if (!result.has_shadow) {
+            return result;
         }
 
         const Float cascade_resolution = static_cast<Float>(kShadowAtlasSize) / 2.0f;

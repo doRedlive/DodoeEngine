@@ -4,7 +4,7 @@
 
 #include "dopch.h"
 
-#include "../baseline_pass.h"
+#include "runtime/service/reference/baseline_pass.h"
 
 namespace dodoe {
 
@@ -25,7 +25,10 @@ namespace dodoe {
         GfxInputLayoutHandle m_input_layout{};
         cutie::BufferHandle m_instance_buffer{};
         cutie::BufferHandle m_vp_buffer{};
+        cutie::BufferHandle m_quad_vertex_buffer{};
+        cutie::BufferHandle m_quad_index_buffer{};
         UInt32 m_instance_capacity{0};
+        Bool m_quad_buffers_initialized{false};
 
     public:
         Bool initialize(const BaselinePassContext& context) override;

@@ -83,7 +83,7 @@ namespace dodoe {
                 const auto pipeline = ctx.getPipelineStateCache()->resolveGraphicsPipeline(
                     rendering_pipeline_utils::BuildFullscreenPipelineDesc(
                         shader_library->getFullscreenVertexShader(),
-                        shader_library->getTaaDepthCopyPixelShader(),
+                        shader_library->getTemporalAADepthCopyPixelShader(),
                         binding_layout),
                     ctx.getRenderTargetSignature(),
                     command_list);

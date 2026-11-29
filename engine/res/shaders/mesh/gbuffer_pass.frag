@@ -7,7 +7,6 @@ layout(location = 1) out vec4 o_Normal;
 layout(location = 2) out vec4 o_Position;
 layout(location = 3) out vec4 o_Material;
 layout(location = 4) out vec4 o_Emissive;
-layout(location = 5) out vec4 o_Motion;
 
 layout(location = 0) in vec3 v_Normal;
 layout(location = 1) in vec2 v_UV;
@@ -87,10 +86,4 @@ void main()
     o_Position = vec4(v_WorldPosition, 1.0);
     o_Material = vec4(metallic, roughness, ao, float(v_Selected));
     o_Emissive = vec4(max(emissive, vec3(0.0)), 1.0);
-    vec2 motion = vec2(0.0);
-    if (v_CurrClip.w > 0.0001 && v_PrevClip.w > 0.0001) {
-        motion = ndcToUv(v_CurrClip.xy / v_CurrClip.w)
-            - (ndcToUv(v_PrevClip.xy / v_PrevClip.w) + u_PrevJitterUV.xy);
-    }
-    o_Motion = vec4(motion, 0.0, 1.0);
 }

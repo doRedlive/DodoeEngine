@@ -4,23 +4,18 @@
 
 #include "dopch.h"
 
-#include "../baseline_pass.h"
 #include "runtime/function/graphics/draw_command_list.h"
-#include "runtime/function/render/render_pipeline/shadow/shadow_system.h"
+
+#include "runtime/service/reference/baseline_pass.h"
+#include "runtime/service/reference/baseline_frame_context.h"
+#include "runtime/service/reference/baseline_shadow_data.h"
+
 
 namespace dodoe {
 
     class RenderView;
     class RenderScene;
-
-    struct BaselineShadowResult {
-        GfxTextureHandle shadow_map{};
-        StaticArray<Matrix4f, kShadowCascadeCount> cascade_view_projections{
-            Matrix4f(1.0f), Matrix4f(1.0f), Matrix4f(1.0f), Matrix4f(1.0f)};
-        Vector4f cascade_split_depths{0.0f};
-        Vector4f shadow_params{0.005f, 0.2f, 0.0f, 2.0f};
-        Bool has_shadow{false};
-    };
+    class BaselineMeshDrawer;
 
     class BaselineShadowPass final : public BaselineRenderPass {
         GfxDeviceHandle m_device{};
@@ -34,26 +29,30 @@ namespace dodoe {
         GfxBindingLayoutHandle m_view_binding_layout{};
         cutie::BufferHandle m_global_cb{};
         cutie::BufferHandle m_view_cb{};
+        cutie::BufferHandle m_skinning_placeholder{};
+        cutie::IBuffer* m_bound_skinning_buffer{nullptr};
         cutie::BindingSetHandle m_global_binding_set{};
         cutie::BindingSetHandle m_view_binding_set{};
 
-        cutie::BufferHandle m_instance_buffer{};
-        UInt32 m_instance_capacity{0};
-
+        struct ShadowLightTarget {
+            GfxTextureHandle depth{};
+            GfxFramebufferHandle framebuffer{};
+        };
         static constexpr UInt32 kShadowMapSize = 2048;
-        GfxTextureHandle m_shadow_depth{};
-        GfxFramebufferHandle m_shadow_framebuffer{};
+        static constexpr UInt32 kMaxDirectionalShadowLights = 4;
+        DynamicArray<ShadowLightTarget> m_light_targets{};
 
     public:
         Bool initialize(const BaselinePassContext& context) override;
         void shutdown() override;
 
         void ensurePipeline();
-        BaselineShadowResult render(RenderView& view, RenderScene& scene);
+        DynamicArray<BaselineShadowResult> render(const BaselineFrameContext& frame, RenderView& view,
+                                                  RenderScene& scene, const BaselineMeshDrawer& mesh_drawer);
 
     private:
-        Bool ensureShadowTarget();
-        void ensureInstanceCapacity(UInt32 instance_count);
+        Bool ensureLightTarget(UInt32 index);
+        void setSkinningBuffer(const GfxBufferHandle& buffer);
     };
 
 } // namespace dodoe

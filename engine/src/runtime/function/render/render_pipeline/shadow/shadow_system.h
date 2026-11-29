@@ -11,6 +11,7 @@ namespace dodoe {
     class RenderScene;
     class RenderView;
     class RenderViewFamily;
+    class LightSceneInfo;
     class PrimitiveSceneInfo;
     struct MeshPassRelevance;
 
@@ -18,6 +19,10 @@ namespace dodoe {
     public:
         [[nodiscard]] static ShadowViewData BuildFrameData(const RenderView& view,
                                                             const RenderScene& scene);
+
+        [[nodiscard]] static ShadowViewData BuildLightFrameData(const RenderView& view,
+                                                                 const RenderScene& scene,
+                                                                 const LightSceneInfo& light);
 
         static void SetupView(const RenderScene& scene, RenderViewFamily& view_family);
     };

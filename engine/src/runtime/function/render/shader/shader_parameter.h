@@ -39,6 +39,7 @@ namespace dodoe {
         constexpr UInt32 kPassBindingInput6 = 7;
         constexpr UInt32 kPassBindingInput7 = 8;
         constexpr UInt32 kPassBindingSampler = 9;
+        constexpr UInt32 kPassBindingInput8 = 10;
         constexpr UInt32 kMaterialBindingConstants = 0;
         constexpr UInt32 kMaterialBindingSampler = 1;
         constexpr UInt32 kMaterialBindingBaseColor = 2;

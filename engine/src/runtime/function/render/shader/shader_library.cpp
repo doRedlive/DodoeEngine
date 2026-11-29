@@ -4,6 +4,8 @@
 #include "runtime/function/graphics/draw_command_list.h"
 #include "shader_parameter.h"
 
+#include <cstring>
+#include <filesystem>
 #include <regex>
 
 namespace dodoe {
@@ -66,6 +68,22 @@ namespace dodoe {
         String text(source.begin(), source.end());
         text = ResolveShaderIncludes(std::move(text), 0);
         return DynamicArray<Char>(text.begin(), text.end());
+    }
+
+    static GfxShaderType ShaderStageFromExtension(const String& extension) {
+        if (extension == ".vert") {
+            return GfxShaderType::Vertex;
+        }
+        if (extension == ".frag") {
+            return GfxShaderType::Pixel;
+        }
+        if (extension == ".geom") {
+            return GfxShaderType::Geometry;
+        }
+        if (extension == ".comp") {
+            return GfxShaderType::Compute;
+        }
+        return GfxShaderType::None;
     }
 
     Bool ShaderLibrary::initialize(const ShaderLibraryCreateInfo& info) {
@@ -150,6 +168,74 @@ namespace dodoe {
                 auto refl = ShaderReflector::ReflectBytecode(reflection_bytes, entry.stage, entry.name);
                 if (refl.valid()) {
                     m_reflections[entry.name] = std::move(refl);
+                }
+            }
+        }
+
+        const Bool use_glsl_source = api == RenderBackendApiType::OpenGL;
+        const auto reference_dir = use_glsl_source
+            ? FileSystem::GetEngineResPath() / "shaders" / "reference"
+            : FileSystem::GetEngineResPath() / "shaders" / "bin" / "reference";
+        std::error_code fs_error;
+        for (std::filesystem::directory_iterator it(reference_dir, fs_error), it_end;
+             !fs_error && it != it_end; it.increment(fs_error)) {
+            if (!it->is_regular_file(fs_error) || fs_error) {
+                fs_error.clear();
+                continue;
+            }
+            const String file_name = it->path().filename().string();
+            String source_file = file_name;
+            if (!use_glsl_source) {
+                const Size_t backend_len = std::strlen(backend_ext);
+                if (file_name.size() <= backend_len ||
+                    file_name.compare(file_name.size() - backend_len, backend_len, backend_ext) != 0) {
+                    continue;
+                }
+                source_file = file_name.substr(0, file_name.size() - backend_len);
+            }
+            const Size_t dot = source_file.rfind('.');
+            const GfxShaderType stage = dot == String::npos
+                ? GfxShaderType::None : ShaderStageFromExtension(source_file.substr(dot));
+            if (stage == GfxShaderType::None) {
+                continue;
+            }
+            const String name = "reference/" + source_file;
+            if (m_shaders.find(name) != m_shaders.end()) {
+                continue;
+            }
+
+            const String path = use_glsl_source
+                ? "shaders/reference/" + file_name
+                : "shaders/bin/reference/" + file_name;
+            auto source = ReadShaderFile(path);
+            if (source.empty()) {
+                DO_ERROR("ShaderLibrary::initialize failed to read shader file: {}", path);
+                continue;
+            }
+            if (use_glsl_source) {
+                source = InlineShaderIncludes(source);
+            }
+
+            String debug_name = "ShaderLibrary " + name;
+            auto shader = GDrawCommandList.createShader(
+                GfxShaderDesc().setShaderType(stage).setEntryName("main").setDebugName(debug_name),
+                source.data(),
+                source.size()
+            );
+            if (!shader) {
+                DO_ERROR("ShaderLibrary::initialize createShader failed for: {}", path);
+                continue;
+            }
+            m_shaders[name] = shader;
+
+            const String reflection_path = "shaders/bin/reference/" + source_file + ".spv";
+            const auto reflection_bytecode = ReadShaderFile(reflection_path);
+            if (!reflection_bytecode.empty()) {
+                const DynamicArray<UInt8> reflection_bytes(
+                    reflection_bytecode.begin(), reflection_bytecode.end());
+                auto refl = ShaderReflector::ReflectBytecode(reflection_bytes, stage, name);
+                if (refl.valid()) {
+                    m_reflections[name] = std::move(refl);
                 }
             }
         }

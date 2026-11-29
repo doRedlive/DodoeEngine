@@ -47,7 +47,7 @@ foreach(SHADER ${SHADERS})
 	add_custom_command(
 		OUTPUT ${SPV}
 		COMMAND ${GLSLANG_VALIDATOR} -V "-I${SHADER_SOURCE_DIR}" "-P#extension GL_GOOGLE_include_directive : enable" "${SHADER}" -o "${SPV}"
-		DEPENDS "${SHADER}" "${SHADER_SOURCE_DIR}/common/shader_parameter_sets.glsl"
+		DEPENDS "${SHADER}" "${SHADER_SOURCE_DIR}/common/shader_parameter_sets.glsl" "${SHADER_SOURCE_DIR}/common/shadow_csm.glsl" "${SHADER_SOURCE_DIR}/common/baseline_common.glsl" "${SHADER_SOURCE_DIR}/common/baseline_shadow_csm.glsl"
 		COMMENT "GLSL->SPIR-V: ${NAME}"
 		VERBATIM
 	)

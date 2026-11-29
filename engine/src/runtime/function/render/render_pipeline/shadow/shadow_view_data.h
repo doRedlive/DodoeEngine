@@ -21,7 +21,7 @@ namespace dodoe {
         StaticArray<Matrix4f, kShadowCascadeCount> cascade_view_projections{
             Matrix4f(1.0f), Matrix4f(1.0f), Matrix4f(1.0f), Matrix4f(1.0f)};
         Vector4f cascade_split_depths{0.0f};
-        Vector4f shadow_params{0.0025f, 0.2f, 0.0f, 2.0f};
+        Vector4f shadow_params{0.0025f, 0.0f, 0.0f, 2.0f};
 
         DynamicArray<const PrimitiveSceneInfo*> shadow_casters{};
         DynamicArray<MeshPassRelevance> shadow_caster_pass_relevance{};

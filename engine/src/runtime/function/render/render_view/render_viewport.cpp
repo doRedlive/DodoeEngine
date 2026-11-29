@@ -7,6 +7,7 @@
 #include "runtime/function/render/render_view/render_view.h"
 #include "runtime/function/render/render_scene/render_scene.h"
 #include "runtime/function/render/render_view/taa_view_extension.h"
+#include "runtime/service/reference/baseline_common.h"
 
 namespace dodoe {
 
@@ -156,16 +157,32 @@ namespace dodoe {
         family.setFrameTime(time, delta);
 
         Matrix4f jittered_proj = proj_mat;
+        Matrix4f unjittered_proj = proj_mat;
         Vector2f jitter_ndc{0.0f, 0.0f};
+        if (RenderSettings::IsEnableBaselineRender() && RenderSettings::IsReversedZ()) {
+            jittered_proj = baseline::MakeReversedZProjection(jittered_proj);
+            unjittered_proj = baseline::MakeReversedZProjection(unjittered_proj);
+        }
+        if (RenderSettings::IsTaaEnabled() && m_viewport_size.x > 0.0f && m_viewport_size.y > 0.0f) {
+            const UInt32 sample = (m_jitter_sequence++ % kTaaJitterPhaseCount) + 1;
+            const Float jitter_x = HaltonSequence(sample, 2) - 0.5f;
+            const Float jitter_y = HaltonSequence(sample, 3) - 0.5f;
+            jitter_ndc = Vector2f(2.0f * jitter_x / m_viewport_size.x,
+                                  -2.0f * jitter_y / m_viewport_size.y);
+            jittered_proj[2][0] += jitter_ndc.x;
+            jittered_proj[2][1] += jitter_ndc.y;
+        } else {
+            m_jitter_sequence = 0;
+        }
 
         auto& view = family.createView(MakeIdentifier("main_view"));
         view.setMatrices(view_mat, jittered_proj);
-        view.setJitterData(jitter_ndc, proj_mat * view_mat);
+        view.setJitterData(jitter_ndc, unjittered_proj * view_mat);
         view.setBackground(background);
 
         auto& taa_extension = view.getOrCreateExtension<TaaViewExtension>();
         taa_extension.jitter_ndc = jitter_ndc;
-        taa_extension.unjittered_view_projection = proj_mat * view_mat;
+        taa_extension.unjittered_view_projection = unjittered_proj * view_mat;
         taa_extension.unjittered_valid = true;
 
         view.setViewportRect(Vector4i(

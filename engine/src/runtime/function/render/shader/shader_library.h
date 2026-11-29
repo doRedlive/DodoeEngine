@@ -50,9 +50,23 @@ namespace dodoe {
         }
         GfxShaderHandle getForwardLitPixelShaderNoBindless() const { return findShaderValue("ForwardLitNoBindlessPS"); }
         GfxShaderHandle getDeferredLightPixelShader() const { return findShaderValue("DeferredLightPS"); }
+        GfxShaderHandle getBaselineDeferredLightPixelShader() const { return findShaderValue("BaselineDeferredLightPS"); }
+        GfxShaderHandle getBaselineGBufferPixelShader() const {
+            if (RenderSettings::IsBindlessActive()) {
+                return findShaderValue("BaselineGBufferPS");
+            }
+            return findShaderValue("BaselineGBufferNoBindlessPS");
+        }
+        GfxShaderHandle getBaselineSkyPixelShader() const { return findShaderValue("BaselineSkyPS"); }
+        GfxShaderHandle getBaselineToneMappingPixelShader() const { return findShaderValue("BaselineToneMappingPS"); }
+        GfxShaderHandle getBaselineTemporalAAPixelShader() const { return findShaderValue("BaselineTemporalAAPS"); }
+        GfxShaderHandle getExposureDownsamplePixelShader() const { return findShaderValue("ExposureDownsamplePS"); }
+        GfxShaderHandle getExposureAdaptPixelShader() const { return findShaderValue("ExposureAdaptPS"); }
+        GfxShaderHandle getBaselineSpritePixelShader() const { return findShaderValue("BaselineSpritePS"); }
+        GfxShaderHandle getBaselineSpritePixelShaderTraditional() const { return findShaderValue("BaselineSpriteTraditionalPS"); }
         GfxShaderHandle getToneMappingPixelShader() const { return findShaderValue("ToneMappingPS"); }
-        GfxShaderHandle getTaaPixelShader() const { return findShaderValue("TaaPS"); }
-        GfxShaderHandle getTaaDepthCopyPixelShader() const { return findShaderValue("TaaDepthCopyPS"); }
+        GfxShaderHandle getTemporalAAPixelShader() const { return findShaderValue("TemporalAAPS"); }
+        GfxShaderHandle getTemporalAADepthCopyPixelShader() const { return findShaderValue("TemporalAADepthCopyPS"); }
         GfxShaderHandle getColorGradingPixelShader() const { return findShaderValue("ColorGradingPS"); }
         GfxShaderHandle getFxaaPixelShader() const { return findShaderValue("FxaaPS"); }
         GfxShaderHandle getOutlinePixelShader() const { return findShaderValue("OutlinePS"); }

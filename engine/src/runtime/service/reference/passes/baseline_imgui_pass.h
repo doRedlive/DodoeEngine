@@ -6,7 +6,7 @@
 
 #if defined(DODOE_DEBUG_ENABLED) && defined(DODOE_IMGUI_ENABLED)
 
-#include "../baseline_pass.h"
+#include "runtime/service/reference/baseline_pass.h"
 
 namespace dodoe {
 

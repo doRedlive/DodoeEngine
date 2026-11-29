@@ -2,6 +2,7 @@
 
 #include "baseline_present_pass.h"
 
+#include "runtime/service/reference/baseline_shaders.h"
 #include "runtime/function/graphics/gfx_context.h"
 #include "runtime/function/render/render_frame/frame_telemetry.h"
 #include "runtime/function/render/shader/shader_library.h"
@@ -61,8 +62,8 @@ namespace dodoe {
         if (!m_shader_library) {
             return;
         }
-        const auto vertex_shader = m_shader_library->getFullscreenVertexShader();
-        const auto pixel_shader = m_shader_library->getBaselinePixelShader();
+        const auto vertex_shader = baseline::FindShader(m_shader_library, "reference/baseline_fullscreen.vert");
+        const auto pixel_shader = baseline::FindShader(m_shader_library, "reference/baseline_pass.frag");
         if (!vertex_shader || !pixel_shader) {
             DO_ERROR("BaselinePresentPass: fullscreen shaders are not loaded");
             return;

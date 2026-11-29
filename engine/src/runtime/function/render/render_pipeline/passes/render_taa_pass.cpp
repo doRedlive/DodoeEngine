@@ -169,7 +169,7 @@ namespace dodoe {
                 const auto pipeline = ctx.getPipelineStateCache()->resolveGraphicsPipeline(
                     rendering_pipeline_utils::BuildFullscreenPipelineDesc(
                         shader_library->getFullscreenVertexShader(),
-                        shader_library->getTaaPixelShader(),
+                        shader_library->getTemporalAAPixelShader(),
                         binding_layout),
                     ctx.getRenderTargetSignature(),
                     command_list);
