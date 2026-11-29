@@ -6,7 +6,7 @@
 
 > 金属粗糙度工作流：Cook-Torrance 直接光 + Split-Sum IBL（预滤波 cubemap + SH9 辐照度 + BRDF LUT），PCSS 风格软阴影、法线贴图、ACES 色调映射，前向/延迟双渲染路径共享同一套光照代码。
 
-参考文档：`docs/reference/rendering/lighting-ibl.md`（数据烘焙流程与 UBO 布局的权威描述）。
+参考实现：`engine/res/shaders/common/baseline_common.glsl`（UE BRDF）与 `engine/src/runtime/function/render/texture/texture_manager.cpp`（天光烘焙）。
 
 ## 直接光照（Cook-Torrance）
 
@@ -53,7 +53,7 @@
 
 - `tone_mapping_pass.frag:11` `TonemapACES`；
 - 后处理链：ToneMapping → FXAA（ping-pong）；
-- **加分项**：TAA（相机抖动 + motion vector + 上一帧深度 ping-pong + YCoCg variance clipping + disocclusion 检测，见 `docs/reference/rendering/temporal-antialiasing.md`）、MSAA resolve pass。
+- **加分项**：TAA（相机抖动 + motion vector + 上一帧深度 ping-pong + YCoCg variance clipping + disocclusion 检测，见 `engine/src/runtime/service/reference/passes/baseline_temporal_aa_pass.cpp`）、MSAA resolve pass。
 
 ## 前向 / 延迟双路径
 
