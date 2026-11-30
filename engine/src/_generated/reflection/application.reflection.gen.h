@@ -30,6 +30,9 @@ public:
             if (json_context.contains("engine_mode")) {
                 dodoe::Serializer::read(json_context.at("engine_mode"), obj->engine_mode);
             }
+            if (json_context.contains("enable_script_system")) {
+                dodoe::Serializer::read(json_context.at("enable_script_system"), obj->enable_script_system);
+            }
             if (json_context.contains("width")) {
                 dodoe::Serializer::read(json_context.at("width"), obj->width);
             }
@@ -52,6 +55,7 @@ public:
         j["name"] = dodoe::Serializer::write(obj->name);
         j["app_mode"] = dodoe::Serializer::write(obj->app_mode);
         j["engine_mode"] = dodoe::Serializer::write(obj->engine_mode);
+        j["enable_script_system"] = dodoe::Serializer::write(obj->enable_script_system);
         j["width"] = dodoe::Serializer::write(obj->width);
         j["height"] = dodoe::Serializer::write(obj->height);
         j["window_resizeable"] = dodoe::Serializer::write(obj->window_resizeable);
@@ -124,6 +128,26 @@ public:
                 []() -> const char* { return "EngineMode"; },
                 []() -> bool { return false; },
                 []() -> dodoe::FieldType { return dodoe::FieldType::Enum; },
+                [](std::vector<std::pair<const char*, const char*>>& out) {
+                    out.emplace_back("Enable", "");
+                }
+            )
+        );
+        dodoe::TypeMetaRegisterInterface::register2fieldmap(
+            TypeName(),
+            new dodoe::FieldFuncTuple(
+                [](void* instance, void* value) {
+                    using FieldType = std::remove_cv_t<std::remove_reference_t<decltype(static_cast<ApplicationSpecification*>(instance)->enable_script_system)>>;
+                    static_cast<ApplicationSpecification*>(instance)->enable_script_system = *static_cast<FieldType*>(value);
+                },
+                [](void* instance) -> void* {
+                    return &(static_cast<ApplicationSpecification*>(instance)->enable_script_system);
+                },
+                []() -> const char* { return "ApplicationSpecification"; },
+                []() -> const char* { return "enable_script_system"; },
+                []() -> const char* { return "Bool"; },
+                []() -> bool { return false; },
+                []() -> dodoe::FieldType { return dodoe::FieldType::Bool; },
                 [](std::vector<std::pair<const char*, const char*>>& out) {
                     out.emplace_back("Enable", "");
                 }

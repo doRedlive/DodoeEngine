@@ -134,6 +134,7 @@ Json Serializer::write(const ApplicationSpecification& instance) {
     j["name"] = Serializer::write(instance.name);
     j["app_mode"] = Serializer::write(instance.app_mode);
     j["engine_mode"] = Serializer::write(instance.engine_mode);
+    j["enable_script_system"] = Serializer::write(instance.enable_script_system);
     j["width"] = Serializer::write(instance.width);
     j["height"] = Serializer::write(instance.height);
     j["window_resizeable"] = Serializer::write(instance.window_resizeable);
@@ -152,6 +153,9 @@ ApplicationSpecification& Serializer::read(const Json& json_context, Application
         }
         if (json_context.contains("engine_mode")) {
             Serializer::read(json_context.at("engine_mode"), instance.engine_mode);
+        }
+        if (json_context.contains("enable_script_system")) {
+            Serializer::read(json_context.at("enable_script_system"), instance.enable_script_system);
         }
         if (json_context.contains("width")) {
             Serializer::read(json_context.at("width"), instance.width);

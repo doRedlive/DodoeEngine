@@ -30,4 +30,6 @@ __pycache__/
 
 
 engine/external/python/
+engine/res/shaders/bin/hlsl/
+*.spv.d
 engine/src/metaparser/3rd_party/LLVM/bin/

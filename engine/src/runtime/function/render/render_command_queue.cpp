@@ -10,12 +10,12 @@ namespace dodoe {
 
     namespace {
 
-        RenderSystem* requireRenderSystem() {
+        RenderSystem* RequireRenderSystem() {
             return GetRenderSystem();
         }
 
-        void enqueueResourceCommand(ResourceCommand&& cmd) {
-            auto* rs = requireRenderSystem();
+        void EnqueueResourceCommand(ResourceCommand&& cmd) {
+            auto* rs = RequireRenderSystem();
             if (!rs) { return; }
             if (RenderSettings::IsSingleThread()) {
                 rs->stageResourceCommand(cmd);
@@ -24,8 +24,8 @@ namespace dodoe {
             }
         }
 
-        void enqueueSceneCommand(SceneCommand&& cmd) {
-            auto* rs = requireRenderSystem();
+        void EnqueueSceneCommand(SceneCommand&& cmd) {
+            auto* rs = RequireRenderSystem();
             if (!rs) { return; }
             if (RenderSettings::IsSingleThread()) {
                 rs->applySceneCommand(*rs->getRenderScene(), cmd);
@@ -36,7 +36,7 @@ namespace dodoe {
     }
 
     GfxBufferHandle RenderResourceQueue::CreateBuffer(const GfxBufferDesc& desc, const void* data, Size_t data_size) {
-        auto* rs = requireRenderSystem();
+        auto* rs = RequireRenderSystem();
         if (!rs) { return {}; }
         auto buffer = create_ref<GfxBuffer>(desc);
         ResourceCommand cmd;
@@ -46,7 +46,7 @@ namespace dodoe {
         if (data && data_size > 0) {
             cmd.resource_data.assign(static_cast<const UInt8*>(data), static_cast<const UInt8*>(data) + data_size);
         }
-        enqueueResourceCommand(std::move(cmd));
+        EnqueueResourceCommand(std::move(cmd));
         return buffer;
     }
 
@@ -54,14 +54,14 @@ namespace dodoe {
         SceneCommand cmd;
         cmd.type = SceneCommandType::AddPrimitive;
         cmd.primitive = std::move(primitive);
-        enqueueSceneCommand(std::move(cmd));
+        EnqueueSceneCommand(std::move(cmd));
     }
 
     void RenderCommandQueue::RemovePrimitive(UUID id) {
         SceneCommand cmd;
         cmd.type = SceneCommandType::RemovePrimitive;
         cmd.id = id;
-        enqueueSceneCommand(std::move(cmd));
+        EnqueueSceneCommand(std::move(cmd));
     }
 
     void RenderCommandQueue::UpdatePrimitiveTransform(UUID id, const Matrix4f& world_transform) {
@@ -69,28 +69,28 @@ namespace dodoe {
         cmd.type = SceneCommandType::UpdatePrimitiveTransform;
         cmd.id = id;
         cmd.transform = world_transform;
-        enqueueSceneCommand(std::move(cmd));
+        EnqueueSceneCommand(std::move(cmd));
     }
 
     void RenderCommandQueue::UpdatePrimitiveMaterials(UUID id) {
         SceneCommand cmd;
         cmd.type = SceneCommandType::UpdatePrimitiveMaterials;
         cmd.id = id;
-        enqueueSceneCommand(std::move(cmd));
+        EnqueueSceneCommand(std::move(cmd));
     }
 
     void RenderCommandQueue::AddLight(LightSceneInfo&& info) {
         SceneCommand cmd;
         cmd.type = SceneCommandType::AddLight;
         cmd.light = std::move(info);
-        enqueueSceneCommand(std::move(cmd));
+        EnqueueSceneCommand(std::move(cmd));
     }
 
     void RenderCommandQueue::RemoveLight(UUID id) {
         SceneCommand cmd;
         cmd.type = SceneCommandType::RemoveLight;
         cmd.id = id;
-        enqueueSceneCommand(std::move(cmd));
+        EnqueueSceneCommand(std::move(cmd));
     }
 
     void RenderCommandQueue::UpdateLightTransform(UUID id, const Matrix4f& world_transform) {
@@ -98,21 +98,21 @@ namespace dodoe {
         cmd.type = SceneCommandType::UpdateLightTransform;
         cmd.id = id;
         cmd.transform = world_transform;
-        enqueueSceneCommand(std::move(cmd));
+        EnqueueSceneCommand(std::move(cmd));
     }
 
     void RenderCommandQueue::AddSprite(Scope<SpriteRenderObject> sprite) {
         SceneCommand cmd;
         cmd.type = SceneCommandType::AddSprite;
         cmd.sprite = std::move(sprite);
-        enqueueSceneCommand(std::move(cmd));
+        EnqueueSceneCommand(std::move(cmd));
     }
 
     void RenderCommandQueue::RemoveSprite(UUID id) {
         SceneCommand cmd;
         cmd.type = SceneCommandType::RemoveSprite;
         cmd.id = id;
-        enqueueSceneCommand(std::move(cmd));
+        EnqueueSceneCommand(std::move(cmd));
     }
 
     void RenderCommandQueue::UpdateSpriteTransform(UUID id, const Matrix4f& world_transform) {
@@ -120,21 +120,21 @@ namespace dodoe {
         cmd.type = SceneCommandType::UpdateSpriteTransform;
         cmd.id = id;
         cmd.transform = world_transform;
-        enqueueSceneCommand(std::move(cmd));
+        EnqueueSceneCommand(std::move(cmd));
     }
 
     void RenderCommandQueue::SubmitUI(DynamicArray<UISceneInfo> instances) {
         SceneCommand cmd;
         cmd.type = SceneCommandType::SubmitUIBatch;
         cmd.ui_scene_infos = std::move(instances);
-        enqueueSceneCommand(std::move(cmd));
+        EnqueueSceneCommand(std::move(cmd));
     }
 
     void RenderCommandQueue::UpdateSkinning(DynamicArray<Matrix4f> matrices) {
         SceneCommand cmd;
         cmd.type = SceneCommandType::UpdateSkinning;
         cmd.skinning_matrices = std::move(matrices);
-        enqueueSceneCommand(std::move(cmd));
+        EnqueueSceneCommand(std::move(cmd));
     }
 
 } // dodoe

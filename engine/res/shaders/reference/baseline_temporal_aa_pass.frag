@@ -63,7 +63,7 @@ void main()
         stored_depth = min(stored_depth, texture(sampler2D(u_PrevDepth, u_Sampler), history_uv + vec2(depth_texel.x, 0.0)).x);
         stored_depth = min(stored_depth, texture(sampler2D(u_PrevDepth, u_Sampler), history_uv + vec2(0.0, -depth_texel.y)).x);
         stored_depth = min(stored_depth, texture(sampler2D(u_PrevDepth, u_Sampler), history_uv + vec2(0.0, depth_texel.y)).x);
-        float depth_threshold = max(u_Tuning.y, u_Scale.y * (1.0 - current_depth));
+        float depth_threshold = max(u_Tuning.y, u_Scale.y * current_depth);
         disocclusion = abs(stored_depth - current_depth) > depth_threshold ? 1.0 : 0.0;
     }
 

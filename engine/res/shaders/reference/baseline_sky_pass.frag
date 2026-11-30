@@ -16,8 +16,8 @@ layout(set = DOE_SET_PASS, binding = DOE_PASS_BINDING_SAMPLER) uniform sampler u
 void main()
 {
     vec2 ndc = vec2(v_UV.x * 2.0 - 1.0, 1.0 - v_UV.y * 2.0);
-    vec4 near_world = u_InvViewProjection * vec4(ndc, 0.0, 1.0);
-    vec4 far_world = u_InvViewProjection * vec4(ndc, 1.0, 1.0);
+    vec4 near_world = u_InvViewProjection * vec4(ndc, 1.0, 1.0);
+    vec4 far_world = u_InvViewProjection * vec4(ndc, 0.0, 1.0);
     near_world /= max(abs(near_world.w), 1e-6);
     far_world /= max(abs(far_world.w), 1e-6);
     vec3 view_dir = normalize(far_world.xyz - near_world.xyz);

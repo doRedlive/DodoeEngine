@@ -142,7 +142,7 @@ namespace dodoe {
             out_basis[5] = 1.092548f * y * z;
             out_basis[6] = 0.315392f * (3.0f * z * z - 1.0f);
             out_basis[7] = 1.092548f * x * y;
-            out_basis[8] = 1.092548f * (x * x - y * y);
+            out_basis[8] = 0.546274f * (x * x - y * y);
         }
 
         void PrefilterFaceGGX(Float* dst, const DynamicArray<Float>* src_faces, UInt32 src_size,

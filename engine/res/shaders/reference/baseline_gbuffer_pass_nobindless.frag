@@ -26,6 +26,7 @@ layout(set = DOE_SET_VIEW, binding = DOE_VIEW_BINDING_CONSTANTS) uniform ViewCon
     mat4 u_ViewProjection;
     mat4 u_PrevViewProjection;
     vec4 u_PrevJitterUV;
+    mat4 u_UnjitteredViewProjection;
 };
 layout(set = DOE_SET_PRIMITIVE, binding = DOE_PRIMITIVE_BINDING_CONSTANTS) uniform PrimitiveConstants {
     ivec4 u_DrawData;

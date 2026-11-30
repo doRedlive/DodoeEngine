@@ -35,6 +35,7 @@ layout(set = DOE_SET_VIEW, binding = DOE_VIEW_BINDING_CONSTANTS) uniform ViewCon
     mat4 u_ViewProjection;
     mat4 u_PrevViewProjection;
     vec4 u_PrevJitterUV;
+    mat4 u_UnjitteredViewProjection;
 };
 layout(std430, set = DOE_SET_VIEW, binding = DOE_VIEW_BINDING_SKINNING) readonly buffer SkinningBuffer {
     mat4 u_SkinningMatrices[];
@@ -88,13 +89,13 @@ void main()
     v_TexIndex = uint(u_DrawData.x);
     v_ColorTint = a_InstanceColorTint;
     v_Selected = a_InstanceColorTint.a < 0.5 ? 1u : 0u;
-    vec4 curr_clip = u_ViewProjection * world_position;
+    vec4 curr_unjittered_clip = u_UnjitteredViewProjection * world_position;
     vec4 prev_clip = vec4(0.0);
-    if (curr_clip.w > 0.0001) {
+    if (curr_unjittered_clip.w > 0.0001) {
         vec4 prev_world = prev_model * vec4(local_position, 1.0);
         prev_clip = u_PrevViewProjection * prev_world;
     }
-    v_CurrClip = curr_clip;
+    v_CurrClip = curr_unjittered_clip;
     v_PrevClip = prev_clip;
-    gl_Position = curr_clip;
+    gl_Position = u_ViewProjection * world_position;
 }

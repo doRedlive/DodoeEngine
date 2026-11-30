@@ -118,53 +118,39 @@ namespace dodoe {
         }
     }
 
-    Scope<Asset> CubemapImporter::import(const ImportContext& ctx) {
-        std::ifstream source(ctx.absolute_source_path);
-        if (!source) {
-            return nullptr;
+    Bool CubemapImporter::BakeFromPanorama(const ImportContext& ctx, const Json& descriptor,
+                                           const DynamicArray<FsPath>& face_paths) {
+        if (!descriptor["panoramaPath"].is_string()) {
+            DO_ERROR("CubemapImporter: '{}': 'panoramaPath' must be a string", ctx.source_path);
+            return false;
         }
-        Json descriptor;
-        try {
-            source >> descriptor;
-        } catch (const Json::exception&) {
-            return nullptr;
-        }
-        if (!descriptor.is_object() || !descriptor.contains("panoramaPath") ||
-            !descriptor["panoramaPath"].is_string() || !descriptor.contains("facePaths") ||
-            !descriptor["facePaths"].is_array() || descriptor["facePaths"].size() != 6) {
-            return nullptr;
-        }
-
         const FsPath descriptor_path(ctx.absolute_source_path);
         const FsPath panorama_path = descriptor_path.parent_path() /
             FsPath(descriptor["panoramaPath"].get<String>());
         TextureBlob panorama{};
         panorama.load(String(panorama_path.lexically_normal().generic_string()), false);
-        if (!panorama.isValid() || !panorama.is_hdr ||
+        if (!panorama.isValid()) {
+            DO_ERROR("CubemapImporter: '{}': failed to load panorama '{}'",
+                ctx.source_path, panorama_path.lexically_normal().generic_string());
+            return false;
+        }
+        if (!panorama.is_hdr ||
             std::abs(static_cast<Double>(panorama.width) / static_cast<Double>(panorama.height) - 2.0) > 0.05) {
-            DO_ERROR("CubemapImporter: expected a 2:1 HDR panorama in '{}'", ctx.source_path);
-            return nullptr;
+            DO_ERROR("CubemapImporter: '{}': expected a 2:1 HDR panorama, got {}x{} (hdr={})",
+                ctx.source_path, panorama.width, panorama.height, panorama.is_hdr);
+            return false;
         }
 
         const UInt32 face_size = static_cast<UInt32>(std::min(panorama.width / 4, panorama.height / 2));
         if (face_size < 8 || face_size > 32767) {
-            return nullptr;
+            DO_ERROR("CubemapImporter: '{}': derived face size {} is out of range [8, 32767]",
+                ctx.source_path, face_size);
+            return false;
         }
         std::error_code ec;
-        const FsPath asset_root = Project::AssetDirectory();
-        const FsPath descriptor_relative = std::filesystem::relative(descriptor_path, asset_root, ec);
-        if (ec || descriptor_relative.empty() || descriptor_relative.string().starts_with("..")) {
-            return nullptr;
-        }
-        const FsPath output_root = (asset_root / descriptor_relative).parent_path();
         static constexpr UInt32 face_flips[6] = {1, 1, 2, 2, 1, 1};
         for (UInt32 face = 0; face < 6u; ++face) {
-            if (!descriptor["facePaths"][face].is_string()) {
-                return nullptr;
-            }
-            const FsPath relative_face_path(descriptor["facePaths"][face].get<String>());
-            const FsPath face_path = relative_face_path.is_absolute()
-                ? relative_face_path : output_root / relative_face_path;
+            const FsPath& face_path = face_paths[face];
             DynamicArray<Float> pixels(static_cast<Size_t>(face_size) * face_size * 4u);
             for (UInt32 y = 0; y < face_size; ++y) {
                 for (UInt32 x = 0; x < face_size; ++x) {
@@ -183,7 +169,65 @@ namespace dodoe {
             }
             std::filesystem::create_directories(face_path.parent_path(), ec);
             if (ec || !WriteHdr(face_path, face_size, pixels)) {
-                DO_ERROR("CubemapImporter: failed to write cubemap face '{}'", face_path.string());
+                DO_ERROR("CubemapImporter: '{}': failed to write cubemap face '{}'",
+                    ctx.source_path, face_path.string());
+                return false;
+            }
+        }
+        return true;
+    }
+
+    Scope<Asset> CubemapImporter::import(const ImportContext& ctx) {
+        std::ifstream source(ctx.absolute_source_path);
+        if (!source) {
+            DO_ERROR("CubemapImporter: cannot open '{}'", ctx.source_path);
+            return nullptr;
+        }
+        Json descriptor;
+        try {
+            source >> descriptor;
+        } catch (const Json::exception& e) {
+            DO_ERROR("CubemapImporter: '{}': invalid JSON ({})", ctx.source_path, e.what());
+            return nullptr;
+        }
+        if (!descriptor.is_object()) {
+            DO_ERROR("CubemapImporter: '{}': descriptor must be a JSON object", ctx.source_path);
+            return nullptr;
+        }
+        if (!descriptor.contains("facePaths") || !descriptor["facePaths"].is_array() ||
+            descriptor["facePaths"].size() != 6) {
+            DO_ERROR("CubemapImporter: '{}': 'facePaths' must be an array of exactly 6 paths", ctx.source_path);
+            return nullptr;
+        }
+
+        const FsPath asset_root = Project::AssetDirectory();
+        DynamicArray<FsPath> face_paths;
+        face_paths.reserve(6);
+        for (UInt32 face = 0; face < 6u; ++face) {
+            const auto& entry = descriptor["facePaths"][face];
+            if (!entry.is_string() || entry.get<String>().empty()) {
+                DO_ERROR("CubemapImporter: '{}': facePaths[{}] must be a non-empty string", ctx.source_path, face);
+                return nullptr;
+            }
+            const FsPath relative_face_path(entry.get<String>());
+            face_paths.push_back(relative_face_path.is_absolute()
+                ? relative_face_path : (asset_root / relative_face_path).lexically_normal());
+        }
+
+        if (descriptor.contains("panoramaPath")) {
+            if (!BakeFromPanorama(ctx, descriptor, face_paths)) {
+                return nullptr;
+            }
+        } else {
+            Bool all_exist = true;
+            for (UInt32 face = 0; face < 6u; ++face) {
+                if (!std::filesystem::is_regular_file(face_paths[face])) {
+                    DO_ERROR("CubemapImporter: '{}': face file for facePaths[{}] not found: '{}'",
+                        ctx.source_path, face, face_paths[face].generic_string());
+                    all_exist = false;
+                }
+            }
+            if (!all_exist) {
                 return nullptr;
             }
         }
@@ -191,6 +235,7 @@ namespace dodoe {
         auto asset = create_scope<CubemapAsset>();
         asset->setName(FileSystem::PathToNameNoExt(ctx.source_path));
         if (!asset->loadFromSource(ctx.absolute_source_path)) {
+            DO_ERROR("CubemapImporter: '{}': failed to load descriptor into asset", ctx.source_path);
             return nullptr;
         }
         asset->setLoadState(AssetLoadState::Loaded);

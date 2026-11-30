@@ -18,6 +18,8 @@ namespace dodoe {
         static Bool WriteHdr(const FsPath& path, UInt32 size, const DynamicArray<Float>& pixels);
         static void TexelDirection(UInt32 face, UInt32 x, UInt32 y, UInt32 size, Float* direction);
         static void SamplePanorama(const TextureBlob& panorama, const Float* direction, Float* rgba);
+        static Bool BakeFromPanorama(const ImportContext& ctx, const Json& descriptor,
+                                     const DynamicArray<FsPath>& face_paths);
 
     public:
         [[nodiscard]] const char* getName() const override { return "CubemapImporter"; }

@@ -48,7 +48,7 @@ vec3 evalIrradianceSH(vec3 n) {
     result += u_IrradianceSH[5].rgb * (1.092548 * n.y * n.z);
     result += u_IrradianceSH[6].rgb * (0.315392 * (3.0 * n.z * n.z - 1.0));
     result += u_IrradianceSH[7].rgb * (1.092548 * n.x * n.y);
-    result += u_IrradianceSH[8].rgb * (1.092548 * (n.x * n.x - n.y * n.y));
+    result += u_IrradianceSH[8].rgb * (0.546274 * (n.x * n.x - n.y * n.y));
     return max(result, vec3(0.0));
 }
 
@@ -64,12 +64,13 @@ float computeContactShadow(vec3 world_position, vec3 normal, vec3 dir_to_light) 
     }
     float steps = max(u_ContactParams.z, 1.0);
     float march_length = u_ContactParams.x;
-    float ndc_thickness = u_ContactParams.y * length(vec3(u_ViewProjection[2])) + 1e-5;
+    float thickness = max(u_ContactParams.y, 1e-4);
+    vec3 camera_forward = normalize(u_CameraDirection.xyz);
     vec3 start = world_position + normal * 0.01;
     float occlusion = 0.0;
     for (float i = 1.0; i <= steps; i += 1.0) {
         float t = (i / steps) * march_length;
-        vec3 sample_pos = start - dir_to_light * t;
+        vec3 sample_pos = start + dir_to_light * t;
         vec4 sample_clip = u_ViewProjection * vec4(sample_pos, 1.0);
         if (sample_clip.w <= 0.0001) {
             break;
@@ -79,8 +80,15 @@ float computeContactShadow(vec3 world_position, vec3 normal, vec3 dir_to_light) 
         if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
             break;
         }
-        float depth = texture(sampler2D(u_SceneDepth, u_Sampler), uv).r;
-        float occluded = depth > ndc.z + ndc_thickness ? 1.0 : 0.0;
+        float scene_depth = texture(sampler2D(u_SceneDepth, u_Sampler), uv).r;
+        if (scene_depth <= 1e-6) {
+            continue;
+        }
+        float sample_view_z = dot(sample_pos - u_CameraPosition.xyz, camera_forward);
+        float scene_view_z = dot(reconstructWorldPosition(uv, scene_depth) - u_CameraPosition.xyz, camera_forward);
+        float delta = sample_view_z - scene_view_z;
+        float bias = 0.005 + 0.002 * sample_view_z;
+        float occluded = (delta > bias && delta < thickness) ? 1.0 : 0.0;
         float fade = 1.0 - t / march_length;
         occlusion += occluded * fade;
     }

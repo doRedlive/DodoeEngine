@@ -31,6 +31,11 @@ namespace dodoe {
             }
         }
 
+        m_panorama_path.clear();
+        if (json.contains("panoramaPath") && json["panoramaPath"].is_string()) {
+            m_panorama_path = String(json["panoramaPath"].get<std::string>());
+        }
+
         m_meta.source_path = absolute_source_path;
         return true;
     }
@@ -49,6 +54,9 @@ namespace dodoe {
             json.push_back(Serializer::write(path));
         }
         Json out = Json::object();
+        if (!m_panorama_path.empty()) {
+            out["panoramaPath"] = std::string(m_panorama_path.c_str());
+        }
         out["facePaths"] = json;
 
         file << out.dump(4);

@@ -10,6 +10,7 @@ namespace dodoe {
 
     class CubemapAsset : public Asset {
         DynamicArray<String> m_face_paths{};
+        String m_panorama_path{};
 
     public:
         static constexpr AssetType kStaticType = AssetType::Cubemap;
@@ -23,6 +24,9 @@ namespace dodoe {
 
         [[nodiscard]] const DynamicArray<String>& getFacePaths() const { return m_face_paths; }
         void setFacePaths(const DynamicArray<String>& face_paths) { m_face_paths = face_paths; }
+
+        [[nodiscard]] const String& getPanoramaPath() const { return m_panorama_path; }
+        void setPanoramaPath(const String& panorama_path) { m_panorama_path = panorama_path; }
     };
 
 } // dodoe

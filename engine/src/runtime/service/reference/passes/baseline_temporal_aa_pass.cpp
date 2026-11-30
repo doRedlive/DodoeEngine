@@ -18,7 +18,7 @@ namespace dodoe {
         struct TemporalAAConstantsData {
             Vector4f params{0.0f, 0.0f, 0.0f, 0.9f};
             Vector4f prev_params{0.0f, 0.0f, 0.0f, 0.0f};
-            Vector4f tuning{1.5f, 0.001f, 16.0f, 0.2f};
+            Vector4f tuning{1.5f, 0.00001f, 16.0f, 0.2f};
             Vector4f scale{0.0f, 0.1f, 0.0f, 0.0f};
         };
 

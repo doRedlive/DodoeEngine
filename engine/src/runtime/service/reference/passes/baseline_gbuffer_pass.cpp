@@ -91,7 +91,7 @@ namespace dodoe {
             .setMaxVersions(kVolatileConstantBufferVersions)
             .setDebugName("BaselineGBufferGlobalCB");
         m_global_cb = m_device->createBuffer(cb_desc);
-        cb_desc.setByteSize(static_cast<UInt32>(sizeof(ViewMeshShaderData)))
+        cb_desc.setByteSize(static_cast<UInt32>(sizeof(BaselineViewShaderData)))
             .setDebugName("BaselineGBufferViewCB");
         m_view_cb = m_device->createBuffer(cb_desc);
         cb_desc.setByteSize(static_cast<UInt32>(sizeof(PrimitiveMeshDrawShaderData)))
@@ -258,10 +258,11 @@ namespace dodoe {
 
         const GlobalMeshShaderData global_data{mesh_ext->frame_time_data};
         m_command_list->writeBuffer(m_global_cb.Get(), &global_data, sizeof(global_data));
-        ViewMeshShaderData view_data{};
+        BaselineViewShaderData view_data{};
         view_data.view_projection = view.getViewProjectionMatrix();
+        view_data.unjittered_view_projection = view.getUnjitteredViewProjection();
         view_data.prev_view_projection = frame.temporal.has_previous_view
-            ? frame.temporal.previous_unjittered_view_projection : view_data.view_projection;
+            ? frame.temporal.previous_unjittered_view_projection : view_data.unjittered_view_projection;
         m_command_list->writeBuffer(m_view_cb.Get(), &view_data, sizeof(view_data));
 
         const Bool bindless = RenderSettings::IsBindlessActive();

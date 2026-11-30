@@ -19,6 +19,13 @@ namespace dodoe {
     struct MaterialInstance;
 
     class BaselineGBufferPass final : public BaselineRenderPass {
+        struct BaselineViewShaderData {
+            Matrix4f view_projection{1.0f};
+            Matrix4f prev_view_projection{1.0f};
+            Vector4f prev_jitter_uv{0.0f, 0.0f, 0.0f, 0.0f};
+            Matrix4f unjittered_view_projection{1.0f};
+        };
+
         GfxDeviceHandle m_device{};
         GfxCommandListHandle m_command_list{};
         const ShaderLibrary* m_shader_library{nullptr};

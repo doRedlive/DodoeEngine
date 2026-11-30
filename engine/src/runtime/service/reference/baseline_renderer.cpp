@@ -315,9 +315,9 @@ namespace dodoe {
         frame.extent = m_textures.getExtent();
         frame.delta_seconds = view_family.getDeltaSeconds();
         for (auto& view : view_family.getViews()) {
-            frame.temporal = m_temporal;
-            frame.temporal.beginFrame(view.getUnjitteredViewProjection(), m_targets_recreated,
+            m_temporal.beginFrame(view.getUnjitteredViewProjection(), m_targets_recreated,
                 temporal_aa_active, m_temporal_aa_was_active);
+            frame.temporal = m_temporal;
             renderView(frame, view, view_family, scene);
         }
         m_targets_recreated = false;

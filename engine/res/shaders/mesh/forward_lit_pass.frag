@@ -92,7 +92,7 @@ vec3 evalIrradianceSH(vec3 n) {
     result += u_IrradianceSH[5].rgb * (1.092548 * n.y * n.z);
     result += u_IrradianceSH[6].rgb * (0.315392 * (3.0 * n.z * n.z - 1.0));
     result += u_IrradianceSH[7].rgb * (1.092548 * n.x * n.y);
-    result += u_IrradianceSH[8].rgb * (1.092548 * (n.x * n.x - n.y * n.y));
+    result += u_IrradianceSH[8].rgb * (0.546274 * (n.x * n.x - n.y * n.y));
     return max(result, vec3(0.0));
 }
 
