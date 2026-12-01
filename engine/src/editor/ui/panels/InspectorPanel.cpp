@@ -181,34 +181,55 @@ void InspectorPanel::refresh()
         m_scrollPosition = m_scroll->verticalScrollBar()->value();
     }
     const auto restoreViewState = [this]() {
-        if (m_scrollPosition <= 0 && !m_filterFocused) {
-            return;
-        }
-        QTimer::singleShot(0, this, [this]() {
+        const auto apply = [this]() {
             if (m_scroll && m_scrollPosition > 0) {
                 m_scroll->verticalScrollBar()->setValue(m_scrollPosition);
             }
             if (m_filterFocused && m_filter) {
                 m_filter->setFocus(Qt::OtherFocusReason);
             }
-        });
+            setUpdatesEnabled(true);
+            update();
+        };
+        if (m_scrollPosition <= 0 && !m_filterFocused) {
+            apply();
+            return;
+        }
+        QTimer::singleShot(0, this, apply);
     };
 
-    QLayoutItem* child = nullptr;
-    m_viewModel->endInteractiveEdit();
-    while ((child = m_layout->takeAt(0)) != nullptr) {
-        if (child->widget()) {
-            QObject::disconnect(child->widget(), nullptr, this, nullptr);
-            for (QObject* object : child->widget()->findChildren<QObject*>()) {
-                QObject::disconnect(object, nullptr, this, nullptr);
+    const InspectorAssetModel& assetModel = m_viewModel->asset();
+    const InspectorEntityModel& entity = m_viewModel->entity();
+    const bool incremental = !assetModel.valid && entity.valid
+        && canAppendComponentSections();
+
+    if (!incremental) {
+        setUpdatesEnabled(false);
+        QLayoutItem* child = nullptr;
+        m_viewModel->endInteractiveEdit();
+        while ((child = m_layout->takeAt(0)) != nullptr) {
+            if (child->widget()) {
+                QObject::disconnect(child->widget(), nullptr, this, nullptr);
+                for (QObject* object : child->widget()->findChildren<QObject*>()) {
+                    QObject::disconnect(object, nullptr, this, nullptr);
+                }
+                child->widget()->hide();
+                child->widget()->deleteLater();
             }
-            child->widget()->hide();
-            child->widget()->deleteLater();
+            delete child;
         }
-        delete child;
+        m_nativeSections.clear();
+        m_managedSections.clear();
+        m_addButton = nullptr;
+        m_frameEntityValid = false;
+        m_frameEntityUuid = 0;
+        m_frameMultiSelection.clear();
+        m_frameNativeTypes.clear();
+        m_frameManagedTypes.clear();
+        m_frameNativeValues.clear();
+        m_frameManagedValues.clear();
     }
 
-    const InspectorAssetModel& assetModel = m_viewModel->asset();
     if (assetModel.valid) {
         const AssetBrowserEntry& asset = assetModel.asset;
         const QString path = ToQString(asset.path);
@@ -319,7 +340,6 @@ void InspectorPanel::refresh()
         return;
     }
 
-    const InspectorEntityModel& entity = m_viewModel->entity();
     if (!entity.valid) {
         if (!m_browserPath.isEmpty()) {
             const QFileInfo info(m_browserPath);
@@ -346,6 +366,7 @@ void InspectorPanel::refresh()
             });
             m_layout->addWidget(reveal);
             m_layout->addStretch();
+            restoreViewState();
             return;
         }
         auto* label = new QLabel(tr("Select an object or asset to inspect."), this);
@@ -357,72 +378,103 @@ void InspectorPanel::refresh()
         return;
     }
 
-    auto* selectionBar = new QWidget(this);
-    selectionBar->setObjectName(QStringLiteral("inspectorSelectionBar"));
-    auto* selectionLayout = new QHBoxLayout(selectionBar);
-    selectionLayout->setContentsMargins(2, 2, 2, 4);
-    selectionLayout->setSpacing(6);
+    QLineEdit* filter = nullptr;
+    if (!incremental) {
+        auto* selectionBar = new QWidget(this);
+        selectionBar->setObjectName(QStringLiteral("inspectorSelectionBar"));
+        auto* selectionLayout = new QHBoxLayout(selectionBar);
+        selectionLayout->setContentsMargins(2, 2, 2, 4);
+        selectionLayout->setSpacing(6);
 
-    auto* objectIcon = new QLabel(selectionBar);
-    objectIcon->setObjectName(QStringLiteral("inspectorObjectIcon"));
-    objectIcon->setFixedSize(26, 26);
-    objectIcon->setAlignment(Qt::AlignCenter);
-    objectIcon->setPixmap(editorThemedIcon(QStringLiteral("box.svg")).pixmap(16, 16));
-    selectionLayout->addWidget(objectIcon);
+        auto* objectIcon = new QLabel(selectionBar);
+        objectIcon->setObjectName(QStringLiteral("inspectorObjectIcon"));
+        objectIcon->setFixedSize(26, 26);
+        objectIcon->setAlignment(Qt::AlignCenter);
+        objectIcon->setPixmap(editorThemedIcon(QStringLiteral("box.svg")).pixmap(16, 16));
+        selectionLayout->addWidget(objectIcon);
 
-    m_nameEdit = new QLineEdit(ToQString(entity.name), selectionBar);
-    m_nameEdit->setObjectName(QStringLiteral("inspectorObjectName"));
-    m_nameEdit->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
-    connect(m_nameEdit, &QLineEdit::editingFinished, this, [this]() {
-        onRenameEntity(m_nameEdit->text());
-    });
-    selectionLayout->addWidget(m_nameEdit, 1);
+        m_nameEdit = new QLineEdit(ToQString(entity.name), selectionBar);
+        m_nameEdit->setObjectName(QStringLiteral("inspectorObjectName"));
+        m_nameEdit->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+        connect(m_nameEdit, &QLineEdit::editingFinished, this, [this]() {
+            onRenameEntity(m_nameEdit->text());
+        });
+        selectionLayout->addWidget(m_nameEdit, 1);
 
-    auto* objectMenu = new QMenu(selectionBar);
-    QAction* removeEntityAction = objectMenu->addAction(tr("Remove GameObject"));
-    connect(removeEntityAction, &QAction::triggered, this, [this]() {
-        m_viewModel->deleteSelectedEntity();
-    });
+        auto* objectMenu = new QMenu(selectionBar);
+        QAction* removeEntityAction = objectMenu->addAction(tr("Remove GameObject"));
+        connect(removeEntityAction, &QAction::triggered, this, [this]() {
+            m_viewModel->deleteSelectedEntity();
+        });
 
-    auto* objectMenuBtn = new QToolButton(selectionBar);
-    objectMenuBtn->setObjectName(QStringLiteral("inspectorObjectMenu"));
-    objectMenuBtn->setIcon(editorIcon(QStringLiteral("chevron-down.svg")));
-    objectMenuBtn->setIconSize(QSize(16, 16));
-    objectMenuBtn->setCursor(Qt::PointingHandCursor);
-    connect(objectMenuBtn, &QToolButton::clicked, objectMenuBtn, [objectMenuBtn, objectMenu]() {
-        objectMenu->popup(objectMenuBtn->mapToGlobal(QPoint(0, objectMenuBtn->height())));
-    });
-    selectionLayout->addWidget(objectMenuBtn);
-    m_layout->addWidget(selectionBar);
+        auto* objectMenuBtn = new QToolButton(selectionBar);
+        objectMenuBtn->setObjectName(QStringLiteral("inspectorObjectMenu"));
+        objectMenuBtn->setIcon(editorIcon(QStringLiteral("chevron-down.svg")));
+        objectMenuBtn->setIconSize(QSize(16, 16));
+        objectMenuBtn->setCursor(Qt::PointingHandCursor);
+        connect(objectMenuBtn, &QToolButton::clicked, objectMenuBtn, [objectMenuBtn, objectMenu]() {
+            objectMenu->popup(objectMenuBtn->mapToGlobal(QPoint(0, objectMenuBtn->height())));
+        });
+        selectionLayout->addWidget(objectMenuBtn);
+        m_layout->addWidget(selectionBar);
 
-    auto* filter = new QLineEdit(this);
-    filter->setObjectName(QStringLiteral("inspectorFilter"));
-    filter->setPlaceholderText(tr("Filter properties"));
-    filter->setClearButtonEnabled(true);
-    if (!m_filterText.isEmpty()) {
-        filter->setText(m_filterText);
+        filter = new QLineEdit(this);
+        filter->setObjectName(QStringLiteral("inspectorFilter"));
+        filter->setPlaceholderText(tr("Filter properties"));
+        filter->setClearButtonEnabled(true);
+        if (!m_filterText.isEmpty()) {
+            filter->setText(m_filterText);
+        }
+        m_filter = filter;
+        m_layout->addWidget(filter);
     }
-    m_filter = filter;
-    m_layout->addWidget(filter);
 
     std::set<String> commonTypes(entity.commonNativeTypes.begin(), entity.commonNativeTypes.end());
 
-    if (!entity.multiSelection.empty()) {
+    const auto applyFilterToSection = [this](QWidget* section) {
+        const QString needle = m_filter ? m_filter->text().trimmed() : QString();
+        if (needle.isEmpty()) {
+            section->setVisible(true);
+            return;
+        }
+        const auto* header = section->findChild<QPushButton*>(
+            QStringLiteral("inspectorSectionHeader"));
+        bool matches = header && header->text().contains(needle, Qt::CaseInsensitive);
+        if (!matches) {
+            const auto widgets = section->findChildren<QWidget*>();
+            for (QWidget* widget : widgets) {
+                if (const auto* label = qobject_cast<QLabel*>(widget)) {
+                    matches = matches || label->text().contains(needle, Qt::CaseInsensitive) ||
+                        label->toolTip().contains(needle, Qt::CaseInsensitive);
+                } else if (const auto* button = qobject_cast<QAbstractButton*>(widget)) {
+                    matches = matches || button->text().contains(needle, Qt::CaseInsensitive) ||
+                        button->toolTip().contains(needle, Qt::CaseInsensitive);
+                } else if (const auto* edit = qobject_cast<QLineEdit*>(widget)) {
+                    matches = matches || edit->text().contains(needle, Qt::CaseInsensitive) ||
+                        edit->toolTip().contains(needle, Qt::CaseInsensitive);
+                }
+                if (matches) {
+                    break;
+                }
+            }
+        }
+        section->setVisible(matches);
+    };
+
+    if (!incremental && !entity.multiSelection.empty()) {
         auto* multiLabel = new QLabel(tr("%1 GameObjects selected").arg(entity.multiSelection.size() + 1), this);
         multiLabel->setObjectName(QStringLiteral("inspectorMultiSelection"));
         m_layout->addWidget(multiLabel);
     }
 
-    DynamicArray<QWidget*> componentSections;
-
     const auto addComponentSection = [&](const InspectorComponentModel& component,
-                                          Size_t index, bool managed) {
+                                          Size_t index, bool managed) -> QWidget* {
         if (!managed && component.typeName == "IDComponent") {
-            return;
+            return nullptr;
         }
         if (!entity.multiSelection.empty() && !managed &&
             commonTypes.find(component.typeName) == commonTypes.end()) {
-            return;
+            return nullptr;
         }
         const QString componentName = inspectorSectionName(ToQString(component.typeName));
         const auto& expandedState = managed ? m_managedComponentExpanded : m_componentExpanded;
@@ -594,49 +646,64 @@ void InspectorPanel::refresh()
             state[index] = expanded;
         });
 
-        componentSections.push_back(section);
-        m_layout->addWidget(section);
+        return section;
     };
 
-    for (Size_t i = 0; i < entity.nativeComponents.size(); ++i) {
-        addComponentSection(entity.nativeComponents[i], i, false);
-    }
-    for (Size_t i = 0; i < entity.managedComponents.size(); ++i) {
-        addComponentSection(entity.managedComponents[i], i, true);
-    }
-
-    m_componentExpanded.resize(entity.nativeComponents.size(), true);
-    m_managedComponentExpanded.resize(entity.managedComponents.size(), true);
-
-    connect(filter, &QLineEdit::textChanged, this, [componentSections](const QString& text) {
-        const QString needle = text.trimmed();
-        for (QWidget* section : componentSections) {
-            if (needle.isEmpty()) {
-                section->setVisible(true);
-                continue;
-            }
-            const auto* header = section->findChild<QPushButton*>(
-                QStringLiteral("inspectorSectionHeader"));
-            bool matches = header && header->text().contains(needle, Qt::CaseInsensitive);
-            const auto widgets = section->findChildren<QWidget*>();
-            for (QWidget* widget : widgets) {
-                if (const auto* label = qobject_cast<QLabel*>(widget)) {
-                    matches = matches || label->text().contains(needle, Qt::CaseInsensitive) ||
-                        label->toolTip().contains(needle, Qt::CaseInsensitive);
-                } else if (const auto* button = qobject_cast<QAbstractButton*>(widget)) {
-                    matches = matches || button->text().contains(needle, Qt::CaseInsensitive) ||
-                        button->toolTip().contains(needle, Qt::CaseInsensitive);
-                } else if (const auto* edit = qobject_cast<QLineEdit*>(widget)) {
-                    matches = matches || edit->text().contains(needle, Qt::CaseInsensitive) ||
-                        edit->toolTip().contains(needle, Qt::CaseInsensitive);
+    if (incremental) {
+        setUpdatesEnabled(false);
+        for (Size_t i = m_frameNativeTypes.size(); i < entity.nativeComponents.size(); ++i) {
+            if (auto* section = addComponentSection(entity.nativeComponents[i], i, false)) {
+                QWidget* anchor = nullptr;
+                if (!m_managedSections.empty() && m_managedSections.front()) {
+                    anchor = m_managedSections.front().data();
+                } else if (m_addButton) {
+                    anchor = m_addButton.data();
                 }
-                if (matches) {
-                    break;
-                }
+                const int position = anchor ? m_layout->indexOf(anchor) : m_layout->count();
+                m_layout->insertWidget(position, section);
+                m_nativeSections.push_back(section);
+                applyFilterToSection(section);
             }
-            section->setVisible(matches);
         }
-    });
+        for (Size_t i = m_frameManagedTypes.size(); i < entity.managedComponents.size(); ++i) {
+            if (auto* section = addComponentSection(entity.managedComponents[i], i, true)) {
+                const int position = m_addButton ? m_layout->indexOf(m_addButton.data())
+                                                 : m_layout->count();
+                m_layout->insertWidget(position, section);
+                m_managedSections.push_back(section);
+                applyFilterToSection(section);
+            }
+        }
+        m_componentExpanded.resize(entity.nativeComponents.size(), true);
+        m_managedComponentExpanded.resize(entity.managedComponents.size(), true);
+    } else {
+        for (Size_t i = 0; i < entity.nativeComponents.size(); ++i) {
+            if (auto* section = addComponentSection(entity.nativeComponents[i], i, false)) {
+                m_nativeSections.push_back(section);
+                m_layout->addWidget(section);
+            }
+        }
+        for (Size_t i = 0; i < entity.managedComponents.size(); ++i) {
+            if (auto* section = addComponentSection(entity.managedComponents[i], i, true)) {
+                m_managedSections.push_back(section);
+                m_layout->addWidget(section);
+            }
+        }
+
+        m_componentExpanded.resize(entity.nativeComponents.size(), true);
+        m_managedComponentExpanded.resize(entity.managedComponents.size(), true);
+
+        connect(filter, &QLineEdit::textChanged, this, [this, applyFilterToSection](const QString&) {
+            for (auto& section : m_nativeSections) if (section) applyFilterToSection(section.data());
+            for (auto& section : m_managedSections) if (section) applyFilterToSection(section.data());
+        });
+    }
+
+    if (incremental) {
+        updateSectionsSnapshot();
+        restoreViewState();
+        return;
+    }
 
     auto* addBtn = new QPushButton(tr("Add Component"), this);
     addBtn->setObjectName(QStringLiteral("inspectorAddButton"));
@@ -736,10 +803,74 @@ void InspectorPanel::refresh()
         addMenu->show();
         search->setFocus(Qt::PopupFocusReason);
     });
+    m_addButton = addBtn;
     m_layout->addWidget(addBtn);
 
     m_layout->addStretch();
+    updateSectionsSnapshot();
     restoreViewState();
+}
+
+bool InspectorPanel::canAppendComponentSections() const
+{
+    const InspectorEntityModel& entity = m_viewModel->entity();
+    if (!m_frameEntityValid || !m_addButton || entity.uuid != m_frameEntityUuid) {
+        return false;
+    }
+    if (entity.multiSelection.size() != m_frameMultiSelection.size()) {
+        return false;
+    }
+    for (Size_t i = 0; i < entity.multiSelection.size(); ++i) {
+        if (entity.multiSelection[i] != m_frameMultiSelection[i]) {
+            return false;
+        }
+    }
+    const Size_t oldNative = m_frameNativeTypes.size();
+    const Size_t oldManaged = m_frameManagedTypes.size();
+    if (m_frameNativeValues.size() != oldNative || m_frameManagedValues.size() != oldManaged) {
+        return false;
+    }
+    if (entity.nativeComponents.size() < oldNative ||
+        entity.managedComponents.size() < oldManaged) {
+        return false;
+    }
+    if (entity.nativeComponents.size() == oldNative &&
+        entity.managedComponents.size() == oldManaged) {
+        return false;
+    }
+    for (Size_t i = 0; i < oldNative; ++i) {
+        if (entity.nativeComponents[i].typeName != m_frameNativeTypes[i]) return false;
+        if (entity.nativeComponents[i].value != m_frameNativeValues[i]) return false;
+    }
+    for (Size_t i = 0; i < oldManaged; ++i) {
+        if (entity.managedComponents[i].typeName != m_frameManagedTypes[i]) return false;
+        if (entity.managedComponents[i].value != m_frameManagedValues[i]) return false;
+    }
+    return true;
+}
+
+void InspectorPanel::updateSectionsSnapshot()
+{
+    const InspectorEntityModel& entity = m_viewModel->entity();
+    m_frameEntityValid = true;
+    m_frameEntityUuid = entity.uuid;
+    m_frameMultiSelection = entity.multiSelection;
+    m_frameNativeTypes.clear();
+    m_frameNativeValues.clear();
+    m_frameNativeTypes.reserve(entity.nativeComponents.size());
+    m_frameNativeValues.reserve(entity.nativeComponents.size());
+    for (const auto& component : entity.nativeComponents) {
+        m_frameNativeTypes.push_back(component.typeName);
+        m_frameNativeValues.push_back(component.value);
+    }
+    m_frameManagedTypes.clear();
+    m_frameManagedValues.clear();
+    m_frameManagedTypes.reserve(entity.managedComponents.size());
+    m_frameManagedValues.reserve(entity.managedComponents.size());
+    for (const auto& component : entity.managedComponents) {
+        m_frameManagedTypes.push_back(component.typeName);
+        m_frameManagedValues.push_back(component.value);
+    }
 }
 
 void InspectorPanel::onRenameEntity(const QString& name)

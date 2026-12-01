@@ -37,6 +37,8 @@ private:
     void onRenameEntity(const QString& name);
     void commitComponentValue(Size_t index, bool managed, const Json& value,
                               const QString& fieldPath = QString());
+    bool canAppendComponentSections() const;
+    void updateSectionsSnapshot();
 
     Scope<InspectorViewModel> m_viewModel;
     QVBoxLayout* m_layout = nullptr;
@@ -49,6 +51,16 @@ private:
     QPointer<QLineEdit> m_nameEdit = nullptr;
     DynamicArray<bool> m_componentExpanded;
     DynamicArray<bool> m_managedComponentExpanded;
+    DynamicArray<QPointer<QWidget>> m_nativeSections;
+    DynamicArray<QPointer<QWidget>> m_managedSections;
+    QPointer<QWidget> m_addButton = nullptr;
+    bool m_frameEntityValid = false;
+    UInt64 m_frameEntityUuid = 0;
+    DynamicArray<UInt64> m_frameMultiSelection;
+    DynamicArray<String> m_frameNativeTypes;
+    DynamicArray<String> m_frameManagedTypes;
+    DynamicArray<Json> m_frameNativeValues;
+    DynamicArray<Json> m_frameManagedValues;
     bool m_editing = false;
     String m_componentClipboardType;
     Json m_componentClipboardValue;
