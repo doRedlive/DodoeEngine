@@ -514,10 +514,10 @@ void RegisterBuiltinCommands(CommandRegistry& registry) {
                  return CommandResult::Ok("", std::move(out));
              }});
 
-    reg.add({"render.set", "Set a runtime render setting: aa_mode (0 None, 1 MSAA, 2 FXAA, 3 TAA) or msaa_sample_count (1/2/4/8)",
-             "render.set key=<aa_mode|msaa_sample_count> value=<int>",
+    reg.add({"render.set", "Set a runtime render setting: aa_mode (0 None, 1 MSAA, 2 FXAA, 3 TAA), msaa_sample_count (1/2/4/8), pipeline (1 Forward, 3 Deferred, 5 Only2D, 6 OnlyGUI) or baseline (0/1)",
+             "render.set key=<aa_mode|msaa_sample_count|pipeline|baseline> value=<int>",
              {{"key", "string", "Setting key", true,
-               {"aa_mode", "msaa_sample_count"}},
+               {"aa_mode", "msaa_sample_count", "pipeline", "baseline"}},
               {"value", "integer", "Setting value", true}},
              true,
              [](EditorSession& session, const CommandArgs& args) -> CommandResult {
@@ -530,7 +530,11 @@ void RegisterBuiltinCommands(CommandRegistry& registry) {
                      return CommandResult::Err("No setting value specified");
                  }
                  Json overlay;
-                 overlay[key] = vit->get<int>();
+                 if (key == "baseline") {
+                     overlay["enable_baseline_renderer"] = vit->get<int>() != 0;
+                 } else {
+                     overlay[key] = vit->get<int>();
+                 }
                  if (!session.applyRenderSettingsOverlay(overlay)) {
                      return CommandResult::Err("Setting rejected (runtime not booted or value out of range)");
                  }

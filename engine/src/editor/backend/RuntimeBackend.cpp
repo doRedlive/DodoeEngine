@@ -43,6 +43,7 @@
 #include "runtime/function/world/scene.h"
 #include "runtime/service/world/scene_importer.h"
 #include "runtime/function/world/world.h"
+#include "runtime/service/reference/render_reference_layer.h"
 #include "runtime/function/world/components/transform_component.h"
 #include "runtime/function/world/components/tilemap/tilemap_component.h"
 #include "runtime/resource/res_type/scene_res.h"
@@ -1151,6 +1152,30 @@ bool RuntimeBackend::applyRenderSettingsOverlay(const Json& renderSettings)
             applied = true;
         }
     }
+
+    auto* renderSystem = GetRenderSystem();
+    if (renderSystem) {
+        const auto pipelineIt = renderSettings.find("pipeline");
+        const auto baselineIt = renderSettings.find("enable_baseline_renderer");
+        const Bool hasBaseline = baselineIt != renderSettings.end() && baselineIt->is_boolean();
+        const Bool baseline = hasBaseline && baselineIt->get<Bool>();
+        RenderingPipelineType type = RenderingPipelineType::None;
+        if (pipelineIt != renderSettings.end() && pipelineIt->is_number_integer()) {
+            type = static_cast<RenderingPipelineType>(pipelineIt->get<int>());
+        } else if (hasBaseline) {
+            type = renderSystem->getRenderPath().pipeline;
+        } else {
+            return applied;
+        }
+        if (baseline) {
+            type = RenderingPipelineType::Deferred;
+        } else if (type != RenderingPipelineType::Forward && type != RenderingPipelineType::Deferred &&
+                   type != RenderingPipelineType::Only2D && type != RenderingPipelineType::OnlyGUI) {
+            return applied;
+        }
+        renderSystem->getCommandRecorder().recordRenderPath(baseline, type);
+        applied = true;
+    }
     return applied;
 }
 
@@ -1761,6 +1786,8 @@ bool RuntimeBackend::bootRuntime()
     spec.render_settings.create_default_view_target = false;
 
     m_app = create_scope<Application>(spec);
+    m_app->context().getLayerStack().pushLayer(
+        DODOE_NEW(dodoe::RenderReferenceLayer, dodoe::AllocCategory::Object, "RenderReference"));
     m_app->startup();
     m_modulesInitialized = true;
 

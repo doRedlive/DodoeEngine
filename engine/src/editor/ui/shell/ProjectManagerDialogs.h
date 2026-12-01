@@ -116,7 +116,6 @@ private:
     QComboBox* m_pipelineCombo = nullptr;
     QButtonGroup* m_presentGroup = nullptr;
     QPushButton* m_singleThreadRow = nullptr;
-    QPushButton* m_baselineRow = nullptr;
     QPushButton* m_windowlessRow = nullptr;
     QPushButton* m_archiveRow = nullptr;
     bool m_archived = false;

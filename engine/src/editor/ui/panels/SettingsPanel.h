@@ -22,7 +22,7 @@ public:
     void setFilePath(const QString& path);
     void setFallback(std::function<Json()> fallback);
     void reload();
-    const Json& value() const;
+    Json value() const;
 
 signals:
     void saved();

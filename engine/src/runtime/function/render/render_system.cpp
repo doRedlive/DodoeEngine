@@ -195,12 +195,13 @@ namespace dodoe {
             return;
         }
         cmd.valid = false;
+        RenderSettings::SetRenderPath(cmd.pipeline, cmd.baseline);
         if (m_render_pipeline && !m_render_pipeline->switchRenderer(cmd.pipeline)) {
             DO_ERROR("RenderSystem: failed to switch renderer to {}, falling back to baseline",
                 static_cast<int>(cmd.pipeline));
             cmd.baseline = true;
+            RenderSettings::SetRenderPath(cmd.pipeline, cmd.baseline);
         }
-        RenderSettings::SetRenderPath(cmd.pipeline, cmd.baseline);
         DO_INFO("RenderSystem: render path switched (pipeline={}, baseline={})",
             static_cast<int>(cmd.pipeline), static_cast<Bool>(cmd.baseline));
     }

@@ -8,6 +8,8 @@
 
 #include "ui/inspector/EditorJsonWidget.h"
 
+#include "runtime/function/render/render_settings.h"
+
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QPushButton>
@@ -23,6 +25,9 @@
 namespace cakery {
 
 namespace {
+
+constexpr int kBaselineRenderPathChoice = 100;
+constexpr int kBaselinePipelineValue = static_cast<int>(dodoe::RenderingPipelineType::Deferred);
 
 InspectorFieldMetadata MakeEnumField(
     const char* path, std::initializer_list<Pair<const char*, int>> values)
@@ -44,6 +49,54 @@ InspectorFieldMetadata MakeBoolField(const char* path)
     return metadata;
 }
 
+InspectorFieldMetadata MakeHiddenField(const char* path)
+{
+    InspectorFieldMetadata metadata;
+    metadata.name = path;
+    metadata.hidden = true;
+    return metadata;
+}
+
+Json EncodeRenderPathForDisplay(Json value)
+{
+    if (!value.is_object()) {
+        return value;
+    }
+    auto renderIt = value.find("render_settings");
+    if (renderIt == value.end() || !renderIt->is_object()) {
+        return value;
+    }
+    Json renderSettings = std::move(*renderIt);
+    const auto baselineIt = renderSettings.find("enable_baseline_renderer");
+    if (baselineIt != renderSettings.end() && baselineIt->is_boolean() && baselineIt->get<bool>()) {
+        renderSettings["pipeline"] = kBaselineRenderPathChoice;
+    }
+    value["render_settings"] = std::move(renderSettings);
+    return value;
+}
+
+Json DecodeRenderPathFromDisplay(Json value)
+{
+    if (!value.is_object()) {
+        return value;
+    }
+    auto renderIt = value.find("render_settings");
+    if (renderIt == value.end() || !renderIt->is_object()) {
+        return value;
+    }
+    Json renderSettings = std::move(*renderIt);
+    const auto pipelineIt = renderSettings.find("pipeline");
+    if (pipelineIt != renderSettings.end() && pipelineIt->is_number_integer() &&
+        pipelineIt->get<int>() == kBaselineRenderPathChoice) {
+        renderSettings["pipeline"] = kBaselinePipelineValue;
+        renderSettings["enable_baseline_renderer"] = true;
+    } else if (renderSettings.contains("enable_baseline_renderer")) {
+        renderSettings["enable_baseline_renderer"] = false;
+    }
+    value["render_settings"] = std::move(renderSettings);
+    return value;
+}
+
 DynamicArray<InspectorFieldMetadata> SettingsFieldMetadata()
 {
     DynamicArray<InspectorFieldMetadata> fields = {
@@ -54,9 +107,13 @@ DynamicArray<InspectorFieldMetadata> SettingsFieldMetadata()
             {"None", 0}, {"OpenGL", 1}, {"Vulkan", 2}, {"D3D12", 3},
         }),
         MakeEnumField("render_settings.pipeline", {
-            {"None", 0}, {"Forward", 1}, {"Forward Plus", 2},
-            {"Deferred", 3}, {"Deferred Plus", 4}, {"Only 2D", 5},
+            {"Baseline", kBaselineRenderPathChoice},
+            {"Forward", static_cast<int>(dodoe::RenderingPipelineType::Forward)},
+            {"Deferred", static_cast<int>(dodoe::RenderingPipelineType::Deferred)},
+            {"Only 2D", static_cast<int>(dodoe::RenderingPipelineType::Only2D)},
+            {"Only GUI", static_cast<int>(dodoe::RenderingPipelineType::OnlyGUI)},
         }),
+        MakeHiddenField("render_settings.enable_baseline_renderer"),
         MakeEnumField("render_settings.present_mode", {
             {"VSync", 0}, {"Mailbox", 1}, {"Immediate", 2},
         }),
@@ -128,9 +185,9 @@ void SettingsPanel::setFallback(std::function<Json()> fallback)
     m_fallback = std::move(fallback);
 }
 
-const Json& SettingsPanel::value() const
+Json SettingsPanel::value() const
 {
-    return m_editor->value();
+    return DecodeRenderPathFromDisplay(m_editor->value());
 }
 
 void SettingsPanel::reload()
@@ -158,7 +215,7 @@ void SettingsPanel::reload()
     if (value.is_null()) {
         value = Json::object();
     }
-    m_editor->setValue(value);
+    m_editor->setValue(EncodeRenderPathForDisplay(std::move(value)));
 }
 
 void SettingsPanel::save()
@@ -174,7 +231,7 @@ void SettingsPanel::save()
     if (!file.is_open()) {
         return;
     }
-    file << m_editor->value().dump(4) << '\n';
+    file << DecodeRenderPathFromDisplay(m_editor->value()).dump(4) << '\n';
     emit saved();
 }
 

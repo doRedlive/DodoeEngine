@@ -6,6 +6,8 @@
 #include "FramelessChrome.h"
 #include "ui/common/EditorIcons.h"
 
+#include "runtime/function/render/render_settings.h"
+
 #include <QGridLayout>
 #include <QApplication>
 #include <QAbstractButton>
@@ -51,6 +53,8 @@ QVector<PmTemplate> pmTemplates()
 }
 
 namespace {
+
+constexpr int kBaselineRenderPathChoice = 100;
 
 void repolish(QWidget* widget)
 {
@@ -704,9 +708,17 @@ ProjectSettingsDialog::ProjectSettingsDialog(QWidget* parent, ProjectEntry& entr
     pipelineColumn->setSpacing(6);
     pipelineColumn->addWidget(fieldLabel(tr("Render pipeline"), this));
     m_pipelineCombo = new QComboBox(this);
-    m_pipelineCombo->addItems({tr("None"), tr("Forward"), tr("Forward+"), tr("Deferred"),
-                               tr("Deferred+"), tr("Only 2D"), tr("Only GUI")});
-    m_pipelineCombo->setCurrentIndex(qBound(0, pipeline, 6));
+    m_pipelineCombo->addItem(tr("Baseline"), kBaselineRenderPathChoice);
+    m_pipelineCombo->addItem(tr("Forward"), static_cast<int>(dodoe::RenderingPipelineType::Forward));
+    m_pipelineCombo->addItem(tr("Deferred"), static_cast<int>(dodoe::RenderingPipelineType::Deferred));
+    m_pipelineCombo->addItem(tr("Only 2D"), static_cast<int>(dodoe::RenderingPipelineType::Only2D));
+    m_pipelineCombo->addItem(tr("Only GUI"), static_cast<int>(dodoe::RenderingPipelineType::OnlyGUI));
+    const bool baseline = renderSettings[QStringLiteral("enable_baseline_renderer")].toBool(false);
+    int pipelineIndex = m_pipelineCombo->findData(baseline ? kBaselineRenderPathChoice : pipeline);
+    if (pipelineIndex < 0) {
+        pipelineIndex = m_pipelineCombo->findData(static_cast<int>(dodoe::RenderingPipelineType::Deferred));
+    }
+    m_pipelineCombo->setCurrentIndex(qMax(0, pipelineIndex));
     pipelineColumn->addWidget(m_pipelineCombo);
     bodyLayout()->addLayout(pipelineColumn);
     bodyLayout()->addSpacing(6);
@@ -715,9 +727,6 @@ ProjectSettingsDialog::ProjectSettingsDialog(QWidget* parent, ProjectEntry& entr
     m_singleThreadRow = switchRow(tr("Single-threaded rendering"),
                                   tr("Drive the renderer from a single thread."),
                                   renderSettings[QStringLiteral("enable_single_thread")].toBool(false), this);
-    m_baselineRow = switchRow(tr("Baseline renderer layer"),
-                              tr("Enable the reference renderer path for debugging."),
-                              renderSettings[QStringLiteral("enable_baseline_renderer")].toBool(false), this);
     m_windowlessRow = switchRow(tr("Windowless rendering"),
                                 tr("Render without creating an application window."),
                                 renderSettings[QStringLiteral("windowless")].toBool(false), this);
@@ -725,7 +734,6 @@ ProjectSettingsDialog::ProjectSettingsDialog(QWidget* parent, ProjectEntry& entr
                              tr("Hide from Recent and list it under Archived."),
                              m_entry.archived, this);
     bodyLayout()->addWidget(m_singleThreadRow);
-    bodyLayout()->addWidget(m_baselineRow);
     bodyLayout()->addWidget(m_windowlessRow);
     bodyLayout()->addWidget(m_archiveRow);
 
@@ -764,10 +772,17 @@ void ProjectSettingsDialog::writeAppConfig()
 
     QJsonObject renderSettings = root[QStringLiteral("render_settings")].toObject();
     renderSettings[QStringLiteral("api")] = qMax(0, m_apiGroup->checkedId());
-    renderSettings[QStringLiteral("pipeline")] = qBound(0, m_pipelineCombo->currentIndex(), 6);
+    const int pipelineChoice = m_pipelineCombo->currentData().toInt();
+    if (pipelineChoice == kBaselineRenderPathChoice) {
+        renderSettings[QStringLiteral("pipeline")] =
+            static_cast<int>(dodoe::RenderingPipelineType::Deferred);
+        renderSettings[QStringLiteral("enable_baseline_renderer")] = true;
+    } else {
+        renderSettings[QStringLiteral("pipeline")] = pipelineChoice;
+        renderSettings[QStringLiteral("enable_baseline_renderer")] = false;
+    }
     renderSettings[QStringLiteral("present_mode")] = qMax(0, m_presentGroup->checkedId());
     renderSettings[QStringLiteral("enable_single_thread")] = m_singleThreadRow->isChecked();
-    renderSettings[QStringLiteral("enable_baseline_renderer")] = m_baselineRow->isChecked();
     renderSettings[QStringLiteral("windowless")] = m_windowlessRow->isChecked();
     root[QStringLiteral("render_settings")] = renderSettings;
 

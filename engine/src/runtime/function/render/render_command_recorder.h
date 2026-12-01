@@ -9,7 +9,7 @@
 
 namespace dodoe {
 
-    class RenderCommandRecorder {
+    class DODOE_API RenderCommandRecorder {
     public:
         void initialize(RenderingPipelineType pipeline, Bool baseline);
 
