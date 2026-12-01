@@ -1,6 +1,6 @@
 // do@Redlive
 
-#include "physics3d_system.h"
+#include "physics3d_run_sys.h"
 
 #include "runtime/function/time/time_system.h"
 
@@ -8,9 +8,9 @@
 
 namespace dodoe {
 
-    Physics3dSystem::~Physics3dSystem() = default;
+    Physics3dRunSystem::~Physics3dRunSystem() = default;
 
-    SystemAccess Physics3dSystem::getAccess() const {
+    SystemAccess Physics3dRunSystem::getAccess() const {
         return SystemAccessBuilder{}
             .readsComponents<RigidbodyComponent, BoxColliderComponent, SphereColliderComponent, CapsuleColliderComponent,
                              SetVelocityRequest, ApplyForceRequest, ApplyImpulseRequest, TeleportRequest,
@@ -21,12 +21,12 @@ namespace dodoe {
             .build();
     }
 
-    void Physics3dSystem::start(Registry& reg) {
+    void Physics3dRunSystem::start(Registry& reg) {
         ensureState(reg);
     }
 
-    void Physics3dSystem::update(Registry& reg, const float dt) {
-        DO_PROFILE_SCOPE_CATEGORY("Physics3dSystem::update", "frame");
+    void Physics3dRunSystem::update(Registry& reg, const float dt) {
+        DO_PROFILE_SCOPE_CATEGORY("Physics3dRunSystem::update", "frame");
         (void)dt;
         ensureState(reg);
 
@@ -39,7 +39,7 @@ namespace dodoe {
         processCollisionEvents(state, reg.raw());
     }
 
-    void Physics3dSystem::finalize(Registry& reg) {
+    void Physics3dRunSystem::finalize(Registry& reg) {
         const auto it = m_registry_state_umap.find(&reg.raw());
         if (it == m_registry_state_umap.end()) {
             return;
@@ -62,7 +62,7 @@ namespace dodoe {
         m_registry_state_umap.erase(it);
     }
 
-    ui64 Physics3dSystem::getBodyHandle(Registry& reg, const Entity& entity) const {
+    ui64 Physics3dRunSystem::getBodyHandle(Registry& reg, const Entity& entity) const {
         const auto it = m_registry_state_umap.find(&reg.raw());
         if (it == m_registry_state_umap.end()) {
             return 0;
@@ -75,7 +75,7 @@ namespace dodoe {
         return 0;
     }
 
-    void Physics3dSystem::takeCollisionEvents(Registry& reg, DynamicArray<CollisionEvent>& out_events) {
+    void Physics3dRunSystem::takeCollisionEvents(Registry& reg, DynamicArray<CollisionEvent>& out_events) {
         out_events.clear();
         const auto it = m_registry_state_umap.find(&reg.raw());
         if (it == m_registry_state_umap.end() || it->second.collision_events.empty()) {
@@ -84,9 +84,9 @@ namespace dodoe {
         out_events.swap(it->second.collision_events);
     }
 
-    void Physics3dSystem::raycast(Registry& reg, const Vector3f& origin, const Vector3f& direction, const float max_distance,
+    void Physics3dRunSystem::raycast(Registry& reg, const Vector3f& origin, const Vector3f& direction, const float max_distance,
                                   DynamicArray<RaycastHit3d>& out_hits) const {
-        DO_PROFILE_SCOPE_CATEGORY("Physics3dSystem::raycast", "physics-query");
+        DO_PROFILE_SCOPE_CATEGORY("Physics3dRunSystem::raycast", "physics-query");
         out_hits.clear();
         const auto* world = GetPhysicsSystem()->getWorld3d();
         if (!world) {
@@ -112,9 +112,9 @@ namespace dodoe {
         }
     }
 
-    void Physics3dSystem::overlapBox(Registry& reg, const Vector3f& center, const Vector3f& half_extents, const Quaternion& rotation,
+    void Physics3dRunSystem::overlapBox(Registry& reg, const Vector3f& center, const Vector3f& half_extents, const Quaternion& rotation,
                                      DynamicArray<ui32>& out_entities) const {
-        DO_PROFILE_SCOPE_CATEGORY("Physics3dSystem::overlapBox", "physics-query");
+        DO_PROFILE_SCOPE_CATEGORY("Physics3dRunSystem::overlapBox", "physics-query");
         out_entities.clear();
         const auto* world = GetPhysicsSystem()->getWorld3d();
         if (!world) {
@@ -133,14 +133,14 @@ namespace dodoe {
         }
     }
 
-    void Physics3dSystem::setDebugDraw(const bool enabled) {
+    void Physics3dRunSystem::setDebugDraw(const bool enabled) {
         m_debug_draw = enabled;
         if (auto* world = GetPhysicsSystem()->getWorld3d()) {
             world->enableDebugDraw(enabled);
         }
     }
 
-    void Physics3dSystem::getStats(Registry& reg, PhysicsStats& out_stats) const {
+    void Physics3dRunSystem::getStats(Registry& reg, PhysicsStats& out_stats) const {
         (void)reg;
         out_stats = {};
         const auto* world = GetPhysicsSystem()->getWorld3d();
@@ -152,9 +152,9 @@ namespace dodoe {
         out_stats.raycast_ms = m_last_raycast_ms;
     }
 
-    void Physics3dSystem::overlapSphere(Registry& reg, const Vector3f& center, const float radius,
+    void Physics3dRunSystem::overlapSphere(Registry& reg, const Vector3f& center, const float radius,
                                         DynamicArray<ui32>& out_entities) const {
-        DO_PROFILE_SCOPE_CATEGORY("Physics3dSystem::overlapSphere", "physics-query");
+        DO_PROFILE_SCOPE_CATEGORY("Physics3dRunSystem::overlapSphere", "physics-query");
         out_entities.clear();
         const auto* world = GetPhysicsSystem()->getWorld3d();
         if (!world) {
@@ -173,11 +173,11 @@ namespace dodoe {
         }
     }
 
-    Physics3dSystem::RegistryState& Physics3dSystem::getRegistryState(entt::registry& registry) {
+    Physics3dRunSystem::RegistryState& Physics3dRunSystem::getRegistryState(entt::registry& registry) {
         return m_registry_state_umap[&registry];
     }
 
-    void Physics3dSystem::ensureState(Registry& reg) {
+    void Physics3dRunSystem::ensureState(Registry& reg) {
         auto& state = getRegistryState(reg.raw());
         if (state.rb3d_construct) {
             return;
@@ -185,14 +185,14 @@ namespace dodoe {
 
         auto& raw_reg = reg.raw();
         state.scene_context = reg.scene_context;
-        state.rb3d_construct = raw_reg.on_construct<RigidbodyComponent>().connect<&Physics3dSystem::onConstructRigidbody>(*this);
-        state.rb3d_destroy = raw_reg.on_destroy<RigidbodyComponent>().connect<&Physics3dSystem::onDestroyRigidbody>(*this);
-        state.box_construct = raw_reg.on_construct<BoxColliderComponent>().connect<&Physics3dSystem::onConstructBoxCollider>(*this);
-        state.box_destroy = raw_reg.on_destroy<BoxColliderComponent>().connect<&Physics3dSystem::onDestroyBoxCollider>(*this);
-        state.sphere_construct = raw_reg.on_construct<SphereColliderComponent>().connect<&Physics3dSystem::onConstructSphereCollider>(*this);
-        state.sphere_destroy = raw_reg.on_destroy<SphereColliderComponent>().connect<&Physics3dSystem::onDestroySphereCollider>(*this);
-        state.capsule_construct = raw_reg.on_construct<CapsuleColliderComponent>().connect<&Physics3dSystem::onConstructCapsuleCollider>(*this);
-        state.capsule_destroy = raw_reg.on_destroy<CapsuleColliderComponent>().connect<&Physics3dSystem::onDestroyCapsuleCollider>(*this);
+        state.rb3d_construct = raw_reg.on_construct<RigidbodyComponent>().connect<&Physics3dRunSystem::onConstructRigidbody>(*this);
+        state.rb3d_destroy = raw_reg.on_destroy<RigidbodyComponent>().connect<&Physics3dRunSystem::onDestroyRigidbody>(*this);
+        state.box_construct = raw_reg.on_construct<BoxColliderComponent>().connect<&Physics3dRunSystem::onConstructBoxCollider>(*this);
+        state.box_destroy = raw_reg.on_destroy<BoxColliderComponent>().connect<&Physics3dRunSystem::onDestroyBoxCollider>(*this);
+        state.sphere_construct = raw_reg.on_construct<SphereColliderComponent>().connect<&Physics3dRunSystem::onConstructSphereCollider>(*this);
+        state.sphere_destroy = raw_reg.on_destroy<SphereColliderComponent>().connect<&Physics3dRunSystem::onDestroySphereCollider>(*this);
+        state.capsule_construct = raw_reg.on_construct<CapsuleColliderComponent>().connect<&Physics3dRunSystem::onConstructCapsuleCollider>(*this);
+        state.capsule_destroy = raw_reg.on_destroy<CapsuleColliderComponent>().connect<&Physics3dRunSystem::onDestroyCapsuleCollider>(*this);
 
         auto view = reg.view<RigidbodyComponent, TransformComponent>();
         for (auto entity : view) {
@@ -208,7 +208,7 @@ namespace dodoe {
         }
     }
 
-    void Physics3dSystem::onConstructRigidbody(entt::registry& registry, const entt::entity entity) {
+    void Physics3dRunSystem::onConstructRigidbody(entt::registry& registry, const entt::entity entity) {
         auto& state = getRegistryState(registry);
         const ui32 key = static_cast<ui32>(entity);
         if (state.body_umap.contains(key)) {
@@ -223,7 +223,7 @@ namespace dodoe {
         rebuildShapes(state, registry, entity);
     }
 
-    void Physics3dSystem::onDestroyRigidbody(entt::registry& registry, const entt::entity entity) {
+    void Physics3dRunSystem::onDestroyRigidbody(entt::registry& registry, const entt::entity entity) {
         const auto it = m_registry_state_umap.find(&registry);
         if (it == m_registry_state_umap.end()) {
             return;
@@ -231,7 +231,7 @@ namespace dodoe {
         destroyBody(it->second, entity);
     }
 
-    void Physics3dSystem::onConstructBoxCollider(entt::registry& registry, const entt::entity entity) {
+    void Physics3dRunSystem::onConstructBoxCollider(entt::registry& registry, const entt::entity entity) {
         const auto it = m_registry_state_umap.find(&registry);
         if (it == m_registry_state_umap.end()) {
             return;
@@ -244,7 +244,7 @@ namespace dodoe {
         createBoxShape(state, registry, entity);
     }
 
-    void Physics3dSystem::onDestroyBoxCollider(entt::registry& registry, const entt::entity entity) {
+    void Physics3dRunSystem::onDestroyBoxCollider(entt::registry& registry, const entt::entity entity) {
         const auto it = m_registry_state_umap.find(&registry);
         if (it == m_registry_state_umap.end()) {
             return;
@@ -252,7 +252,7 @@ namespace dodoe {
         destroyBoxShape(it->second, entity);
     }
 
-    void Physics3dSystem::onConstructSphereCollider(entt::registry& registry, const entt::entity entity) {
+    void Physics3dRunSystem::onConstructSphereCollider(entt::registry& registry, const entt::entity entity) {
         const auto it = m_registry_state_umap.find(&registry);
         if (it == m_registry_state_umap.end()) {
             return;
@@ -265,7 +265,7 @@ namespace dodoe {
         createSphereShape(state, registry, entity);
     }
 
-    void Physics3dSystem::onDestroySphereCollider(entt::registry& registry, const entt::entity entity) {
+    void Physics3dRunSystem::onDestroySphereCollider(entt::registry& registry, const entt::entity entity) {
         const auto it = m_registry_state_umap.find(&registry);
         if (it == m_registry_state_umap.end()) {
             return;
@@ -273,7 +273,7 @@ namespace dodoe {
         destroySphereShape(it->second, entity);
     }
 
-    void Physics3dSystem::onConstructCapsuleCollider(entt::registry& registry, const entt::entity entity) {
+    void Physics3dRunSystem::onConstructCapsuleCollider(entt::registry& registry, const entt::entity entity) {
         const auto it = m_registry_state_umap.find(&registry);
         if (it == m_registry_state_umap.end()) {
             return;
@@ -286,7 +286,7 @@ namespace dodoe {
         createCapsuleShape(state, registry, entity);
     }
 
-    void Physics3dSystem::onDestroyCapsuleCollider(entt::registry& registry, const entt::entity entity) {
+    void Physics3dRunSystem::onDestroyCapsuleCollider(entt::registry& registry, const entt::entity entity) {
         const auto it = m_registry_state_umap.find(&registry);
         if (it == m_registry_state_umap.end()) {
             return;
@@ -294,7 +294,7 @@ namespace dodoe {
         destroyCapsuleShape(it->second, entity);
     }
 
-    ui64 Physics3dSystem::createBody(RegistryState& state, entt::registry& registry, const entt::entity entity) {
+    ui64 Physics3dRunSystem::createBody(RegistryState& state, entt::registry& registry, const entt::entity entity) {
         auto* world = GetPhysicsSystem()->getWorld3d();
         if (!world) {
             return 0;
@@ -333,7 +333,7 @@ namespace dodoe {
         return body;
     }
 
-    void Physics3dSystem::destroyBody(RegistryState& state, const entt::entity entity) {
+    void Physics3dRunSystem::destroyBody(RegistryState& state, const entt::entity entity) {
         const ui32 key = static_cast<ui32>(entity);
         const auto body_it = state.body_umap.find(key);
         if (body_it != state.body_umap.end()) {
@@ -354,7 +354,7 @@ namespace dodoe {
         state.capsule_snapshot_umap.erase(key);
     }
 
-    void Physics3dSystem::destroyBoxShape(RegistryState& state, const entt::entity entity) {
+    void Physics3dRunSystem::destroyBoxShape(RegistryState& state, const entt::entity entity) {
         const ui32 key = static_cast<ui32>(entity);
         if (auto it = state.box_shape_umap.find(key); it != state.box_shape_umap.end()) {
             auto* world = GetPhysicsSystem()->getWorld3d();
@@ -365,7 +365,7 @@ namespace dodoe {
         }
     }
 
-    void Physics3dSystem::destroySphereShape(RegistryState& state, const entt::entity entity) {
+    void Physics3dRunSystem::destroySphereShape(RegistryState& state, const entt::entity entity) {
         const ui32 key = static_cast<ui32>(entity);
         if (auto it = state.sphere_shape_umap.find(key); it != state.sphere_shape_umap.end()) {
             auto* world = GetPhysicsSystem()->getWorld3d();
@@ -376,7 +376,7 @@ namespace dodoe {
         }
     }
 
-    void Physics3dSystem::destroyCapsuleShape(RegistryState& state, const entt::entity entity) {
+    void Physics3dRunSystem::destroyCapsuleShape(RegistryState& state, const entt::entity entity) {
         const ui32 key = static_cast<ui32>(entity);
         if (auto it = state.capsule_shape_umap.find(key); it != state.capsule_shape_umap.end()) {
             auto* world = GetPhysicsSystem()->getWorld3d();
@@ -387,13 +387,13 @@ namespace dodoe {
         }
     }
 
-    void Physics3dSystem::destroyShapes(RegistryState& state, const entt::entity entity) {
+    void Physics3dRunSystem::destroyShapes(RegistryState& state, const entt::entity entity) {
         destroyBoxShape(state, entity);
         destroySphereShape(state, entity);
         destroyCapsuleShape(state, entity);
     }
 
-    void Physics3dSystem::createBoxShape(RegistryState& state, entt::registry& registry, const entt::entity entity) {
+    void Physics3dRunSystem::createBoxShape(RegistryState& state, entt::registry& registry, const entt::entity entity) {
         const ui32 key = static_cast<ui32>(entity);
         const auto body_it = state.body_umap.find(key);
         if (body_it == state.body_umap.end()) {
@@ -426,7 +426,7 @@ namespace dodoe {
         }
     }
 
-    void Physics3dSystem::createSphereShape(RegistryState& state, entt::registry& registry, const entt::entity entity) {
+    void Physics3dRunSystem::createSphereShape(RegistryState& state, entt::registry& registry, const entt::entity entity) {
         const ui32 key = static_cast<ui32>(entity);
         const auto body_it = state.body_umap.find(key);
         if (body_it == state.body_umap.end()) {
@@ -461,7 +461,7 @@ namespace dodoe {
         }
     }
 
-    void Physics3dSystem::createCapsuleShape(RegistryState& state, entt::registry& registry, const entt::entity entity) {
+    void Physics3dRunSystem::createCapsuleShape(RegistryState& state, entt::registry& registry, const entt::entity entity) {
         const ui32 key = static_cast<ui32>(entity);
         const auto body_it = state.body_umap.find(key);
         if (body_it == state.body_umap.end()) {
@@ -497,7 +497,7 @@ namespace dodoe {
         }
     }
 
-    void Physics3dSystem::rebuildShapes(RegistryState& state, entt::registry& registry, const entt::entity entity) {
+    void Physics3dRunSystem::rebuildShapes(RegistryState& state, entt::registry& registry, const entt::entity entity) {
         destroyShapes(state, entity);
         if (registry.all_of<BoxColliderComponent>(entity)) {
             createBoxShape(state, registry, entity);
@@ -510,7 +510,7 @@ namespace dodoe {
         }
     }
 
-    void Physics3dSystem::updateRuntimeParams(RegistryState& state, entt::registry& registry) {
+    void Physics3dRunSystem::updateRuntimeParams(RegistryState& state, entt::registry& registry) {
         for (auto entity : registry.view<RigidbodyComponent>()) {
             const ui32 key = static_cast<ui32>(entity);
             const auto body_it = state.body_umap.find(key);
@@ -608,7 +608,7 @@ namespace dodoe {
         }
     }
 
-    void Physics3dSystem::applyRequests(RegistryState& state, entt::registry& registry) {
+    void Physics3dRunSystem::applyRequests(RegistryState& state, entt::registry& registry) {
         auto* world = GetPhysicsSystem()->getWorld3d();
         if (!world) {
             return;
@@ -656,7 +656,7 @@ namespace dodoe {
         registry.clear<TeleportRequest>();
     }
 
-    void Physics3dSystem::syncTransform(RegistryState& state, entt::registry& registry) {
+    void Physics3dRunSystem::syncTransform(RegistryState& state, entt::registry& registry) {
         for (auto entity : registry.view<RigidbodyComponent, TransformComponent>()) {
             const ui32 key = static_cast<ui32>(entity);
             const auto body_it = state.body_umap.find(key);
@@ -693,7 +693,7 @@ namespace dodoe {
         }
     }
 
-    void Physics3dSystem::syncBoneAttachments(RegistryState& state, entt::registry& registry) {
+    void Physics3dRunSystem::syncBoneAttachments(RegistryState& state, entt::registry& registry) {
         auto* world = GetPhysicsSystem()->getWorld3d();
         if (!world) {
             return;
@@ -745,7 +745,7 @@ namespace dodoe {
         }
     }
 
-    void Physics3dSystem::processCollisionEvents(RegistryState& state, entt::registry& registry) {
+    void Physics3dRunSystem::processCollisionEvents(RegistryState& state, entt::registry& registry) {
         auto* world = GetPhysicsSystem()->getWorld3d();
         if (!world) {
             return;
@@ -774,11 +774,11 @@ namespace dodoe {
         }
     }
 
-    ui32 Physics3dSystem::BodyToEntity(const PhysicsWorld* world, const ui64 body) {
+    ui32 Physics3dRunSystem::BodyToEntity(const PhysicsWorld* world, const ui64 body) {
         return static_cast<ui32>(world->getBodyUserData(body));
     }
 
-    bool Physics3dSystem::IsSensorEntity(entt::registry& registry, const ui32 entity_key) {
+    bool Physics3dRunSystem::IsSensorEntity(entt::registry& registry, const ui32 entity_key) {
         const entt::entity entity = static_cast<entt::entity>(entity_key);
         if (registry.all_of<BoxColliderComponent>(entity) && registry.get<BoxColliderComponent>(entity).is_sensor) {
             return true;
@@ -792,7 +792,7 @@ namespace dodoe {
         return false;
     }
 
-    RigidBodyType Physics3dSystem::RigidbodyTypeToJoltType(const RigidbodyComponent::BodyType type) {
+    RigidBodyType Physics3dRunSystem::RigidbodyTypeToJoltType(const RigidbodyComponent::BodyType type) {
         switch (type) {
             case RigidbodyComponent::BodyType::Static: return RigidBodyType::Static;
             case RigidbodyComponent::BodyType::Dynamic: return RigidBodyType::Dynamic;

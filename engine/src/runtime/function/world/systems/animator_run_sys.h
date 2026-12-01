@@ -16,9 +16,9 @@ namespace dodoe {
     struct AnimatorCondition;
     struct AnimClipEvent;
 
-    class AnimatorSystem : public System {
+    class AnimatorRunSystem : public System {
     public:
-        ~AnimatorSystem() override;
+        ~AnimatorRunSystem() override;
 
         [[nodiscard]] SystemAccess getAccess() const override;
 

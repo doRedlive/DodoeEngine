@@ -8,11 +8,11 @@
 
 namespace dodoe {
 
-    class FoliageRendererSystem : public System {
+    class FoliageRendererRunSystem : public System {
         UnorderedSet<UUID> m_submitted_objects{};
 
     public:
-        ~FoliageRendererSystem() override;
+        ~FoliageRendererRunSystem() override;
 
         [[nodiscard]] SystemAccess getAccess() const override;
         void update(Registry& reg, float dt) override;

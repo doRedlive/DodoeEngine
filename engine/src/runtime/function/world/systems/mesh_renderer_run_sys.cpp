@@ -1,6 +1,6 @@
 // do@Redlive
 
-#include "mesh_renderer_system.h"
+#include "mesh_renderer_run_sys.h"
 
 #include "runtime/core/context/system_context.h"
 #include "runtime/function/render/render_command_queue.h"
@@ -23,15 +23,15 @@ namespace dodoe {
         constexpr Size_t kSkinningSlotMatrices = 256;
     }
 
-    MeshRendererSystem::~MeshRendererSystem() = default;
+    MeshRendererRunSystem::~MeshRendererRunSystem() = default;
 
-    SystemAccess MeshRendererSystem::getAccess() const {
+    SystemAccess MeshRendererRunSystem::getAccess() const {
         return SystemAccessBuilder{}
             .readsComponents<IDComponent, TransformComponent, MeshRendererComponent, HierarchyComponent, AnimationPoseComponent, ActiveComponent>()
             .build();
     }
 
-    void MeshRendererSystem::update(Registry& reg, float dt) {
+    void MeshRendererRunSystem::update(Registry& reg, float dt) {
         (void)dt;
         if (!GetRenderSystem()) { return; }
         propagateHierarchyDirty(reg);
@@ -75,7 +75,7 @@ namespace dodoe {
         pruneRemovedObjects(active_renderers);
     }
 
-    UInt32 MeshRendererSystem::acquireSkinningSlot(const UUID& id) {
+    UInt32 MeshRendererRunSystem::acquireSkinningSlot(const UUID& id) {
         const auto it = m_skinning_slots.find(id);
         if (it != m_skinning_slots.end()) {
             return it->second;
@@ -90,7 +90,7 @@ namespace dodoe {
         return slot;
     }
 
-    void MeshRendererSystem::copySkinningToStaging(const UUID& id, const DynamicArray<Matrix4f>& matrices) {
+    void MeshRendererRunSystem::copySkinningToStaging(const UUID& id, const DynamicArray<Matrix4f>& matrices) {
         const auto it = m_skinning_slots.find(id);
         if (it == m_skinning_slots.end()) {
             return;
@@ -103,7 +103,7 @@ namespace dodoe {
         std::memcpy(m_skinning_staging.data() + base, matrices.data(), count * sizeof(Matrix4f));
     }
 
-    bool MeshRendererSystem::syncRenderObject(Entity entity) {
+    bool MeshRendererRunSystem::syncRenderObject(Entity entity) {
         auto& id = entity.getComponent<IDComponent>();
         auto& mesh = entity.getComponent<MeshRendererComponent>();
 
@@ -154,7 +154,7 @@ namespace dodoe {
         return true;
     }
 
-    void MeshRendererSystem::pruneRemovedObjects(const UnorderedSet<UUID>& active_renderers) {
+    void MeshRendererRunSystem::pruneRemovedObjects(const UnorderedSet<UUID>& active_renderers) {
         for (auto it = m_submitted_objects.begin(); it != m_submitted_objects.end();) {
             if (active_renderers.find(*it) == active_renderers.end()) {
                 RenderCommandQueue::RemovePrimitive(*it);
@@ -165,7 +165,7 @@ namespace dodoe {
         }
     }
 
-    bool MeshRendererSystem::needsRenderObjectSync(Entity entity, const UnorderedSet<UUID>& submitted) {
+    bool MeshRendererRunSystem::needsRenderObjectSync(Entity entity, const UnorderedSet<UUID>& submitted) {
         const auto& id = entity.getComponent<IDComponent>();
         const auto& transform = entity.getComponent<TransformComponent>();
         const auto& mesh = entity.getComponent<MeshRendererComponent>();
@@ -197,7 +197,7 @@ namespace dodoe {
             mesh.dirty;
     }
 
-    void MeshRendererSystem::propagateHierarchyDirty(Registry& reg) {
+    void MeshRendererRunSystem::propagateHierarchyDirty(Registry& reg) {
         auto hier_view = reg.view<HierarchyComponent>();
         for (auto entity : hier_view) {
             if (!entity.valid()) {
@@ -231,7 +231,7 @@ namespace dodoe {
         }
     }
 
-    void MeshRendererSystem::markSubtreeTransformDirty(const std::vector<Entity>& children, std::size_t depth) {
+    void MeshRendererRunSystem::markSubtreeTransformDirty(const std::vector<Entity>& children, std::size_t depth) {
         if (depth >= kMaxHierarchyDepth) {
             return;
         }
@@ -248,7 +248,7 @@ namespace dodoe {
         }
     }
 
-    Matrix4f MeshRendererSystem::buildWorldMatrix(Entity entity) {
+    Matrix4f MeshRendererRunSystem::buildWorldMatrix(Entity entity) {
         std::array<const TransformComponent*, kMaxHierarchyDepth> chain{};
         std::size_t depth = 0;
         Entity current = entity;
@@ -267,7 +267,7 @@ namespace dodoe {
         return world;
     }
 
-    Matrix4f MeshRendererSystem::buildLocalMatrix(const TransformComponent& transform) {
+    Matrix4f MeshRendererRunSystem::buildLocalMatrix(const TransformComponent& transform) {
         Matrix4f world(1.0f);
         world = Math::Translate(world, transform.position);
         world = Math::Rotate(world, Math::Radians(transform.rotation.x), Vector3f(1.0f, 0.0f, 0.0f));
@@ -277,7 +277,7 @@ namespace dodoe {
         return world;
     }
 
-    Scope<PrimitiveRenderObject> MeshRendererSystem::buildRenderObject(const MeshRendererComponent& mesh, const UInt32 skinning_offset) {
+    Scope<PrimitiveRenderObject> MeshRendererRunSystem::buildRenderObject(const MeshRendererComponent& mesh, const UInt32 skinning_offset) {
         auto render_object = create_scope<StaticMeshRenderObject>();
         render_object->setMesh(mesh.mesh.get(), mesh.section_index);
         render_object->setOverrideMaterials(mesh.override_materials);

@@ -1,6 +1,6 @@
 // do@Redlive
 
-#include "rect_renderer_system.h"
+#include "rect_renderer_run_sys.h"
 
 #include "runtime/core/context/system_context.h"
 #include "runtime/function/render/render_command_queue.h"
@@ -11,15 +11,15 @@
 
 namespace dodoe {
 
-    RectRendererSystem::~RectRendererSystem() = default;
+    RectRendererRunSystem::~RectRendererRunSystem() = default;
 
-    SystemAccess RectRendererSystem::getAccess() const {
+    SystemAccess RectRendererRunSystem::getAccess() const {
         return SystemAccessBuilder{}
             .readsComponents<IDComponent, TransformComponent, RectRendererComponent, ActiveComponent, HierarchyComponent>()
             .build();
     }
 
-    void RectRendererSystem::update(Registry& reg, Float dt) {
+    void RectRendererRunSystem::update(Registry& reg, Float dt) {
         (void)dt;
 
         auto view = reg.view<IDComponent, TransformComponent, RectRendererComponent>();
@@ -43,7 +43,7 @@ namespace dodoe {
         pruneRemoved(active);
     }
 
-    Bool RectRendererSystem::syncRect(Entity entity) {
+    Bool RectRendererRunSystem::syncRect(Entity entity) {
         auto& id = entity.getComponent<IDComponent>();
         auto& transform = entity.getComponent<TransformComponent>();
         auto& rect = entity.getComponent<RectRendererComponent>();
@@ -64,7 +64,7 @@ namespace dodoe {
         return true;
     }
 
-    void RectRendererSystem::pruneRemoved(const UnorderedSet<UUID>& active) {
+    void RectRendererRunSystem::pruneRemoved(const UnorderedSet<UUID>& active) {
         for (auto it = m_submitted.begin(); it != m_submitted.end();) {
             if (active.find(*it) == active.end()) {
                 RenderCommandQueue::RemoveSprite(*it);
@@ -75,7 +75,7 @@ namespace dodoe {
         }
     }
 
-    Bool RectRendererSystem::needsSync(Entity entity) const {
+    Bool RectRendererRunSystem::needsSync(Entity entity) const {
         const auto& id = entity.getComponent<IDComponent>();
         const auto& transform = entity.getComponent<TransformComponent>();
         const auto& rect = entity.getComponent<RectRendererComponent>();
@@ -86,7 +86,7 @@ namespace dodoe {
             rect.dirty;
     }
 
-    Matrix4f RectRendererSystem::buildWorldMatrix(const TransformComponent& transform, const RectRendererComponent& rect) const {
+    Matrix4f RectRendererRunSystem::buildWorldMatrix(const TransformComponent& transform, const RectRendererComponent& rect) const {
         Matrix4f world(1.0f);
         world = Math::Translate(world, Vector3f(transform.position.x, transform.position.y, 0.0f));
         world = Math::Rotate(world, Math::Radians(transform.rotation.z), Vector3f(0.0f, 0.0f, 1.0f));

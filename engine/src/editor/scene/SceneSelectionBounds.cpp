@@ -28,7 +28,7 @@ Matrix4f localTransform(const TransformComponent& t) {
 
 Matrix4f sceneEntityParentTransform(Entity entity)
 {
-    // Sprites currently use the flat XY transform in SpriteRendererSystem.
+    // Sprites currently use the flat XY transform in SpriteRendererRunSystem.
     if (!entity || entity.hasComponent<SpriteRendererComponent>() ||
         entity.hasComponent<RectRendererComponent>() || entity.hasComponent<LineRendererComponent>())
         return Matrix4f(1.0f);

@@ -1,6 +1,6 @@
 // do@Redlive
 
-#include "tilemap_renderer_system.h"
+#include "tilemap_renderer_run_sys.h"
 
 #include "runtime/core/math/math.h"
 #include "runtime/function/render/render_command_queue.h"
@@ -26,15 +26,15 @@ namespace dodoe {
         };
     }
 
-    TilemapRendererSystem::~TilemapRendererSystem() = default;
+    TilemapRendererRunSystem::~TilemapRendererRunSystem() = default;
 
-    SystemAccess TilemapRendererSystem::getAccess() const {
+    SystemAccess TilemapRendererRunSystem::getAccess() const {
         return SystemAccessBuilder{}
             .readsComponents<IDComponent, TilemapComponent, TransformComponent, HierarchyComponent, TileLayerComponent, ActiveComponent>()
             .build();
     }
 
-    void TilemapRendererSystem::update(Registry& reg, float dt) {
+    void TilemapRendererRunSystem::update(Registry& reg, float dt) {
         (void)dt;
         auto tilemap_view = reg.view<IDComponent, TilemapComponent, TransformComponent, HierarchyComponent>();
         UnorderedSet<UUID> active_chunks{};
@@ -61,7 +61,7 @@ namespace dodoe {
         pruneRemovedChunks(active_chunks);
     }
 
-    void TilemapRendererSystem::syncTilemap(Entity entity) {
+    void TilemapRendererRunSystem::syncTilemap(Entity entity) {
         auto& tm = entity.getComponent<TilemapComponent>();
         auto& id = entity.getComponent<IDComponent>();
         auto& hier = entity.getComponent<HierarchyComponent>();
@@ -208,7 +208,7 @@ namespace dodoe {
         tm.dirty = false;
     }
 
-    void TilemapRendererSystem::pruneRemovedChunks(const UnorderedSet<UUID>& active_chunks) {
+    void TilemapRendererRunSystem::pruneRemovedChunks(const UnorderedSet<UUID>& active_chunks) {
         for (auto it = m_submitted_chunks.begin(); it != m_submitted_chunks.end();) {
             auto& chunks = it->second;
             for (auto chunk_it = chunks.begin(); chunk_it != chunks.end();) {
@@ -228,7 +228,7 @@ namespace dodoe {
         }
     }
 
-    UUID TilemapRendererSystem::MakeChunkUuid(UUID tilemap_uuid, Size_t layer_index,
+    UUID TilemapRendererRunSystem::MakeChunkUuid(UUID tilemap_uuid, Size_t layer_index,
                                                UInt32 chunk_x, UInt32 chunk_y) {
         uint64_t h = static_cast<uint64_t>(tilemap_uuid) ^ 0x9E3779B97F4A7C15ULL;
         h ^= static_cast<uint64_t>(layer_index) * 0x517CC1B727220A95ULL;
@@ -240,7 +240,7 @@ namespace dodoe {
         return UUID(h);
     }
 
-    UInt64 TilemapRendererSystem::ComputeTilemapSignature(Entity entity) {
+    UInt64 TilemapRendererRunSystem::ComputeTilemapSignature(Entity entity) {
         if (!entity.valid() || !entity.hasComponent<HierarchyComponent>()) return 0;
         const auto& tm = entity.getComponent<TilemapComponent>();
         const auto& hier = entity.getComponent<HierarchyComponent>();

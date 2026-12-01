@@ -10,11 +10,11 @@
 
 namespace dodoe {
 
-    class LineRendererSystem : public System {
+    class LineRendererRunSystem : public System {
         UnorderedSet<UUID> m_submitted{};
 
     public:
-        ~LineRendererSystem() override;
+        ~LineRendererRunSystem() override;
 
         [[nodiscard]] SystemAccess getAccess() const override;
         void update(Registry& reg, Float dt) override;

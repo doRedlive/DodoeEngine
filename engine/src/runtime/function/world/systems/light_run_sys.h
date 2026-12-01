@@ -9,11 +9,11 @@
 
 namespace dodoe {
 
-    class LightSystem : public System {
+    class LightRunSystem : public System {
         std::unordered_map<UUID, LightType> m_submitted_lights;
 
     public:
-        ~LightSystem() override;
+        ~LightRunSystem() override;
 
         [[nodiscard]] SystemAccess getAccess() const override;
         void update(Registry& reg, float dt) override;

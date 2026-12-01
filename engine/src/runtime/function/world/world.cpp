@@ -15,20 +15,20 @@
 
 #include "runtime/core/debug/debug_switches.h"
 
-#include "systems/animator_system.h"
-#include "systems/audio_play_system.h"
-#include "systems/camera_system.h"
-#include "systems/foliage_renderer_system.h"
-#include "systems/light_system.h"
-#include "systems/line_renderer_system.h"
-#include "systems/sky_light_system.h"
-#include "systems/mesh_renderer_system.h"
-#include "systems/physics2d_system.h"
-#include "systems/physics3d_system.h"
-#include "systems/rect_renderer_system.h"
-#include "systems/sprite_renderer_system.h"
-#include "systems/mono_system.h"
-#include "systems/tilemap_renderer_system.h"
+#include "systems/animator_run_sys.h"
+#include "systems/audio_play_run_sys.h"
+#include "systems/camera_run_sys.h"
+#include "systems/foliage_renderer_run_sys.h"
+#include "systems/light_run_sys.h"
+#include "systems/line_renderer_run_sys.h"
+#include "systems/sky_light_run_sys.h"
+#include "systems/mesh_renderer_run_sys.h"
+#include "systems/physics2d_run_sys.h"
+#include "systems/physics3d_run_sys.h"
+#include "systems/rect_renderer_run_sys.h"
+#include "systems/sprite_renderer_run_sys.h"
+#include "systems/mono_run_sys.h"
+#include "systems/tilemap_renderer_run_sys.h"
 #include "components/animator_component.h"
 #include "components/joint2d_component.h"
 
@@ -281,20 +281,20 @@ namespace dodoe {
         DO_PROFILE_SCOPE_CATEGORY("World::setupSystems", "startup");
         const bool is_2d_only = Application::Self().getEngineMode() == EngineMode::TwoD;
 
-        Ref<System> mono = GetScriptSystem() ? create_ref<MonoSystem>() : nullptr;
-        Ref<System> animator = create_ref<AnimatorSystem>();
-        Ref<System> camera_system = create_ref<CameraSystem>();
-        Ref<System> light_system = create_ref<LightSystem>();
-        Ref<System> sky_light = is_2d_only ? nullptr : create_ref<SkyLightSystem>();
-        Ref<System> physics2d = create_ref<Physics2dSystem>();
-        Ref<System> physics3d = is_2d_only ? nullptr : create_ref<Physics3dSystem>();
-        Ref<System> audio_play = create_ref<AudioPlaySystem>();
-        Ref<System> foliage_renderer = is_2d_only ? nullptr : create_ref<FoliageRendererSystem>();
-        Ref<System> mesh_system = is_2d_only ? nullptr : create_ref<MeshRendererSystem>();
-        Ref<System> sprite_renderer = create_ref<SpriteRendererSystem>();
-        Ref<System> tilemap_renderer = create_ref<TilemapRendererSystem>();
-        Ref<System> rect_renderer = create_ref<RectRendererSystem>();
-        Ref<System> line_renderer = create_ref<LineRendererSystem>();
+        Ref<System> mono = GetScriptSystem() ? create_ref<MonoRunSystem>() : nullptr;
+        Ref<System> animator = create_ref<AnimatorRunSystem>();
+        Ref<System> camera_system = create_ref<CameraRunSystem>();
+        Ref<System> light_system = create_ref<LightRunSystem>();
+        Ref<System> sky_light = is_2d_only ? nullptr : create_ref<SkyLightRunSystem>();
+        Ref<System> physics2d = create_ref<Physics2dRunSystem>();
+        Ref<System> physics3d = is_2d_only ? nullptr : create_ref<Physics3dRunSystem>();
+        Ref<System> audio_play = create_ref<AudioPlayRunSystem>();
+        Ref<System> foliage_renderer = is_2d_only ? nullptr : create_ref<FoliageRendererRunSystem>();
+        Ref<System> mesh_system = is_2d_only ? nullptr : create_ref<MeshRendererRunSystem>();
+        Ref<System> sprite_renderer = create_ref<SpriteRendererRunSystem>();
+        Ref<System> tilemap_renderer = create_ref<TilemapRendererRunSystem>();
+        Ref<System> rect_renderer = create_ref<RectRendererRunSystem>();
+        Ref<System> line_renderer = create_ref<LineRendererRunSystem>();
 
         registerGameplaySystem(mono);
         registerRuntimeSystem(animator);

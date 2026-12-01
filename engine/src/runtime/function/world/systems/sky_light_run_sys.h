@@ -9,11 +9,11 @@
 
 namespace dodoe {
 
-    class SkyLightSystem : public System {
+    class SkyLightRunSystem : public System {
         UnorderedSet<UUID> m_submitted{};
 
     public:
-        ~SkyLightSystem() override;
+        ~SkyLightRunSystem() override;
         [[nodiscard]] SystemAccess getAccess() const override;
         void update(Registry& reg, float dt) override;
 

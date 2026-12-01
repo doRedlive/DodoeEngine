@@ -1,6 +1,6 @@
 // do@Redlive
 
-#include "camera_system.h"
+#include "camera_run_sys.h"
 #include <algorithm>
 
 #include "runtime/core/context/system_context.h"
@@ -11,15 +11,15 @@
 
 namespace dodoe {
 
-    CameraSystem::~CameraSystem() = default;
+    CameraRunSystem::~CameraRunSystem() = default;
 
-    SystemAccess CameraSystem::getAccess() const {
+    SystemAccess CameraRunSystem::getAccess() const {
         return SystemAccessBuilder{}
             .readsComponents<CameraComponent, TransformComponent, TagComponent, ActiveComponent, HierarchyComponent>()
             .build();
     }
 
-    void CameraSystem::update(Registry& reg, float dt) {
+    void CameraRunSystem::update(Registry& reg, float dt) {
         (void)dt;
 
         auto view = reg.view<CameraComponent, TransformComponent, TagComponent>();

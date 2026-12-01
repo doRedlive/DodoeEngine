@@ -21,8 +21,8 @@
 #include "runtime/function/world/scene.h"
 #include "runtime/function/world/entity.h"
 #include "runtime/function/world/entity_requests.h"
-#include "runtime/function/world/systems/physics2d_system.h"
-#include "runtime/function/world/systems/physics3d_system.h"
+#include "runtime/function/world/systems/physics2d_run_sys.h"
+#include "runtime/function/world/systems/physics3d_run_sys.h"
 #include "runtime/function/render/pixel2d/tileset.h"
 #include "runtime/core/project/project.h"
 #include "runtime/function/render/pixel2d/sprite_manager.h"
@@ -579,7 +579,7 @@ namespace dodoe {
             Entity e = TryGetEntityByUuid(u);
             if (!e.valid()) return;
             Scene* s = GetCurrentScene(); if (!s) return;
-            Physics2dSystem* ps = GetWorld()->findRuntimeSystem<Physics2dSystem>(); if (!ps) return;
+            Physics2dRunSystem* ps = GetWorld()->findRuntimeSystem<Physics2dRunSystem>(); if (!ps) return;
             Vector2f p = ps->getBodyPosition(s->registry(), e);
             if (x) *x = p.x;
             if (y) *y = p.y;
@@ -588,7 +588,7 @@ namespace dodoe {
             Entity e = TryGetEntityByUuid(u);
             if (!e.valid()) return;
             Scene* s = GetCurrentScene(); if (!s) return;
-            Physics2dSystem* ps = GetWorld()->findRuntimeSystem<Physics2dSystem>(); if (!ps) return;
+            Physics2dRunSystem* ps = GetWorld()->findRuntimeSystem<Physics2dRunSystem>(); if (!ps) return;
             ps->moveBodyPosition(s->registry(), e, { x, y });
         }
         static void native_Rigidbody2dComponent_velocity_get(uint64_t u, float* x, float* y) {
@@ -596,7 +596,7 @@ namespace dodoe {
             Entity e = TryGetEntityByUuid(u);
             if (!e.valid()) return;
             Scene* s = GetCurrentScene(); if (!s) return;
-            Physics2dSystem* ps = GetWorld()->findRuntimeSystem<Physics2dSystem>(); if (!ps) return;
+            Physics2dRunSystem* ps = GetWorld()->findRuntimeSystem<Physics2dRunSystem>(); if (!ps) return;
             Vector2f v = ps->getBodyLinearVelocity(s->registry(), e);
             if (x) *x = v.x;
             if (y) *y = v.y;
@@ -616,7 +616,7 @@ namespace dodoe {
 
         static int native_physics2d_poll_event_count() {
             Scene* s = GetCurrentScene(); if (!s) return 0;
-            Physics2dSystem* ps = GetWorld()->findRuntimeSystem<Physics2dSystem>(); if (!ps) return 0;
+            Physics2dRunSystem* ps = GetWorld()->findRuntimeSystem<Physics2dRunSystem>(); if (!ps) return 0;
             DynamicArray<Collision2dEvent> ev;
             ps->takeCollisionEvents(s->registry(), ev);
             s_collision_pending = std::move(ev);
@@ -641,7 +641,7 @@ namespace dodoe {
                                             uint32_t layer, uint32_t mask, float minFraction,
                                             void* outHits, int capacity) {
             Scene* s = GetCurrentScene(); if (!s) return 0;
-            Physics2dSystem* ps = GetWorld()->findRuntimeSystem<Physics2dSystem>(); if (!ps) return 0;
+            Physics2dRunSystem* ps = GetWorld()->findRuntimeSystem<Physics2dRunSystem>(); if (!ps) return 0;
             DynamicArray<RaycastHit2d> hits;
             ps->raycast(s->registry(), { ox, oy }, { dx, dy }, md, Query2dFilter{ layer, mask }, hits);
             if (minFraction > 0.0f) {
@@ -670,7 +670,7 @@ namespace dodoe {
                                             uint32_t layer, uint32_t mask,
                                             void* outHits, int capacity) {
             Scene* s = GetCurrentScene(); if (!s) return 0;
-            Physics2dSystem* ps = GetWorld()->findRuntimeSystem<Physics2dSystem>(); if (!ps) return 0;
+            Physics2dRunSystem* ps = GetWorld()->findRuntimeSystem<Physics2dRunSystem>(); if (!ps) return 0;
             DynamicArray<RaycastHit2d> hits;
             ps->boxCast(s->registry(), { cx, cy }, { hx, hy }, angle, { dx, dy }, md,
                         Query2dFilter{ layer, mask }, hits);
@@ -694,7 +694,7 @@ namespace dodoe {
                                                  uint32_t layer, uint32_t mask,
                                                  void* outEntityIds, int capacity, int outStrideWords) {
             Scene* s = GetCurrentScene(); if (!s) return 0;
-            Physics2dSystem* ps = GetWorld()->findRuntimeSystem<Physics2dSystem>(); if (!ps) return 0;
+            Physics2dRunSystem* ps = GetWorld()->findRuntimeSystem<Physics2dRunSystem>(); if (!ps) return 0;
             DynamicArray<uint32_t> ents;
             ps->overlapAABB(s->registry(), { cx, cy }, { hx, hy }, Query2dFilter{ layer, mask }, ents);
             if (capacity <= 0 || !outEntityIds) return static_cast<int>(ents.size());
@@ -708,13 +708,13 @@ namespace dodoe {
             Entity ea = TryGetEntityByUuid(a), eb = TryGetEntityByUuid(b);
             if (!ea.valid() || !eb.valid()) return;
             Scene* s = GetCurrentScene(); if (!s) return;
-            Physics2dSystem* ps = GetWorld()->findRuntimeSystem<Physics2dSystem>(); if (!ps) return;
+            Physics2dRunSystem* ps = GetWorld()->findRuntimeSystem<Physics2dRunSystem>(); if (!ps) return;
             ps->ignoreCollision(s->registry(), ea, eb, ignore);
         }
         static int native_physics2d_get_collider_contacts(uint64_t u, void* outEntityIds, int capacity, int outStrideWords) {
             Entity e = TryGetEntityByUuid(u); if (!e.valid()) return 0;
             Scene* s = GetCurrentScene(); if (!s) return 0;
-            Physics2dSystem* ps = GetWorld()->findRuntimeSystem<Physics2dSystem>(); if (!ps) return 0;
+            Physics2dRunSystem* ps = GetWorld()->findRuntimeSystem<Physics2dRunSystem>(); if (!ps) return 0;
             DynamicArray<ui32> ents;
             ps->getColliderContacts(s->registry(), e, ents);
             auto* dst = static_cast<ui32*>(outEntityIds);
@@ -728,7 +728,7 @@ namespace dodoe {
             Entity ea = TryGetEntityByUuid(a), eb = TryGetEntityByUuid(b);
             if (!ea.valid() || !eb.valid()) return 0;
             Scene* s = GetCurrentScene(); if (!s) return 0;
-            Physics2dSystem* ps = GetWorld()->findRuntimeSystem<Physics2dSystem>(); if (!ps) return 0;
+            Physics2dRunSystem* ps = GetWorld()->findRuntimeSystem<Physics2dRunSystem>(); if (!ps) return 0;
             float dist = 0.0f;
             bool ok = ps->colliderDistance(s->registry(), ea, eb, dist);
             if (outDist) *static_cast<float*>(outDist) = dist;

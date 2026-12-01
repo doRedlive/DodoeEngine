@@ -9,12 +9,12 @@
 
 namespace dodoe {
 
-    class TilemapRendererSystem : public System {
+    class TilemapRendererRunSystem : public System {
         UnorderedMap<UUID, DynamicArray<UUID>> m_submitted_chunks{};
         UnorderedMap<UUID, UInt64> m_tilemap_signatures{};
 
     public:
-        ~TilemapRendererSystem() override;
+        ~TilemapRendererRunSystem() override;
 
         [[nodiscard]] SystemAccess getAccess() const override;
         void update(Registry& reg, float dt) override;

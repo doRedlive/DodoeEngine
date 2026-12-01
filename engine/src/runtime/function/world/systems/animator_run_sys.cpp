@@ -1,6 +1,6 @@
 // do@Redlive
 
-#include "animator_system.h"
+#include "animator_run_sys.h"
 
 #include "runtime/function/animation/animator_controller.h"
 #include "runtime/function/animation/anim_clip.h"
@@ -13,9 +13,9 @@
 
 namespace dodoe {
 
-    AnimatorSystem::~AnimatorSystem() = default;
+    AnimatorRunSystem::~AnimatorRunSystem() = default;
 
-    SystemAccess AnimatorSystem::getAccess() const {
+    SystemAccess AnimatorRunSystem::getAccess() const {
         return SystemAccessBuilder{}
             .readsComponents<AnimatorComponent, SpriteRendererComponent, MeshRendererComponent, AnimationPoseComponent,
                              PlayAnimationRequest, StopAnimationRequest, ResumeAnimationRequest,
@@ -26,7 +26,7 @@ namespace dodoe {
             .build();
     }
 
-    Float AnimatorSystem::parameterDefault(const AnimatorParameter& parameter) {
+    Float AnimatorRunSystem::parameterDefault(const AnimatorParameter& parameter) {
         switch (parameter.type) {
             case AnimatorParameterType::Int:
                 return static_cast<Float>(parameter.default_int);
@@ -40,7 +40,7 @@ namespace dodoe {
         }
     }
 
-    Bool AnimatorSystem::evaluateCondition(AnimatorComponent& animator,
+    Bool AnimatorRunSystem::evaluateCondition(AnimatorComponent& animator,
                                            const AnimatorController& controller,
                                            const AnimatorCondition& condition) {
         Float value = 0.0f;
@@ -72,7 +72,7 @@ namespace dodoe {
         }
     }
 
-    void AnimatorSystem::fireClipEvents(AnimatorComponent& animator,
+    void AnimatorRunSystem::fireClipEvents(AnimatorComponent& animator,
                                         const DynamicArray<AnimClipEvent>& events,
                                         const Float total_ms) {
         for (const auto& event : events) {
@@ -90,7 +90,7 @@ namespace dodoe {
         }
     }
 
-    void AnimatorSystem::applyPlayRequest(AnimatorComponent& animator, const String& state_name) {
+    void AnimatorRunSystem::applyPlayRequest(AnimatorComponent& animator, const String& state_name) {
         if (!animator.controller) {
             return;
         }
@@ -106,7 +106,7 @@ namespace dodoe {
         animator.playing = true;
     }
 
-    const AnimClip* AnimatorSystem::resolveClipByPath(const String& path_with_clip) {
+    const AnimClip* AnimatorRunSystem::resolveClipByPath(const String& path_with_clip) {
         if (path_with_clip.empty()) {
             return nullptr;
         }
@@ -155,7 +155,7 @@ namespace dodoe {
         return ResourceManager::Self().loadObject<AnimClip>(ref.asset_id, AnimClip::kLocalIdBase + static_cast<UInt32>(clip_index));
     }
 
-    void AnimatorSystem::evaluateTransitions(AnimatorComponent& animator,
+    void AnimatorRunSystem::evaluateTransitions(AnimatorComponent& animator,
                                              const AnimatorController& controller,
                                              const Float total_ms) {
         for (Size_t ti = 0; ti < controller.getTransitionCount(); ++ti) {
@@ -199,7 +199,7 @@ namespace dodoe {
         }
     }
 
-    void AnimatorSystem::update(Registry& reg, float dt) {
+    void AnimatorRunSystem::update(Registry& reg, float dt) {
         static const DynamicArray<AnimFrame2D> k_empty_frames{};
 
         auto view = reg.view<AnimatorComponent>();

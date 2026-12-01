@@ -130,9 +130,9 @@ namespace dodoe {
         }
     };
 
-    class Physics2dSystem : public System {
+    class Physics2dRunSystem : public System {
     public:
-        ~Physics2dSystem() override;
+        ~Physics2dRunSystem() override;
 
         [[nodiscard]] SystemAccess getAccess() const override;
         void start(Registry& reg) override;

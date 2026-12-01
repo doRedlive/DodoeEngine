@@ -10,14 +10,14 @@
 
 namespace dodoe {
 
-    class MeshRendererSystem : public System {
+    class MeshRendererRunSystem : public System {
         UnorderedSet<UUID> m_submitted_objects{};
         UnorderedMap<UUID, UInt32> m_skinning_slots{};
         UInt32 m_next_skinning_slot{0};
         DynamicArray<Matrix4f> m_skinning_staging{};
 
     public:
-        ~MeshRendererSystem() override;
+        ~MeshRendererRunSystem() override;
 
         [[nodiscard]] SystemAccess getAccess() const override;
         void update(Registry& reg, float dt) override;

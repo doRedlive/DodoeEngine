@@ -10,11 +10,11 @@
 
 namespace dodoe {
 
-    class SpriteRendererSystem : public System {
+    class SpriteRendererRunSystem : public System {
         UnorderedSet<UUID> m_submitted_sprites{};
 
     public:
-        ~SpriteRendererSystem() override;
+        ~SpriteRendererRunSystem() override;
 
         [[nodiscard]] SystemAccess getAccess() const override;
 

@@ -1,6 +1,6 @@
 // do@Redlive
 
-#include "physics2d_system.h"
+#include "physics2d_run_sys.h"
 
 #include "runtime/function/world/scene.h"
 
@@ -9,9 +9,9 @@
 
 namespace dodoe {
 
-    Physics2dSystem::~Physics2dSystem() = default;
+    Physics2dRunSystem::~Physics2dRunSystem() = default;
 
-    SystemAccess Physics2dSystem::getAccess() const {
+    SystemAccess Physics2dRunSystem::getAccess() const {
         return SystemAccessBuilder{}
             .readsComponents<Rigidbody2dComponent, BoxCollider2dComponent, CircleCollider2dComponent,
                              DistanceJoint2dComponent, RevoluteJoint2dComponent,
@@ -22,12 +22,12 @@ namespace dodoe {
             .build();
     }
 
-    void Physics2dSystem::start(Registry& reg) {
+    void Physics2dRunSystem::start(Registry& reg) {
         ensureState(reg);
     }
 
-    void Physics2dSystem::update(Registry& reg, const float dt) {
-        DO_PROFILE_SCOPE_CATEGORY("Physics2dSystem::update", "frame");
+    void Physics2dRunSystem::update(Registry& reg, const float dt) {
+        DO_PROFILE_SCOPE_CATEGORY("Physics2dRunSystem::update", "frame");
         ensureState(reg);
 
         auto& state = getRegistryState(reg.raw());
@@ -39,7 +39,7 @@ namespace dodoe {
         processCollisionEvents(state, reg.raw());
     }
 
-    void Physics2dSystem::finalize(Registry& reg) {
+    void Physics2dRunSystem::finalize(Registry& reg) {
         const auto it = m_registry_state_umap.find(&reg.raw());
         if (it == m_registry_state_umap.end()) {
             return;
@@ -73,7 +73,7 @@ namespace dodoe {
         m_registry_state_umap.erase(it);
     }
 
-    b2BodyId Physics2dSystem::getBodyId(Registry& reg, const Entity& entity) const {
+    b2BodyId Physics2dRunSystem::getBodyId(Registry& reg, const Entity& entity) const {
         const auto it = m_registry_state_umap.find(&reg.raw());
         if (it == m_registry_state_umap.end()) {
             return b2_nullBodyId;
@@ -86,7 +86,7 @@ namespace dodoe {
         return b2_nullBodyId;
     }
 
-    Vector2f Physics2dSystem::getBodyPosition(Registry& reg, const Entity& entity) const {
+    Vector2f Physics2dRunSystem::getBodyPosition(Registry& reg, const Entity& entity) const {
         if (!entity.valid()) return {};
         const b2BodyId body_id = getBodyId(reg, entity);
         if (B2_IS_NON_NULL(body_id)) {
@@ -101,7 +101,7 @@ namespace dodoe {
         return {};
     }
 
-    Vector2f Physics2dSystem::getBodyLinearVelocity(Registry& reg, const Entity& entity) const {
+    Vector2f Physics2dRunSystem::getBodyLinearVelocity(Registry& reg, const Entity& entity) const {
         if (!entity.valid()) return {};
         const b2BodyId body_id = getBodyId(reg, entity);
         if (!B2_IS_NON_NULL(body_id)) return {};
@@ -109,7 +109,7 @@ namespace dodoe {
         return { v.x, v.y };
     }
 
-    void Physics2dSystem::moveBodyPosition(Registry& reg, const Entity& entity, const Vector2f& position) {
+    void Physics2dRunSystem::moveBodyPosition(Registry& reg, const Entity& entity, const Vector2f& position) {
         if (!entity.valid()) return;
         const entt::entity ent = entity.handle();
         if (reg.raw().all_of<TransformComponent>(ent)) {
@@ -124,7 +124,7 @@ namespace dodoe {
         }
     }
 
-    void Physics2dSystem::takeCollisionEvents(Registry& reg, DynamicArray<Collision2dEvent>& out_events) {
+    void Physics2dRunSystem::takeCollisionEvents(Registry& reg, DynamicArray<Collision2dEvent>& out_events) {
         out_events.clear();
         const auto it = m_registry_state_umap.find(&reg.raw());
         if (it == m_registry_state_umap.end() || it->second.collision_events.empty()) {
@@ -133,7 +133,7 @@ namespace dodoe {
         out_events.swap(it->second.collision_events);
     }
 
-    void Physics2dSystem::raycast(Registry& reg, const Vector2f& origin, const Vector2f& direction, const float max_distance,
+    void Physics2dRunSystem::raycast(Registry& reg, const Vector2f& origin, const Vector2f& direction, const float max_distance,
                                   const Query2dFilter& filter, DynamicArray<RaycastHit2d>& out_hits) const {
         out_hits.clear();
         const auto* world_2d = GetPhysicsSystem()->getWorld2d();
@@ -166,7 +166,7 @@ namespace dodoe {
         }
     }
 
-    void Physics2dSystem::overlapAABB(Registry& reg, const Vector2f& center, const Vector2f& half_size,
+    void Physics2dRunSystem::overlapAABB(Registry& reg, const Vector2f& center, const Vector2f& half_size,
                                       const Query2dFilter& filter, DynamicArray<ui32>& out_entities) const {
         out_entities.clear();
         const auto* world_2d = GetPhysicsSystem()->getWorld2d();
@@ -194,7 +194,7 @@ namespace dodoe {
         }
     }
 
-    void Physics2dSystem::boxCast(Registry& reg, const Vector2f& center, const Vector2f& half_size, const float angle,
+    void Physics2dRunSystem::boxCast(Registry& reg, const Vector2f& center, const Vector2f& half_size, const float angle,
                                   const Vector2f& direction, const float max_distance,
                                   const Query2dFilter& filter, DynamicArray<RaycastHit2d>& out_hits) const {
         out_hits.clear();
@@ -240,7 +240,7 @@ namespace dodoe {
             }, &ctx);
     }
 
-    void Physics2dSystem::ignoreCollision(Registry& reg, const Entity& a, const Entity& b, const bool ignore) {
+    void Physics2dRunSystem::ignoreCollision(Registry& reg, const Entity& a, const Entity& b, const bool ignore) {
         if (!a.valid() || !b.valid()) return;
         b2BodyId ba = getBodyId(reg, a);
         b2BodyId bb = getBodyId(reg, b);
@@ -262,7 +262,7 @@ namespace dodoe {
         }
     }
 
-    void Physics2dSystem::getColliderContacts(Registry& reg, const Entity& entity, DynamicArray<ui32>& out_entities) const {
+    void Physics2dRunSystem::getColliderContacts(Registry& reg, const Entity& entity, DynamicArray<ui32>& out_entities) const {
         out_entities.clear();
         if (!entity.valid()) return;
         b2BodyId body = getBodyId(reg, entity);
@@ -285,7 +285,7 @@ namespace dodoe {
         for (ui32 e : uniq) out_entities.push_back(e);
     }
 
-    bool Physics2dSystem::colliderDistance(Registry& reg, const Entity& a, const Entity& b, float& out_distance) const {
+    bool Physics2dRunSystem::colliderDistance(Registry& reg, const Entity& a, const Entity& b, float& out_distance) const {
         out_distance = 0.0f;
         if (!a.valid() || !b.valid()) return false;
         b2BodyId ba = getBodyId(reg, a);
@@ -312,11 +312,11 @@ namespace dodoe {
         return ok;
     }
 
-    Physics2dSystem::RegistryState& Physics2dSystem::getRegistryState(entt::registry& registry) {
+    Physics2dRunSystem::RegistryState& Physics2dRunSystem::getRegistryState(entt::registry& registry) {
         return m_registry_state_umap[&registry];
     }
 
-    void Physics2dSystem::ensureState(Registry& reg) {
+    void Physics2dRunSystem::ensureState(Registry& reg) {
         auto& state = getRegistryState(reg.raw());
         if (state.rb2d_construct) {
             return;
@@ -324,16 +324,16 @@ namespace dodoe {
 
         auto& raw_reg = reg.raw();
         state.scene_context = reg.scene_context;
-        state.rb2d_construct = raw_reg.on_construct<Rigidbody2dComponent>().connect<&Physics2dSystem::onConstructRigidbody2d>(*this);
-        state.rb2d_destroy = raw_reg.on_destroy<Rigidbody2dComponent>().connect<&Physics2dSystem::onDestroyRigidbody2d>(*this);
-        state.box_construct = raw_reg.on_construct<BoxCollider2dComponent>().connect<&Physics2dSystem::onConstructBoxCollider2d>(*this);
-        state.box_destroy = raw_reg.on_destroy<BoxCollider2dComponent>().connect<&Physics2dSystem::onDestroyBoxCollider2d>(*this);
-        state.circle_construct = raw_reg.on_construct<CircleCollider2dComponent>().connect<&Physics2dSystem::onConstructCircleCollider2d>(*this);
-        state.circle_destroy = raw_reg.on_destroy<CircleCollider2dComponent>().connect<&Physics2dSystem::onDestroyCircleCollider2d>(*this);
-        state.distance_joint_construct = raw_reg.on_construct<DistanceJoint2dComponent>().connect<&Physics2dSystem::onConstructDistanceJoint2d>(*this);
-        state.distance_joint_destroy = raw_reg.on_destroy<DistanceJoint2dComponent>().connect<&Physics2dSystem::onDestroyDistanceJoint2d>(*this);
-        state.revolute_joint_construct = raw_reg.on_construct<RevoluteJoint2dComponent>().connect<&Physics2dSystem::onConstructRevoluteJoint2d>(*this);
-        state.revolute_joint_destroy = raw_reg.on_destroy<RevoluteJoint2dComponent>().connect<&Physics2dSystem::onDestroyRevoluteJoint2d>(*this);
+        state.rb2d_construct = raw_reg.on_construct<Rigidbody2dComponent>().connect<&Physics2dRunSystem::onConstructRigidbody2d>(*this);
+        state.rb2d_destroy = raw_reg.on_destroy<Rigidbody2dComponent>().connect<&Physics2dRunSystem::onDestroyRigidbody2d>(*this);
+        state.box_construct = raw_reg.on_construct<BoxCollider2dComponent>().connect<&Physics2dRunSystem::onConstructBoxCollider2d>(*this);
+        state.box_destroy = raw_reg.on_destroy<BoxCollider2dComponent>().connect<&Physics2dRunSystem::onDestroyBoxCollider2d>(*this);
+        state.circle_construct = raw_reg.on_construct<CircleCollider2dComponent>().connect<&Physics2dRunSystem::onConstructCircleCollider2d>(*this);
+        state.circle_destroy = raw_reg.on_destroy<CircleCollider2dComponent>().connect<&Physics2dRunSystem::onDestroyCircleCollider2d>(*this);
+        state.distance_joint_construct = raw_reg.on_construct<DistanceJoint2dComponent>().connect<&Physics2dRunSystem::onConstructDistanceJoint2d>(*this);
+        state.distance_joint_destroy = raw_reg.on_destroy<DistanceJoint2dComponent>().connect<&Physics2dRunSystem::onDestroyDistanceJoint2d>(*this);
+        state.revolute_joint_construct = raw_reg.on_construct<RevoluteJoint2dComponent>().connect<&Physics2dRunSystem::onConstructRevoluteJoint2d>(*this);
+        state.revolute_joint_destroy = raw_reg.on_destroy<RevoluteJoint2dComponent>().connect<&Physics2dRunSystem::onDestroyRevoluteJoint2d>(*this);
 
         auto view = reg.view<Rigidbody2dComponent, TransformComponent>();
         for (auto entity : view) {
@@ -356,7 +356,7 @@ namespace dodoe {
         }
     }
 
-    void Physics2dSystem::onConstructRigidbody2d(entt::registry& registry, const entt::entity entity) {
+    void Physics2dRunSystem::onConstructRigidbody2d(entt::registry& registry, const entt::entity entity) {
         auto& state = getRegistryState(registry);
         const ui32 key = static_cast<ui32>(entity);
         if (state.body_umap.contains(key)) {
@@ -371,7 +371,7 @@ namespace dodoe {
         rebuildShapes(state, registry, entity);
     }
 
-    void Physics2dSystem::onDestroyRigidbody2d(entt::registry& registry, const entt::entity entity) {
+    void Physics2dRunSystem::onDestroyRigidbody2d(entt::registry& registry, const entt::entity entity) {
         const auto it = m_registry_state_umap.find(&registry);
         if (it == m_registry_state_umap.end()) {
             return;
@@ -379,7 +379,7 @@ namespace dodoe {
         destroyBody(it->second, entity);
     }
 
-    void Physics2dSystem::onConstructBoxCollider2d(entt::registry& registry, const entt::entity entity) {
+    void Physics2dRunSystem::onConstructBoxCollider2d(entt::registry& registry, const entt::entity entity) {
         const auto it = m_registry_state_umap.find(&registry);
         if (it == m_registry_state_umap.end()) {
             return;
@@ -392,7 +392,7 @@ namespace dodoe {
         createBoxShape(state, registry, entity);
     }
 
-    void Physics2dSystem::onDestroyBoxCollider2d(entt::registry& registry, const entt::entity entity) {
+    void Physics2dRunSystem::onDestroyBoxCollider2d(entt::registry& registry, const entt::entity entity) {
         const auto it = m_registry_state_umap.find(&registry);
         if (it == m_registry_state_umap.end()) {
             return;
@@ -400,7 +400,7 @@ namespace dodoe {
         destroyBoxShape(it->second, entity);
     }
 
-    void Physics2dSystem::onConstructCircleCollider2d(entt::registry& registry, const entt::entity entity) {
+    void Physics2dRunSystem::onConstructCircleCollider2d(entt::registry& registry, const entt::entity entity) {
         const auto it = m_registry_state_umap.find(&registry);
         if (it == m_registry_state_umap.end()) {
             return;
@@ -413,7 +413,7 @@ namespace dodoe {
         createCircleShape(state, registry, entity);
     }
 
-    void Physics2dSystem::onDestroyCircleCollider2d(entt::registry& registry, const entt::entity entity) {
+    void Physics2dRunSystem::onDestroyCircleCollider2d(entt::registry& registry, const entt::entity entity) {
         const auto it = m_registry_state_umap.find(&registry);
         if (it == m_registry_state_umap.end()) {
             return;
@@ -421,7 +421,7 @@ namespace dodoe {
         destroyCircleShape(it->second, entity);
     }
 
-    void Physics2dSystem::onConstructDistanceJoint2d(entt::registry& registry, const entt::entity entity) {
+    void Physics2dRunSystem::onConstructDistanceJoint2d(entt::registry& registry, const entt::entity entity) {
         const auto it = m_registry_state_umap.find(&registry);
         if (it == m_registry_state_umap.end()) {
             return;
@@ -434,7 +434,7 @@ namespace dodoe {
         createDistanceJoint(state, registry, entity);
     }
 
-    void Physics2dSystem::onDestroyDistanceJoint2d(entt::registry& registry, const entt::entity entity) {
+    void Physics2dRunSystem::onDestroyDistanceJoint2d(entt::registry& registry, const entt::entity entity) {
         const auto it = m_registry_state_umap.find(&registry);
         if (it == m_registry_state_umap.end()) {
             return;
@@ -442,7 +442,7 @@ namespace dodoe {
         destroyDistanceJoint(it->second, entity);
     }
 
-    void Physics2dSystem::onConstructRevoluteJoint2d(entt::registry& registry, const entt::entity entity) {
+    void Physics2dRunSystem::onConstructRevoluteJoint2d(entt::registry& registry, const entt::entity entity) {
         const auto it = m_registry_state_umap.find(&registry);
         if (it == m_registry_state_umap.end()) {
             return;
@@ -455,7 +455,7 @@ namespace dodoe {
         createRevoluteJoint(state, registry, entity);
     }
 
-    void Physics2dSystem::onDestroyRevoluteJoint2d(entt::registry& registry, const entt::entity entity) {
+    void Physics2dRunSystem::onDestroyRevoluteJoint2d(entt::registry& registry, const entt::entity entity) {
         const auto it = m_registry_state_umap.find(&registry);
         if (it == m_registry_state_umap.end()) {
             return;
@@ -463,7 +463,7 @@ namespace dodoe {
         destroyRevoluteJoint(it->second, entity);
     }
 
-    b2BodyId Physics2dSystem::createBody(RegistryState& state, entt::registry& registry, const entt::entity entity) {
+    b2BodyId Physics2dRunSystem::createBody(RegistryState& state, entt::registry& registry, const entt::entity entity) {
         const auto* world_2d = GetPhysicsSystem()->getWorld2d();
         if (!world_2d) {
             return b2_nullBodyId;
@@ -493,7 +493,7 @@ namespace dodoe {
         return body_id;
     }
 
-    void Physics2dSystem::destroyBody(RegistryState& state, const entt::entity entity) {
+    void Physics2dRunSystem::destroyBody(RegistryState& state, const entt::entity entity) {
         const ui32 key = static_cast<ui32>(entity);
         const auto body_it = state.body_umap.find(key);
         if (body_it != state.body_umap.end()) {
@@ -532,7 +532,7 @@ namespace dodoe {
         state.circle_snapshot_umap.erase(key);
     }
 
-    void Physics2dSystem::destroyBoxShape(RegistryState& state, const entt::entity entity) {
+    void Physics2dRunSystem::destroyBoxShape(RegistryState& state, const entt::entity entity) {
         const ui32 key = static_cast<ui32>(entity);
         if (auto it = state.box_shape_umap.find(key); it != state.box_shape_umap.end()) {
             if (B2_IS_NON_NULL(it->second)) {
@@ -542,7 +542,7 @@ namespace dodoe {
         }
     }
 
-    void Physics2dSystem::destroyCircleShape(RegistryState& state, const entt::entity entity) {
+    void Physics2dRunSystem::destroyCircleShape(RegistryState& state, const entt::entity entity) {
         const ui32 key = static_cast<ui32>(entity);
         if (auto it = state.circle_shape_umap.find(key); it != state.circle_shape_umap.end()) {
             if (B2_IS_NON_NULL(it->second)) {
@@ -552,12 +552,12 @@ namespace dodoe {
         }
     }
 
-    void Physics2dSystem::destroyShapes(RegistryState& state, const entt::entity entity) {
+    void Physics2dRunSystem::destroyShapes(RegistryState& state, const entt::entity entity) {
         destroyBoxShape(state, entity);
         destroyCircleShape(state, entity);
     }
 
-    void Physics2dSystem::createBoxShape(RegistryState& state, entt::registry& registry, const entt::entity entity) {
+    void Physics2dRunSystem::createBoxShape(RegistryState& state, entt::registry& registry, const entt::entity entity) {
         const ui32 key = static_cast<ui32>(entity);
         const auto body_it = state.body_umap.find(key);
         if (body_it == state.body_umap.end()) {
@@ -596,7 +596,7 @@ namespace dodoe {
         state.box_snapshot_umap[key] = { bc2d.offset, bc2d.size, bc2d.density, bc2d.friction, bc2d.restitution, bc2d.restitution_threshold, bc2d.is_sensor, bc2d.layer, bc2d.mask };
     }
 
-    void Physics2dSystem::createCircleShape(RegistryState& state, entt::registry& registry, const entt::entity entity) {
+    void Physics2dRunSystem::createCircleShape(RegistryState& state, entt::registry& registry, const entt::entity entity) {
         const ui32 key = static_cast<ui32>(entity);
         const auto body_it = state.body_umap.find(key);
         if (body_it == state.body_umap.end()) {
@@ -634,7 +634,7 @@ namespace dodoe {
         state.circle_snapshot_umap[key] = { cc2d.offset, cc2d.radius, cc2d.density, cc2d.friction, cc2d.restitution, cc2d.restitution_threshold, cc2d.is_sensor, cc2d.layer, cc2d.mask };
     }
 
-    b2BodyId Physics2dSystem::findJointTargetBody(RegistryState& state, const UUID target_entity_uuid) const {
+    b2BodyId Physics2dRunSystem::findJointTargetBody(RegistryState& state, const UUID target_entity_uuid) const {
         if (!state.scene_context || !target_entity_uuid.isValid()) {
             return b2_nullBodyId;
         }
@@ -649,7 +649,7 @@ namespace dodoe {
         return b2_nullBodyId;
     }
 
-    void Physics2dSystem::createDistanceJoint(RegistryState& state, entt::registry& registry, const entt::entity entity) {
+    void Physics2dRunSystem::createDistanceJoint(RegistryState& state, entt::registry& registry, const entt::entity entity) {
         const ui32 key = static_cast<ui32>(entity);
         const auto body_a_it = state.body_umap.find(key);
         if (body_a_it == state.body_umap.end()) {
@@ -687,7 +687,7 @@ namespace dodoe {
         };
     }
 
-    void Physics2dSystem::createRevoluteJoint(RegistryState& state, entt::registry& registry, const entt::entity entity) {
+    void Physics2dRunSystem::createRevoluteJoint(RegistryState& state, entt::registry& registry, const entt::entity entity) {
         const ui32 key = static_cast<ui32>(entity);
         const auto body_a_it = state.body_umap.find(key);
         if (body_a_it == state.body_umap.end()) {
@@ -728,7 +728,7 @@ namespace dodoe {
         };
     }
 
-    void Physics2dSystem::destroyDistanceJoint(RegistryState& state, const entt::entity entity) {
+    void Physics2dRunSystem::destroyDistanceJoint(RegistryState& state, const entt::entity entity) {
         const ui32 key = static_cast<ui32>(entity);
         if (auto it = state.distance_joint_umap.find(key); it != state.distance_joint_umap.end()) {
             if (B2_IS_NON_NULL(it->second) && b2Joint_IsValid(it->second)) {
@@ -739,7 +739,7 @@ namespace dodoe {
         state.distance_joint_snapshot_umap.erase(key);
     }
 
-    void Physics2dSystem::destroyRevoluteJoint(RegistryState& state, const entt::entity entity) {
+    void Physics2dRunSystem::destroyRevoluteJoint(RegistryState& state, const entt::entity entity) {
         const ui32 key = static_cast<ui32>(entity);
         if (auto it = state.revolute_joint_umap.find(key); it != state.revolute_joint_umap.end()) {
             if (B2_IS_NON_NULL(it->second) && b2Joint_IsValid(it->second)) {
@@ -750,7 +750,7 @@ namespace dodoe {
         state.revolute_joint_snapshot_umap.erase(key);
     }
 
-    void Physics2dSystem::rebuildShapes(RegistryState& state, entt::registry& registry, const entt::entity entity) {
+    void Physics2dRunSystem::rebuildShapes(RegistryState& state, entt::registry& registry, const entt::entity entity) {
         destroyShapes(state, entity);
         if (registry.all_of<BoxCollider2dComponent>(entity)) {
             createBoxShape(state, registry, entity);
@@ -760,7 +760,7 @@ namespace dodoe {
         }
     }
 
-    void Physics2dSystem::updateRuntimeParams(RegistryState& state, entt::registry& registry) {
+    void Physics2dRunSystem::updateRuntimeParams(RegistryState& state, entt::registry& registry) {
         for (auto entity : registry.view<Rigidbody2dComponent>()) {
             const ui32 key = static_cast<ui32>(entity);
             const auto body_it = state.body_umap.find(key);
@@ -837,7 +837,7 @@ namespace dodoe {
         }
     }
 
-    void Physics2dSystem::updateJoints(RegistryState& state, entt::registry& registry) {
+    void Physics2dRunSystem::updateJoints(RegistryState& state, entt::registry& registry) {
         for (auto entity : registry.view<DistanceJoint2dComponent>()) {
             const ui32 key = static_cast<ui32>(entity);
             auto& joint = registry.get<DistanceJoint2dComponent>(entity);
@@ -872,7 +872,7 @@ namespace dodoe {
         }
     }
 
-    void Physics2dSystem::applyRequests(RegistryState& state, entt::registry& registry) {
+    void Physics2dRunSystem::applyRequests(RegistryState& state, entt::registry& registry) {
         for (auto entity : registry.view<Rigidbody2dComponent, SetVelocity2dRequest>()) {
             const ui32 key = static_cast<ui32>(entity);
             const auto body_it = state.body_umap.find(key);
@@ -907,7 +907,7 @@ namespace dodoe {
         registry.clear<ApplyImpulse2dRequest>();
     }
 
-    void Physics2dSystem::syncTransform(RegistryState& state, entt::registry& registry) {
+    void Physics2dRunSystem::syncTransform(RegistryState& state, entt::registry& registry) {
         for (auto entity : registry.view<Rigidbody2dComponent, TransformComponent>()) {
             const ui32 key = static_cast<ui32>(entity);
             const auto body_it = state.body_umap.find(key);
@@ -933,7 +933,7 @@ namespace dodoe {
         }
     }
 
-    void Physics2dSystem::processCollisionEvents(RegistryState& state, entt::registry& registry) {
+    void Physics2dRunSystem::processCollisionEvents(RegistryState& state, entt::registry& registry) {
         auto* world_2d = GetPhysicsSystem()->getWorld2d();
         if (!world_2d) {
             return;
@@ -962,14 +962,14 @@ namespace dodoe {
         }
     }
 
-    ui32 Physics2dSystem::ShapeToEntity(const b2ShapeId shape_id) {
+    ui32 Physics2dRunSystem::ShapeToEntity(const b2ShapeId shape_id) {
         if (!b2Shape_IsValid(shape_id)) {
             return 0;
         }
         return static_cast<ui32>(reinterpret_cast<uintptr_t>(b2Shape_GetUserData(shape_id)));
     }
 
-    bool Physics2dSystem::IsSensorEntity(entt::registry& registry, const ui32 entity_key) {
+    bool Physics2dRunSystem::IsSensorEntity(entt::registry& registry, const ui32 entity_key) {
         const entt::entity entity = static_cast<entt::entity>(entity_key);
         if (registry.all_of<BoxCollider2dComponent>(entity) && registry.get<BoxCollider2dComponent>(entity).is_sensor) {
             return true;
@@ -980,7 +980,7 @@ namespace dodoe {
         return false;
     }
 
-    b2BodyType Physics2dSystem::RigidbodyTypeToBox2dType(const Rigidbody2dComponent::BodyType type) {
+    b2BodyType Physics2dRunSystem::RigidbodyTypeToBox2dType(const Rigidbody2dComponent::BodyType type) {
         switch (type) {
             case Rigidbody2dComponent::BodyType::Static: return b2_staticBody;
             case Rigidbody2dComponent::BodyType::Dynamic: return b2_dynamicBody;

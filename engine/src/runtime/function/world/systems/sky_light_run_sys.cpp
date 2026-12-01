@@ -1,6 +1,6 @@
 // do@Redlive
 
-#include "sky_light_system.h"
+#include "sky_light_run_sys.h"
 
 #include "runtime/core/context/system_context.h"
 #include "runtime/core/project/project.h"
@@ -14,15 +14,15 @@
 
 namespace dodoe {
 
-    SkyLightSystem::~SkyLightSystem() = default;
+    SkyLightRunSystem::~SkyLightRunSystem() = default;
 
-    SystemAccess SkyLightSystem::getAccess() const {
+    SystemAccess SkyLightRunSystem::getAccess() const {
         return SystemAccessBuilder{}
             .readsComponents<IDComponent, SkyLightComponent, ActiveComponent, HierarchyComponent>()
             .build();
     }
 
-    void SkyLightSystem::update(Registry& reg, float dt) {
+    void SkyLightRunSystem::update(Registry& reg, float dt) {
         (void)dt;
         if (!GetRenderSystem()) { return; }
 
@@ -34,7 +34,7 @@ namespace dodoe {
                 static Bool logged_inactive = false;
                 if (!logged_inactive) {
                     logged_inactive = true;
-                    DO_WARN("SkyLightSystem: skylight entity inactive in hierarchy, skipped");
+                    DO_WARN("SkyLightRunSystem: skylight entity inactive in hierarchy, skipped");
                 }
                 continue;
             }
@@ -45,7 +45,7 @@ namespace dodoe {
                 static Bool logged_disabled = false;
                 if (!logged_disabled) {
                     logged_disabled = true;
-                    DO_WARN("SkyLightSystem: skylight '{}' disabled, skipped", static_cast<UInt64>(id.id));
+                    DO_WARN("SkyLightRunSystem: skylight '{}' disabled, skipped", static_cast<UInt64>(id.id));
                 }
                 continue;
             }
@@ -55,7 +55,7 @@ namespace dodoe {
         pruneRemoved(active);
     }
 
-    bool SkyLightSystem::syncSkyLight(Entity entity) {
+    bool SkyLightRunSystem::syncSkyLight(Entity entity) {
         auto& id = entity.getComponent<IDComponent>();
         auto& sky = entity.getComponent<SkyLightComponent>();
 
@@ -63,7 +63,7 @@ namespace dodoe {
             static Bool logged_not_dirty = false;
             if (!logged_not_dirty) {
                 logged_not_dirty = true;
-                DO_WARN("SkyLightSystem: sync skipped, entity {} cubemap not dirty", static_cast<UInt64>(id.id));
+                DO_WARN("SkyLightRunSystem: sync skipped, entity {} cubemap not dirty", static_cast<UInt64>(id.id));
             }
             return false;
         }
@@ -80,7 +80,7 @@ namespace dodoe {
             static Bool logged_no_cubemap = false;
             if (!logged_no_cubemap) {
                 logged_no_cubemap = true;
-                DO_WARN("SkyLightSystem: failed to load cubemap (asset_id_valid={} legacy_path='{}')",
+                DO_WARN("SkyLightRunSystem: failed to load cubemap (asset_id_valid={} legacy_path='{}')",
                     sky.cubemap.getObjectID().isValid(), sky.cubemap.getLegacyPath());
             }
             return false;
@@ -97,7 +97,7 @@ namespace dodoe {
                 static Bool logged_load_failed = false;
                 if (!logged_load_failed) {
                     logged_load_failed = true;
-                    DO_WARN("SkyLightSystem: cubemap GPU load failed for '{}'", cubemap->getPath());
+                    DO_WARN("SkyLightRunSystem: cubemap GPU load failed for '{}'", cubemap->getPath());
                 }
                 return false;
             }
@@ -121,7 +121,7 @@ namespace dodoe {
         return true;
     }
 
-    void SkyLightSystem::pruneRemoved(const UnorderedSet<UUID>& active) {
+    void SkyLightRunSystem::pruneRemoved(const UnorderedSet<UUID>& active) {
         for (auto it = m_submitted.begin(); it != m_submitted.end();) {
             if (!active.contains(*it)) {
                 RenderCommandQueue::RemoveLight(*it);
@@ -132,10 +132,10 @@ namespace dodoe {
         }
     }
 
-    bool SkyLightSystem::loadCubemap(TextureCubemap* cubemap) {
+    bool SkyLightRunSystem::loadCubemap(TextureCubemap* cubemap) {
         auto* tm = GetRenderSystem()->getSharedRenderService()->getTextureManager();
         if (!tm) {
-            DO_WARN("SkyLightSystem: texture manager unavailable");
+            DO_WARN("SkyLightRunSystem: texture manager unavailable");
             return false;
         }
 
@@ -153,7 +153,7 @@ namespace dodoe {
 
         TextureCubemap* loaded = tm->loadCubemapTexture(resolved_paths);
         if (!loaded) {
-            DO_WARN("SkyLightSystem: loadCubemapTexture failed for face0='{}'", resolved_paths.empty() ? "" : resolved_paths[0]);
+            DO_WARN("SkyLightRunSystem: loadCubemapTexture failed for face0='{}'", resolved_paths.empty() ? "" : resolved_paths[0]);
             return false;
         }
         cubemap->setGpuHandle(loaded->getGpuHandle());

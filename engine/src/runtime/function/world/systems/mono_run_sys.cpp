@@ -1,32 +1,32 @@
 // do@Redlive
 
-#include "mono_system.h"
+#include "mono_run_sys.h"
 
 namespace dodoe {
 
-    MonoSystem::~MonoSystem() = default;
+    MonoRunSystem::~MonoRunSystem() = default;
 
-    SystemAccess MonoSystem::getAccess() const {
+    SystemAccess MonoRunSystem::getAccess() const {
         return {};
     }
 
-    void MonoSystem::start(Registry& reg) {
+    void MonoRunSystem::start(Registry& reg) {
         (void)reg;
         getScriptRuntime()->onRuntimeStart();
     }
 
-    void MonoSystem::update(Registry& reg, float dt) {
+    void MonoRunSystem::update(Registry& reg, float dt) {
         (void)reg;
         (void)dt;
         getScriptRuntime()->onRuntimeUpdate();
     }
 
-    void MonoSystem::finalize(Registry& reg) {
+    void MonoRunSystem::finalize(Registry& reg) {
         (void)reg;
         getScriptRuntime()->onRuntimeFinalize();
     }
 
-    ScriptRuntime* MonoSystem::getScriptRuntime() {
+    ScriptRuntime* MonoRunSystem::getScriptRuntime() {
         return GetScriptSystem()->getScriptRuntime();
     }
 

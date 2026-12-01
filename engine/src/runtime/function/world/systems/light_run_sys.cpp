@@ -1,4 +1,4 @@
-#include "light_system.h"
+#include "light_run_sys.h"
 
 #include "runtime/core/context/system_context.h"
 #include "runtime/function/render/render_command_queue.h"
@@ -9,15 +9,15 @@
 
 namespace dodoe {
 
-    LightSystem::~LightSystem() = default;
+    LightRunSystem::~LightRunSystem() = default;
 
-    SystemAccess LightSystem::getAccess() const {
+    SystemAccess LightRunSystem::getAccess() const {
         return SystemAccessBuilder{}
             .readsComponents<IDComponent, TransformComponent, DirectionalLightComponent, PointLightComponent, SpotLightComponent, ActiveComponent, HierarchyComponent>()
             .build();
     }
 
-    void LightSystem::update(Registry& reg, float dt) {
+    void LightRunSystem::update(Registry& reg, float dt) {
         (void)dt;
         if (!GetRenderSystem()) { return; }
 
@@ -68,7 +68,7 @@ namespace dodoe {
         pruneRemovedLights(active_lights);
     }
 
-    bool LightSystem::syncDirectionalLight(Entity entity) {
+    bool LightRunSystem::syncDirectionalLight(Entity entity) {
         auto& id = entity.getComponent<IDComponent>();
         auto& transform = entity.getComponent<TransformComponent>();
         auto& light = entity.getComponent<DirectionalLightComponent>();
@@ -98,7 +98,7 @@ namespace dodoe {
         return true;
     }
 
-    bool LightSystem::syncPointLight(Entity entity) {
+    bool LightRunSystem::syncPointLight(Entity entity) {
         auto& id = entity.getComponent<IDComponent>();
         auto& transform = entity.getComponent<TransformComponent>();
         auto& light = entity.getComponent<PointLightComponent>();
@@ -128,7 +128,7 @@ namespace dodoe {
         return true;
     }
 
-    bool LightSystem::syncSpotLight(Entity entity) {
+    bool LightRunSystem::syncSpotLight(Entity entity) {
         auto& id = entity.getComponent<IDComponent>();
         auto& transform = entity.getComponent<TransformComponent>();
         auto& light = entity.getComponent<SpotLightComponent>();
@@ -160,7 +160,7 @@ namespace dodoe {
         return true;
     }
 
-    void LightSystem::pruneRemovedLights(const UnorderedSet<UUID>& active_lights) {
+    void LightRunSystem::pruneRemovedLights(const UnorderedSet<UUID>& active_lights) {
         for (auto it = m_submitted_lights.begin(); it != m_submitted_lights.end();) {
             if (!active_lights.contains(it->first)) {
                 RenderCommandQueue::RemoveLight(it->first);
@@ -171,7 +171,7 @@ namespace dodoe {
         }
     }
 
-    bool LightSystem::needsLightSync(Entity entity, const LightType kind) const {
+    bool LightRunSystem::needsLightSync(Entity entity, const LightType kind) const {
         const auto& id = entity.getComponent<IDComponent>();
         const auto& transform = entity.getComponent<TransformComponent>();
         const bool light_dirty = kind == LightType::Point
@@ -189,7 +189,7 @@ namespace dodoe {
             light_dirty;
     }
 
-    Matrix4f LightSystem::buildWorldMatrix(const TransformComponent& transform) {
+    Matrix4f LightRunSystem::buildWorldMatrix(const TransformComponent& transform) {
         Matrix4f world(1.0f);
         world = Math::Translate(world, transform.position);
         world = Math::Rotate(world, Math::Radians(transform.rotation.x), Vector3f(1.0f, 0.0f, 0.0f));

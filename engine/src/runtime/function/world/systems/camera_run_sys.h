@@ -8,9 +8,9 @@
 
 namespace dodoe {
 
-    class CameraSystem : public System {
+    class CameraRunSystem : public System {
     public:
-        ~CameraSystem() override;
+        ~CameraRunSystem() override;
         [[nodiscard]] SystemAccess getAccess() const override;
         void update(Registry& reg, float dt) override;
     };

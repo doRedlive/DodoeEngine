@@ -1,6 +1,6 @@
 // do@Redlive
 
-#include "audio_play_system.h"
+#include "audio_play_run_sys.h"
 
 #include "runtime/core/context/system_context.h"
 #include "runtime/function/audio/audio_system.h"
@@ -8,21 +8,21 @@
 
 namespace dodoe {
 
-    AudioPlaySystem::~AudioPlaySystem() = default;
+    AudioPlayRunSystem::~AudioPlayRunSystem() = default;
 
-    SystemAccess AudioPlaySystem::getAccess() const {
+    SystemAccess AudioPlayRunSystem::getAccess() const {
         return SystemAccessBuilder{}
             .readsComponents<IDComponent, TransformComponent, AudioSourceComponent, AudioListenerComponent, ActiveComponent, HierarchyComponent>()
             .build();
     }
 
-    void AudioPlaySystem::update(Registry& reg, float dt) {
+    void AudioPlayRunSystem::update(Registry& reg, float dt) {
         (void)dt;
         syncListener(reg);
         syncSources(reg);
     }
 
-    void AudioPlaySystem::syncListener(Registry& reg) {
+    void AudioPlayRunSystem::syncListener(Registry& reg) {
         auto* audio = GetAudioSystem();
         if (!audio) {
             return;
@@ -38,7 +38,7 @@ namespace dodoe {
         }
     }
 
-    void AudioPlaySystem::syncSources(Registry& reg) {
+    void AudioPlayRunSystem::syncSources(Registry& reg) {
         auto* audio = GetAudioSystem();
         if (!audio) {
             return;
@@ -107,7 +107,7 @@ namespace dodoe {
         pruneRemoved(active);
     }
 
-    void AudioPlaySystem::pruneRemoved(const UnorderedSet<UUID>& active) {
+    void AudioPlayRunSystem::pruneRemoved(const UnorderedSet<UUID>& active) {
         auto* audio = GetAudioSystem();
         if (!audio) {
             m_sources.clear();

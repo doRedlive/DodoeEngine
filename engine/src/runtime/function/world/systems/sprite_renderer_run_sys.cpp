@@ -1,6 +1,6 @@
 // do@Redlive
 
-#include "sprite_renderer_system.h"
+#include "sprite_renderer_run_sys.h"
 
 #include "runtime/core/context/system_context.h"
 #include "runtime/function/render/render_command_queue.h"
@@ -13,15 +13,15 @@
 
 namespace dodoe {
 
-    SpriteRendererSystem::~SpriteRendererSystem() = default;
+    SpriteRendererRunSystem::~SpriteRendererRunSystem() = default;
 
-    SystemAccess SpriteRendererSystem::getAccess() const {
+    SystemAccess SpriteRendererRunSystem::getAccess() const {
         return SystemAccessBuilder{}
             .readsComponents<IDComponent, TransformComponent, SpriteRendererComponent, ActiveComponent, HierarchyComponent>()
             .build();
     }
 
-    void SpriteRendererSystem::update(Registry& reg, float dt) {
+    void SpriteRendererRunSystem::update(Registry& reg, float dt) {
         (void)dt;
 
         auto sprite_view = reg.view<IDComponent, TransformComponent, SpriteRendererComponent>();
@@ -46,7 +46,7 @@ namespace dodoe {
         pruneRemovedSprites(active_sprites);
     }
 
-    bool SpriteRendererSystem::syncSpriteRenderer(Entity entity) {
+    bool SpriteRendererRunSystem::syncSpriteRenderer(Entity entity) {
         auto& id = entity.getComponent<IDComponent>();
         auto& transform = entity.getComponent<TransformComponent>();
         auto& sr = entity.getComponent<SpriteRendererComponent>();
@@ -99,7 +99,7 @@ namespace dodoe {
         return true;
     }
 
-    void SpriteRendererSystem::pruneRemovedSprites(const UnorderedSet<UUID>& active_sprites) {
+    void SpriteRendererRunSystem::pruneRemovedSprites(const UnorderedSet<UUID>& active_sprites) {
         for (auto it = m_submitted_sprites.begin(); it != m_submitted_sprites.end();) {
             if (active_sprites.find(*it) == active_sprites.end()) {
                 RenderCommandQueue::RemoveSprite(*it);
@@ -110,7 +110,7 @@ namespace dodoe {
         }
     }
 
-    bool SpriteRendererSystem::needsSync(Entity entity) const {
+    bool SpriteRendererRunSystem::needsSync(Entity entity) const {
         const auto& id = entity.getComponent<IDComponent>();
         const auto& transform = entity.getComponent<TransformComponent>();
         const auto& sr = entity.getComponent<SpriteRendererComponent>();
@@ -121,7 +121,7 @@ namespace dodoe {
             sr.dirty;
     }
 
-    Matrix4f SpriteRendererSystem::buildWorldMatrix(const TransformComponent& transform) {
+    Matrix4f SpriteRendererRunSystem::buildWorldMatrix(const TransformComponent& transform) {
         Matrix4f world(1.0f);
         world = Math::Translate(world, Vector3f(transform.position.x, transform.position.y, 0.0f));
         world = Math::Rotate(world, Math::Radians(transform.rotation.z), Vector3f(0.0f, 0.0f, 1.0f));
@@ -129,7 +129,7 @@ namespace dodoe {
         return world;
     }
 
-    Vector2f SpriteRendererSystem::computeSpriteNaturalSize(const Sprite* sprite) const {
+    Vector2f SpriteRendererRunSystem::computeSpriteNaturalSize(const Sprite* sprite) const {
         return sprite->getNaturalSize();
     }
 

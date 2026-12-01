@@ -1,6 +1,6 @@
 // do@Redlive
 
-#include "line_renderer_system.h"
+#include "line_renderer_run_sys.h"
 
 #include "runtime/core/context/system_context.h"
 #include "runtime/function/render/render_command_queue.h"
@@ -11,15 +11,15 @@
 
 namespace dodoe {
 
-    LineRendererSystem::~LineRendererSystem() = default;
+    LineRendererRunSystem::~LineRendererRunSystem() = default;
 
-    SystemAccess LineRendererSystem::getAccess() const {
+    SystemAccess LineRendererRunSystem::getAccess() const {
         return SystemAccessBuilder{}
             .readsComponents<IDComponent, TransformComponent, LineRendererComponent, ActiveComponent, HierarchyComponent>()
             .build();
     }
 
-    void LineRendererSystem::update(Registry& reg, Float dt) {
+    void LineRendererRunSystem::update(Registry& reg, Float dt) {
         (void)dt;
 
         auto view = reg.view<IDComponent, TransformComponent, LineRendererComponent>();
@@ -43,7 +43,7 @@ namespace dodoe {
         pruneRemoved(active);
     }
 
-    Bool LineRendererSystem::syncLine(Entity entity) {
+    Bool LineRendererRunSystem::syncLine(Entity entity) {
         auto& id = entity.getComponent<IDComponent>();
         auto& transform = entity.getComponent<TransformComponent>();
         auto& line = entity.getComponent<LineRendererComponent>();
@@ -64,7 +64,7 @@ namespace dodoe {
         return true;
     }
 
-    void LineRendererSystem::pruneRemoved(const UnorderedSet<UUID>& active) {
+    void LineRendererRunSystem::pruneRemoved(const UnorderedSet<UUID>& active) {
         for (auto it = m_submitted.begin(); it != m_submitted.end();) {
             if (active.find(*it) == active.end()) {
                 RenderCommandQueue::RemoveSprite(*it);
@@ -75,7 +75,7 @@ namespace dodoe {
         }
     }
 
-    Bool LineRendererSystem::needsSync(Entity entity) const {
+    Bool LineRendererRunSystem::needsSync(Entity entity) const {
         const auto& id = entity.getComponent<IDComponent>();
         const auto& transform = entity.getComponent<TransformComponent>();
         const auto& line = entity.getComponent<LineRendererComponent>();
@@ -86,7 +86,7 @@ namespace dodoe {
             line.dirty;
     }
 
-    Matrix4f LineRendererSystem::buildWorldMatrix(const TransformComponent& transform, const LineRendererComponent& line) const {
+    Matrix4f LineRendererRunSystem::buildWorldMatrix(const TransformComponent& transform, const LineRendererComponent& line) const {
         const Float angle = std::atan2(line.direction.y, line.direction.x);
         const Float half_len = line.length * 0.5f;
 

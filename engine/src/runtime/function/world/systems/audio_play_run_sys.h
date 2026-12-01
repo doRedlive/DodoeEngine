@@ -9,12 +9,12 @@
 
 namespace dodoe {
 
-    class AudioPlaySystem : public System {
+    class AudioPlayRunSystem : public System {
         UnorderedMap<UUID, AudioSourceId> m_sources{};
         UnorderedSet<UUID> m_awake_played{};
 
     public:
-        ~AudioPlaySystem() override;
+        ~AudioPlayRunSystem() override;
         [[nodiscard]] SystemAccess getAccess() const override;
         void update(Registry& reg, float dt) override;
 

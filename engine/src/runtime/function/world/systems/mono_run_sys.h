@@ -12,9 +12,9 @@
 
 namespace dodoe {
 
-    class MonoSystem : public System {
+    class MonoRunSystem : public System {
     public: 
-        ~MonoSystem() override;
+        ~MonoRunSystem() override;
 
         [[nodiscard]] SystemAccess getAccess() const override;
         void start(Registry& reg) override;

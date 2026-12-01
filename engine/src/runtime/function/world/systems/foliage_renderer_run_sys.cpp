@@ -1,4 +1,4 @@
-#include "foliage_renderer_system.h"
+#include "foliage_renderer_run_sys.h"
 
 #include "runtime/core/context/system_context.h"
 #include "runtime/function/render/render_command_queue.h"
@@ -12,15 +12,15 @@
 
 namespace dodoe {
 
-    FoliageRendererSystem::~FoliageRendererSystem() = default;
+    FoliageRendererRunSystem::~FoliageRendererRunSystem() = default;
 
-    SystemAccess FoliageRendererSystem::getAccess() const {
+    SystemAccess FoliageRendererRunSystem::getAccess() const {
         return SystemAccessBuilder{}
             .readsComponents<IDComponent, TransformComponent, FoliageRendererComponent, HierarchyComponent, ActiveComponent>()
             .build();
     }
 
-    void FoliageRendererSystem::update(Registry& reg, float dt) {
+    void FoliageRendererRunSystem::update(Registry& reg, float dt) {
         (void)dt;
         if (!GetRenderSystem()) { return; }
 
@@ -49,7 +49,7 @@ namespace dodoe {
         pruneRemovedObjects(active_objects);
     }
 
-    bool FoliageRendererSystem::syncFoliageRenderer(Entity entity) {
+    bool FoliageRendererRunSystem::syncFoliageRenderer(Entity entity) {
         auto& id = entity.getComponent<IDComponent>();
         auto& transform = entity.getComponent<TransformComponent>();
         auto& foliage = entity.getComponent<FoliageRendererComponent>();
@@ -86,7 +86,7 @@ namespace dodoe {
         return true;
     }
 
-    void FoliageRendererSystem::pruneRemovedObjects(const UnorderedSet<UUID>& active_objects) {
+    void FoliageRendererRunSystem::pruneRemovedObjects(const UnorderedSet<UUID>& active_objects) {
         for (auto it = m_submitted_objects.begin(); it != m_submitted_objects.end();) {
             if (!active_objects.contains(*it)) {
                 RenderCommandQueue::RemovePrimitive(*it);
@@ -97,7 +97,7 @@ namespace dodoe {
         }
     }
 
-    bool FoliageRendererSystem::needsObjectSync(Entity entity) const {
+    bool FoliageRendererRunSystem::needsObjectSync(Entity entity) const {
         const auto& id = entity.getComponent<IDComponent>();
         const auto& transform = entity.getComponent<TransformComponent>();
         const auto& foliage = entity.getComponent<FoliageRendererComponent>();
@@ -144,14 +144,14 @@ namespace dodoe {
 
     } // namespace
 
-    Scope<PrimitiveRenderObject> FoliageRendererSystem::buildRenderObject(const FoliageRendererComponent& component) {
+    Scope<PrimitiveRenderObject> FoliageRendererRunSystem::buildRenderObject(const FoliageRendererComponent& component) {
         auto render_object = create_scope<FoliageRenderObject>();
         render_object->applyType(buildFoliageType(component));
         render_object->setInstances(buildInstanceData(component));
         return render_object;
     }
 
-    Matrix4f FoliageRendererSystem::buildWorldMatrix(const TransformComponent& transform) {
+    Matrix4f FoliageRendererRunSystem::buildWorldMatrix(const TransformComponent& transform) {
         Matrix4f world(1.0f);
         world = Math::Translate(world, transform.position);
         world = Math::Rotate(world, Math::Radians(transform.rotation.x), Vector3f(1.0f, 0.0f, 0.0f));
