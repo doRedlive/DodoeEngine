@@ -12,6 +12,17 @@ internal static class BehaviourBinder
             _pending.Add(mb);
     }
 
+    public static void ForgetEntity(ulong entityId)
+    {
+        for (int i = _pending.Count - 1; i >= 0; i--)
+        {
+            var mb = _pending[i];
+            if (mb.Entity == null || mb.Entity.ID != entityId) continue;
+            mb._destroyed = true;
+            _pending.RemoveAt(i);
+        }
+    }
+
     public static void BindOrphans(Scene scene)
     {
         if (scene == null || _pending.Count == 0)

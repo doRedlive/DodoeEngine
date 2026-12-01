@@ -23,6 +23,16 @@ public static class SceneManager
             if (string.IsNullOrEmpty(sceneName))
                 return null!;
 
+            if (_activeScene != null && _activeScene._name != sceneName)
+            {
+                var previous = _activeScene;
+                _activeScene = null;
+                previous.NotifyStop();
+                previous.Discard();
+                _scenes.Remove(previous._name);
+                OnSceneUnloaded?.Invoke(previous);
+            }
+
             if (!_scenes.TryGetValue(sceneName, out var scene))
             {
                 scene = new Scene(sceneName);

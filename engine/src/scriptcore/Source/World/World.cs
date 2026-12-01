@@ -106,6 +106,14 @@ public class World
 
     internal void RemoveEntityLocal(ulong entityId)
     {
+        BehaviourBinder.ForgetEntity(entityId);
+
+        foreach (var scene in SceneManager.GetAllScenes())
+        {
+            if (scene.FindByID(entityId) == null) continue;
+            scene.RemoveEntity(entityId);
+        }
+
         ManagedComponentStore.RemoveEntity(entityId);
         NativeProxyFactory.RemoveEntity(entityId);
     }

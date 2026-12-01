@@ -156,6 +156,58 @@ public class Scene
             _activeBehaviours.Add(comp);
     }
 
+    internal void RemoveEntity(ulong id)
+    {
+        foreach (var comp in _activeBehaviours)
+        {
+            if (comp.GameObject == null || comp.GameObject.ID != id || comp._destroyed) continue;
+            comp._destroyed = true;
+            try { comp.OnDestroy(); }
+            catch (Exception e) { Debug.LogError($"OnDestroy error in {comp.GetType().Name}: {e}"); }
+        }
+
+        _activeBehaviours.RemoveAll(mb => mb.GameObject != null && mb.GameObject.ID == id);
+        _awakeQueue.RemoveAll(mb => mb.GameObject != null && mb.GameObject.ID == id);
+        _startQueue.RemoveAll(mb => mb.GameObject != null && mb.GameObject.ID == id);
+
+        if (_gameObjects.TryGetValue(id, out var go))
+            go._destroyed = true;
+
+        Unregister(id);
+    }
+
+    internal void Discard()
+    {
+        var ids = new List<ulong>(_gameObjects.Keys);
+        var world = World.Current;
+        foreach (var id in ids)
+            world.RemoveEntityLocal(id);
+
+        foreach (var comp in _awakeQueue)
+            if (comp != null) comp._destroyed = true;
+        foreach (var comp in _startQueue)
+            if (comp != null) comp._destroyed = true;
+
+        _awakeQueue.Clear();
+        _startQueue.Clear();
+        _activeBehaviours.Clear();
+        _gameObjects.Clear();
+        _parentMap.Clear();
+        _childrenMap.Clear();
+        _destroyQueue.Clear();
+        _isLoaded = false;
+        _isStarted = false;
+
+        try { OnSceneUnload?.Invoke(this); }
+        catch (Exception e) { Debug.LogError($"OnSceneUnload error: {e}"); }
+
+        OnSceneLoad = null;
+        OnSceneStart = null;
+        OnSceneUpdate = null;
+        OnSceneStop = null;
+        OnSceneUnload = null;
+    }
+
     internal void Unregister(ulong id)
     {
         _gameObjects.Remove(id);
