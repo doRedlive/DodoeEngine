@@ -2,10 +2,10 @@
     "m_entities": [
         {
             "m_managed_components": [],
-            "m_name": "New GameObject",
+            "m_name": "Grm(1)",
             "m_native_components": [
                 {
-                    "m_component": "{\"id\":1455446171250473886,\"name\":\"New GameObject\"}",
+                    "m_component": "{\"id\":1455446171250473886,\"name\":\"Grm(1)\"}",
                     "m_type_name": "IDComponent"
                 },
                 {
@@ -30,10 +30,10 @@
         },
         {
             "m_managed_components": [],
-            "m_name": "New GameObject",
+            "m_name": "Grm",
             "m_native_components": [
                 {
-                    "m_component": "{\"id\":5550496051735386015,\"name\":\"New GameObject\"}",
+                    "m_component": "{\"id\":5550496051735386015,\"name\":\"Grm\"}",
                     "m_type_name": "IDComponent"
                 },
                 {
@@ -55,6 +55,110 @@
             ],
             "m_parent": 0,
             "m_uuid": 5550496051735386015
+        },
+        {
+            "m_managed_components": [],
+            "m_name": "Main Camera",
+            "m_native_components": [
+                {
+                    "m_component": "{\"id\":10264257468694604148,\"name\":\"Main Camera\"}",
+                    "m_type_name": "IDComponent"
+                },
+                {
+                    "m_component": "{\"tag\":\"PrimaryCamera\"}",
+                    "m_type_name": "TagComponent"
+                },
+                {
+                    "m_component": "{\"position\":[0.0,0.0,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
+                    "m_type_name": "TransformComponent"
+                },
+                {
+                    "m_component": "{\"active_self\":true}",
+                    "m_type_name": "ActiveComponent"
+                },
+                {
+                    "m_component": "{\"aspect_ratio\":1.7777777777777777,\"background\":[0.6980392336845398,0.686274528503418,1.0,1.0],\"far_plane\":1000.0,\"fov\":60.0,\"near_plane\":0.01,\"type\":2,\"zoom\":1.0}",
+                    "m_type_name": "CameraComponent"
+                }
+            ],
+            "m_parent": 0,
+            "m_uuid": 10264257468694604148
+        },
+        {
+            "m_managed_components": [],
+            "m_name": "Rect Renderer",
+            "m_native_components": [
+                {
+                    "m_component": "{\"id\":14979978243263879296,\"name\":\"Rect Renderer\"}",
+                    "m_type_name": "IDComponent"
+                },
+                {
+                    "m_component": "{\"tag\":\"default\"}",
+                    "m_type_name": "TagComponent"
+                },
+                {
+                    "m_component": "{\"position\":[-11.438154220581055,-7.105520725250244,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
+                    "m_type_name": "TransformComponent"
+                },
+                {
+                    "m_component": "{\"active_self\":true}",
+                    "m_type_name": "ActiveComponent"
+                },
+                {
+                    "m_component": "{\"color\":[1.0,1.0,1.0,1.0],\"size\":[1.0,1.0],\"thickness\":0.0}",
+                    "m_type_name": "RectRendererComponent"
+                }
+            ],
+            "m_parent": 0,
+            "m_uuid": 14979978243263879296
+        },
+        {
+            "m_managed_components": [],
+            "m_name": "Line Renderer",
+            "m_native_components": [
+                {
+                    "m_component": "{\"id\":16957999420865848370,\"name\":\"Line Renderer\"}",
+                    "m_type_name": "IDComponent"
+                },
+                {
+                    "m_component": "{\"tag\":\"default\"}",
+                    "m_type_name": "TagComponent"
+                },
+                {
+                    "m_component": "{\"position\":[-11.698112487792969,0.693220853805542,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
+                    "m_type_name": "TransformComponent"
+                },
+                {
+                    "m_component": "{\"active_self\":true}",
+                    "m_type_name": "ActiveComponent"
+                }
+            ],
+            "m_parent": 0,
+            "m_uuid": 16957999420865848370
+        },
+        {
+            "m_managed_components": [],
+            "m_name": "Circle Renderer",
+            "m_native_components": [
+                {
+                    "m_component": "{\"id\":5499550575643533313,\"name\":\"Circle Renderer\"}",
+                    "m_type_name": "IDComponent"
+                },
+                {
+                    "m_component": "{\"tag\":\"default\"}",
+                    "m_type_name": "TagComponent"
+                },
+                {
+                    "m_component": "{\"position\":[-6.722572326660156,-14.97134780883789,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
+                    "m_type_name": "TransformComponent"
+                },
+                {
+                    "m_component": "{\"active_self\":true}",
+                    "m_type_name": "ActiveComponent"
+                }
+            ],
+            "m_parent": 0,
+            "m_uuid": 5499550575643533313
         }
     ],
     "m_name": "Test2D"
