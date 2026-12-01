@@ -120,11 +120,19 @@ namespace Generator
             filed_define.set("class_field_type_token", mapFieldTypeToken(field->m_type));
 
             Mustache::data attr_defines(Mustache::data::type::list);
-            for (const auto& [key, value] : field->getMetaData().getProperties())
+            const auto& properties = field->getMetaData().getProperties();
+            std::vector<std::string> property_keys;
+            property_keys.reserve(properties.size());
+            for (const auto& [key, value] : properties)
+            {
+                property_keys.emplace_back(key);
+            }
+            std::sort(property_keys.begin(), property_keys.end());
+            for (const auto& key : property_keys)
             {
                 Mustache::data attr_def;
                 attr_def.set("attr_key", key);
-                attr_def.set("attr_value", escapeStringLiteral(value));
+                attr_def.set("attr_value", escapeStringLiteral(properties.at(key)));
                 attr_defines.push_back(attr_def);
             }
             filed_define.set("class_field_attr_defines", attr_defines);

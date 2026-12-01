@@ -2,6 +2,26 @@ namespace GreenCake;
 
 using System;
 
+public sealed class AnimationDriveModeComponent : NativeComponent
+{
+    static AnimationDriveModeComponent()
+    {
+        NativeProxyFactory.Register<AnimationDriveModeComponent>(e => new AnimationDriveModeComponent { Entity = e });
+    }
+
+    public bool Enabled
+    {
+        get
+        {
+            return NativeCalls.AnimationDriveModeComponent_Enabled_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.AnimationDriveModeComponent_Enabled_Set(Entity.ID, value);
+        }
+    }
+
+}
 public sealed class AnimatorComponent : NativeComponent
 {
     static AnimatorComponent()
@@ -42,258 +62,6 @@ public sealed class AnimatorComponent : NativeComponent
         set
         {
             NativeCalls.AnimatorComponent_PlayOnAwake_Set(Entity.ID, value);
-        }
-    }
-
-}
-public sealed class TagComponent : NativeComponent
-{
-    static TagComponent()
-    {
-        NativeProxyFactory.Register<TagComponent>(e => new TagComponent { Entity = e });
-    }
-
-    public string Tag
-    {
-        get
-        {
-            return NativeCalls.TagComponent_Tag_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.TagComponent_Tag_Set(Entity.ID, value);
-        }
-    }
-
-}
-public sealed class BoxCollider2dComponent : NativeComponent
-{
-    static BoxCollider2dComponent()
-    {
-        NativeProxyFactory.Register<BoxCollider2dComponent>(e => new BoxCollider2dComponent { Entity = e });
-    }
-
-    public Vector2f Offset
-    {
-        get
-        {
-            return NativeCalls.BoxCollider2dComponent_Offset_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.BoxCollider2dComponent_Offset_Set(Entity.ID, ref value);
-        }
-    }
-
-    public Vector2f Size
-    {
-        get
-        {
-            return NativeCalls.BoxCollider2dComponent_Size_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.BoxCollider2dComponent_Size_Set(Entity.ID, ref value);
-        }
-    }
-
-    public bool IsSensor
-    {
-        get
-        {
-            return NativeCalls.BoxCollider2dComponent_IsSensor_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.BoxCollider2dComponent_IsSensor_Set(Entity.ID, value);
-        }
-    }
-
-    public uint Layer
-    {
-        get
-        {
-            return NativeCalls.BoxCollider2dComponent_Layer_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.BoxCollider2dComponent_Layer_Set(Entity.ID, value);
-        }
-    }
-
-    public uint Mask
-    {
-        get
-        {
-            return NativeCalls.BoxCollider2dComponent_Mask_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.BoxCollider2dComponent_Mask_Set(Entity.ID, value);
-        }
-    }
-
-    public float Density
-    {
-        get
-        {
-            return NativeCalls.BoxCollider2dComponent_Density_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.BoxCollider2dComponent_Density_Set(Entity.ID, value);
-        }
-    }
-
-    public float Friction
-    {
-        get
-        {
-            return NativeCalls.BoxCollider2dComponent_Friction_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.BoxCollider2dComponent_Friction_Set(Entity.ID, value);
-        }
-    }
-
-    public float Restitution
-    {
-        get
-        {
-            return NativeCalls.BoxCollider2dComponent_Restitution_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.BoxCollider2dComponent_Restitution_Set(Entity.ID, value);
-        }
-    }
-
-    public float RestitutionThreshold
-    {
-        get
-        {
-            return NativeCalls.BoxCollider2dComponent_RestitutionThreshold_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.BoxCollider2dComponent_RestitutionThreshold_Set(Entity.ID, value);
-        }
-    }
-
-}
-public sealed class CircleCollider2dComponent : NativeComponent
-{
-    static CircleCollider2dComponent()
-    {
-        NativeProxyFactory.Register<CircleCollider2dComponent>(e => new CircleCollider2dComponent { Entity = e });
-    }
-
-    public Vector2f Offset
-    {
-        get
-        {
-            return NativeCalls.CircleCollider2dComponent_Offset_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.CircleCollider2dComponent_Offset_Set(Entity.ID, ref value);
-        }
-    }
-
-    public float Radius
-    {
-        get
-        {
-            return NativeCalls.CircleCollider2dComponent_Radius_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.CircleCollider2dComponent_Radius_Set(Entity.ID, value);
-        }
-    }
-
-    public bool IsSensor
-    {
-        get
-        {
-            return NativeCalls.CircleCollider2dComponent_IsSensor_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.CircleCollider2dComponent_IsSensor_Set(Entity.ID, value);
-        }
-    }
-
-    public uint Layer
-    {
-        get
-        {
-            return NativeCalls.CircleCollider2dComponent_Layer_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.CircleCollider2dComponent_Layer_Set(Entity.ID, value);
-        }
-    }
-
-    public uint Mask
-    {
-        get
-        {
-            return NativeCalls.CircleCollider2dComponent_Mask_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.CircleCollider2dComponent_Mask_Set(Entity.ID, value);
-        }
-    }
-
-    public float Density
-    {
-        get
-        {
-            return NativeCalls.CircleCollider2dComponent_Density_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.CircleCollider2dComponent_Density_Set(Entity.ID, value);
-        }
-    }
-
-    public float Friction
-    {
-        get
-        {
-            return NativeCalls.CircleCollider2dComponent_Friction_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.CircleCollider2dComponent_Friction_Set(Entity.ID, value);
-        }
-    }
-
-    public float Restitution
-    {
-        get
-        {
-            return NativeCalls.CircleCollider2dComponent_Restitution_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.CircleCollider2dComponent_Restitution_Set(Entity.ID, value);
-        }
-    }
-
-    public float RestitutionThreshold
-    {
-        get
-        {
-            return NativeCalls.CircleCollider2dComponent_RestitutionThreshold_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.CircleCollider2dComponent_RestitutionThreshold_Set(Entity.ID, value);
         }
     }
 
@@ -378,26 +146,6 @@ public sealed class AudioSourceComponent : NativeComponent
     }
 
 }
-public sealed class AnimationDriveModeComponent : NativeComponent
-{
-    static AnimationDriveModeComponent()
-    {
-        NativeProxyFactory.Register<AnimationDriveModeComponent>(e => new AnimationDriveModeComponent { Entity = e });
-    }
-
-    public bool Enabled
-    {
-        get
-        {
-            return NativeCalls.AnimationDriveModeComponent_Enabled_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.AnimationDriveModeComponent_Enabled_Set(Entity.ID, value);
-        }
-    }
-
-}
 public sealed class BoneAttachmentComponent : NativeComponent
 {
     static BoneAttachmentComponent()
@@ -438,38 +186,6 @@ public sealed class BoneAttachmentComponent : NativeComponent
         set
         {
             NativeCalls.BoneAttachmentComponent_FollowRotation_Set(Entity.ID, value);
-        }
-    }
-
-}
-public sealed class SkyLightComponent : NativeComponent
-{
-    static SkyLightComponent()
-    {
-        NativeProxyFactory.Register<SkyLightComponent>(e => new SkyLightComponent { Entity = e });
-    }
-
-    public TextureCubemap Cubemap
-    {
-        get
-        {
-            return Object.FindObjectFromInstanceID<TextureCubemap>(NativeCalls.SkyLightComponent_Cubemap_Get(Entity.ID))!;
-        }
-        set
-        {
-            NativeCalls.SkyLightComponent_Cubemap_Set(Entity.ID, value?.InstanceID ?? 0);
-        }
-    }
-
-    public float Intensity
-    {
-        get
-        {
-            return NativeCalls.SkyLightComponent_Intensity_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.SkyLightComponent_Intensity_Set(Entity.ID, value);
         }
     }
 
@@ -854,58 +570,234 @@ public sealed class CircleRendererComponent : NativeComponent
     }
 
 }
-public sealed class TilemapComponent : NativeComponent
+public sealed class BoxCollider2dComponent : NativeComponent
 {
-    static TilemapComponent()
+    static BoxCollider2dComponent()
     {
-        NativeProxyFactory.Register<TilemapComponent>(e => new TilemapComponent { Entity = e });
+        NativeProxyFactory.Register<BoxCollider2dComponent>(e => new BoxCollider2dComponent { Entity = e });
     }
 
-    public uint MapWidth
+    public Vector2f Offset
     {
         get
         {
-            return NativeCalls.TilemapComponent_MapWidth_Get(Entity.ID);
+            return NativeCalls.BoxCollider2dComponent_Offset_Get(Entity.ID);
         }
         set
         {
-            NativeCalls.TilemapComponent_MapWidth_Set(Entity.ID, value);
+            NativeCalls.BoxCollider2dComponent_Offset_Set(Entity.ID, ref value);
         }
     }
 
-    public uint MapHeight
+    public Vector2f Size
     {
         get
         {
-            return NativeCalls.TilemapComponent_MapHeight_Get(Entity.ID);
+            return NativeCalls.BoxCollider2dComponent_Size_Get(Entity.ID);
         }
         set
         {
-            NativeCalls.TilemapComponent_MapHeight_Set(Entity.ID, value);
+            NativeCalls.BoxCollider2dComponent_Size_Set(Entity.ID, ref value);
         }
     }
 
-    public uint TileWidth
+    public bool IsSensor
     {
         get
         {
-            return NativeCalls.TilemapComponent_TileWidth_Get(Entity.ID);
+            return NativeCalls.BoxCollider2dComponent_IsSensor_Get(Entity.ID);
         }
         set
         {
-            NativeCalls.TilemapComponent_TileWidth_Set(Entity.ID, value);
+            NativeCalls.BoxCollider2dComponent_IsSensor_Set(Entity.ID, value);
         }
     }
 
-    public uint TileHeight
+    public uint Layer
     {
         get
         {
-            return NativeCalls.TilemapComponent_TileHeight_Get(Entity.ID);
+            return NativeCalls.BoxCollider2dComponent_Layer_Get(Entity.ID);
         }
         set
         {
-            NativeCalls.TilemapComponent_TileHeight_Set(Entity.ID, value);
+            NativeCalls.BoxCollider2dComponent_Layer_Set(Entity.ID, value);
+        }
+    }
+
+    public uint Mask
+    {
+        get
+        {
+            return NativeCalls.BoxCollider2dComponent_Mask_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.BoxCollider2dComponent_Mask_Set(Entity.ID, value);
+        }
+    }
+
+    public float Density
+    {
+        get
+        {
+            return NativeCalls.BoxCollider2dComponent_Density_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.BoxCollider2dComponent_Density_Set(Entity.ID, value);
+        }
+    }
+
+    public float Friction
+    {
+        get
+        {
+            return NativeCalls.BoxCollider2dComponent_Friction_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.BoxCollider2dComponent_Friction_Set(Entity.ID, value);
+        }
+    }
+
+    public float Restitution
+    {
+        get
+        {
+            return NativeCalls.BoxCollider2dComponent_Restitution_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.BoxCollider2dComponent_Restitution_Set(Entity.ID, value);
+        }
+    }
+
+    public float RestitutionThreshold
+    {
+        get
+        {
+            return NativeCalls.BoxCollider2dComponent_RestitutionThreshold_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.BoxCollider2dComponent_RestitutionThreshold_Set(Entity.ID, value);
+        }
+    }
+
+}
+public sealed class CircleCollider2dComponent : NativeComponent
+{
+    static CircleCollider2dComponent()
+    {
+        NativeProxyFactory.Register<CircleCollider2dComponent>(e => new CircleCollider2dComponent { Entity = e });
+    }
+
+    public Vector2f Offset
+    {
+        get
+        {
+            return NativeCalls.CircleCollider2dComponent_Offset_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.CircleCollider2dComponent_Offset_Set(Entity.ID, ref value);
+        }
+    }
+
+    public float Radius
+    {
+        get
+        {
+            return NativeCalls.CircleCollider2dComponent_Radius_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.CircleCollider2dComponent_Radius_Set(Entity.ID, value);
+        }
+    }
+
+    public bool IsSensor
+    {
+        get
+        {
+            return NativeCalls.CircleCollider2dComponent_IsSensor_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.CircleCollider2dComponent_IsSensor_Set(Entity.ID, value);
+        }
+    }
+
+    public uint Layer
+    {
+        get
+        {
+            return NativeCalls.CircleCollider2dComponent_Layer_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.CircleCollider2dComponent_Layer_Set(Entity.ID, value);
+        }
+    }
+
+    public uint Mask
+    {
+        get
+        {
+            return NativeCalls.CircleCollider2dComponent_Mask_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.CircleCollider2dComponent_Mask_Set(Entity.ID, value);
+        }
+    }
+
+    public float Density
+    {
+        get
+        {
+            return NativeCalls.CircleCollider2dComponent_Density_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.CircleCollider2dComponent_Density_Set(Entity.ID, value);
+        }
+    }
+
+    public float Friction
+    {
+        get
+        {
+            return NativeCalls.CircleCollider2dComponent_Friction_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.CircleCollider2dComponent_Friction_Set(Entity.ID, value);
+        }
+    }
+
+    public float Restitution
+    {
+        get
+        {
+            return NativeCalls.CircleCollider2dComponent_Restitution_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.CircleCollider2dComponent_Restitution_Set(Entity.ID, value);
+        }
+    }
+
+    public float RestitutionThreshold
+    {
+        get
+        {
+            return NativeCalls.CircleCollider2dComponent_RestitutionThreshold_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.CircleCollider2dComponent_RestitutionThreshold_Set(Entity.ID, value);
         }
     }
 
@@ -1042,6 +934,38 @@ public sealed class FoliageRendererComponent : NativeComponent
         set
         {
             NativeCalls.FoliageRendererComponent_InstanceBoundsExtent_Set(Entity.ID, ref value);
+        }
+    }
+
+}
+public sealed class HierarchyComponent : NativeComponent
+{
+    static HierarchyComponent()
+    {
+        NativeProxyFactory.Register<HierarchyComponent>(e => new HierarchyComponent { Entity = e });
+    }
+
+    public ulong ParentUuid
+    {
+        get
+        {
+            return NativeCalls.HierarchyComponent_ParentUuid_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.HierarchyComponent_ParentUuid_Set(Entity.ID, value);
+        }
+    }
+
+    public int ChildCount
+    {
+        get
+        {
+            return NativeCalls.HierarchyComponent_ChildCount_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.HierarchyComponent_ChildCount_Set(Entity.ID, value);
         }
     }
 
@@ -1242,94 +1166,6 @@ public sealed class RevoluteJoint2dComponent : NativeComponent
     }
 
 }
-public sealed class Rigidbody2dComponent : NativeComponent
-{
-    static Rigidbody2dComponent()
-    {
-        NativeProxyFactory.Register<Rigidbody2dComponent>(e => new Rigidbody2dComponent { Entity = e });
-    }
-
-    public float GravityScale
-    {
-        get
-        {
-            return NativeCalls.Rigidbody2dComponent_GravityScale_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.Rigidbody2dComponent_GravityScale_Set(Entity.ID, value);
-        }
-    }
-
-    public bool FixedRotation
-    {
-        get
-        {
-            return NativeCalls.Rigidbody2dComponent_FixedRotation_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.Rigidbody2dComponent_FixedRotation_Set(Entity.ID, value);
-        }
-    }
-
-}
-public sealed class MeshRendererComponent : NativeComponent
-{
-    static MeshRendererComponent()
-    {
-        NativeProxyFactory.Register<MeshRendererComponent>(e => new MeshRendererComponent { Entity = e });
-    }
-
-    public Mesh Mesh
-    {
-        get
-        {
-            return Object.FindObjectFromInstanceID<Mesh>(NativeCalls.MeshRendererComponent_Mesh_Get(Entity.ID))!;
-        }
-        set
-        {
-            NativeCalls.MeshRendererComponent_Mesh_Set(Entity.ID, value?.InstanceID ?? 0);
-        }
-    }
-
-    public int SectionIndex
-    {
-        get
-        {
-            return NativeCalls.MeshRendererComponent_SectionIndex_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.MeshRendererComponent_SectionIndex_Set(Entity.ID, value);
-        }
-    }
-
-    public bool Visible
-    {
-        get
-        {
-            return NativeCalls.MeshRendererComponent_Visible_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.MeshRendererComponent_Visible_Set(Entity.ID, value);
-        }
-    }
-
-    public bool CastShadow
-    {
-        get
-        {
-            return NativeCalls.MeshRendererComponent_CastShadow_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.MeshRendererComponent_CastShadow_Set(Entity.ID, value);
-        }
-    }
-
-}
 public sealed class DirectionalLightComponent : NativeComponent
 {
     static DirectionalLightComponent()
@@ -1498,6 +1334,186 @@ public sealed class SpotLightComponent : NativeComponent
     }
 
 }
+public sealed class LineRendererComponent : NativeComponent
+{
+    static LineRendererComponent()
+    {
+        NativeProxyFactory.Register<LineRendererComponent>(e => new LineRendererComponent { Entity = e });
+    }
+
+    public Vector2f Direction
+    {
+        get
+        {
+            return NativeCalls.LineRendererComponent_Direction_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.LineRendererComponent_Direction_Set(Entity.ID, ref value);
+        }
+    }
+
+    public float Length
+    {
+        get
+        {
+            return NativeCalls.LineRendererComponent_Length_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.LineRendererComponent_Length_Set(Entity.ID, value);
+        }
+    }
+
+    public float Thickness
+    {
+        get
+        {
+            return NativeCalls.LineRendererComponent_Thickness_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.LineRendererComponent_Thickness_Set(Entity.ID, value);
+        }
+    }
+
+    public Color Color
+    {
+        get
+        {
+            return NativeCalls.LineRendererComponent_Color_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.LineRendererComponent_Color_Set(Entity.ID, ref value);
+        }
+    }
+
+}
+public sealed class MeshRendererComponent : NativeComponent
+{
+    static MeshRendererComponent()
+    {
+        NativeProxyFactory.Register<MeshRendererComponent>(e => new MeshRendererComponent { Entity = e });
+    }
+
+    public Mesh Mesh
+    {
+        get
+        {
+            return Object.FindObjectFromInstanceID<Mesh>(NativeCalls.MeshRendererComponent_Mesh_Get(Entity.ID))!;
+        }
+        set
+        {
+            NativeCalls.MeshRendererComponent_Mesh_Set(Entity.ID, value?.InstanceID ?? 0);
+        }
+    }
+
+    public int SectionIndex
+    {
+        get
+        {
+            return NativeCalls.MeshRendererComponent_SectionIndex_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.MeshRendererComponent_SectionIndex_Set(Entity.ID, value);
+        }
+    }
+
+    public bool Visible
+    {
+        get
+        {
+            return NativeCalls.MeshRendererComponent_Visible_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.MeshRendererComponent_Visible_Set(Entity.ID, value);
+        }
+    }
+
+    public bool CastShadow
+    {
+        get
+        {
+            return NativeCalls.MeshRendererComponent_CastShadow_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.MeshRendererComponent_CastShadow_Set(Entity.ID, value);
+        }
+    }
+
+}
+public sealed class PrefabInstanceComponent : NativeComponent
+{
+    static PrefabInstanceComponent()
+    {
+        NativeProxyFactory.Register<PrefabInstanceComponent>(e => new PrefabInstanceComponent { Entity = e });
+    }
+
+    public Prefab Prefab
+    {
+        get
+        {
+            return Object.FindObjectFromInstanceID<Prefab>(NativeCalls.PrefabInstanceComponent_Prefab_Get(Entity.ID))!;
+        }
+        set
+        {
+            NativeCalls.PrefabInstanceComponent_Prefab_Set(Entity.ID, value?.InstanceID ?? 0);
+        }
+    }
+
+    public Vector3f Position
+    {
+        get
+        {
+            return NativeCalls.PrefabInstanceComponent_Position_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.PrefabInstanceComponent_Position_Set(Entity.ID, ref value);
+        }
+    }
+
+    public Vector3f Rotation
+    {
+        get
+        {
+            return NativeCalls.PrefabInstanceComponent_Rotation_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.PrefabInstanceComponent_Rotation_Set(Entity.ID, ref value);
+        }
+    }
+
+    public Vector3f Scale
+    {
+        get
+        {
+            return NativeCalls.PrefabInstanceComponent_Scale_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.PrefabInstanceComponent_Scale_Set(Entity.ID, ref value);
+        }
+    }
+
+    public string Overrides
+    {
+        get
+        {
+            return NativeCalls.PrefabInstanceComponent_Overrides_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.PrefabInstanceComponent_Overrides_Set(Entity.ID, value);
+        }
+    }
+
+}
 public sealed class RectRendererComponent : NativeComponent
 {
     static RectRendererComponent()
@@ -1538,6 +1554,38 @@ public sealed class RectRendererComponent : NativeComponent
         set
         {
             NativeCalls.RectRendererComponent_Thickness_Set(Entity.ID, value);
+        }
+    }
+
+}
+public sealed class Rigidbody2dComponent : NativeComponent
+{
+    static Rigidbody2dComponent()
+    {
+        NativeProxyFactory.Register<Rigidbody2dComponent>(e => new Rigidbody2dComponent { Entity = e });
+    }
+
+    public float GravityScale
+    {
+        get
+        {
+            return NativeCalls.Rigidbody2dComponent_GravityScale_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.Rigidbody2dComponent_GravityScale_Set(Entity.ID, value);
+        }
+    }
+
+    public bool FixedRotation
+    {
+        get
+        {
+            return NativeCalls.Rigidbody2dComponent_FixedRotation_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.Rigidbody2dComponent_FixedRotation_Set(Entity.ID, value);
         }
     }
 
@@ -1630,6 +1678,38 @@ public sealed class RigidbodyComponent : NativeComponent
         set
         {
             NativeCalls.RigidbodyComponent_Enabled_Set(Entity.ID, value);
+        }
+    }
+
+}
+public sealed class SkyLightComponent : NativeComponent
+{
+    static SkyLightComponent()
+    {
+        NativeProxyFactory.Register<SkyLightComponent>(e => new SkyLightComponent { Entity = e });
+    }
+
+    public TextureCubemap Cubemap
+    {
+        get
+        {
+            return Object.FindObjectFromInstanceID<TextureCubemap>(NativeCalls.SkyLightComponent_Cubemap_Get(Entity.ID))!;
+        }
+        set
+        {
+            NativeCalls.SkyLightComponent_Cubemap_Set(Entity.ID, value?.InstanceID ?? 0);
+        }
+    }
+
+    public float Intensity
+    {
+        get
+        {
+            return NativeCalls.SkyLightComponent_Intensity_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.SkyLightComponent_Intensity_Set(Entity.ID, value);
         }
     }
 
@@ -1750,62 +1830,6 @@ public sealed class SphereColliderComponent : NativeComponent
     }
 
 }
-public sealed class LineRendererComponent : NativeComponent
-{
-    static LineRendererComponent()
-    {
-        NativeProxyFactory.Register<LineRendererComponent>(e => new LineRendererComponent { Entity = e });
-    }
-
-    public Vector2f Direction
-    {
-        get
-        {
-            return NativeCalls.LineRendererComponent_Direction_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.LineRendererComponent_Direction_Set(Entity.ID, ref value);
-        }
-    }
-
-    public float Length
-    {
-        get
-        {
-            return NativeCalls.LineRendererComponent_Length_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.LineRendererComponent_Length_Set(Entity.ID, value);
-        }
-    }
-
-    public float Thickness
-    {
-        get
-        {
-            return NativeCalls.LineRendererComponent_Thickness_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.LineRendererComponent_Thickness_Set(Entity.ID, value);
-        }
-    }
-
-    public Color Color
-    {
-        get
-        {
-            return NativeCalls.LineRendererComponent_Color_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.LineRendererComponent_Color_Set(Entity.ID, ref value);
-        }
-    }
-
-}
 public sealed class SpriteRendererComponent : NativeComponent
 {
     static SpriteRendererComponent()
@@ -1874,146 +1898,22 @@ public sealed class SpriteRendererComponent : NativeComponent
     }
 
 }
-public sealed class TransformComponent : NativeComponent
+public sealed class TagComponent : NativeComponent
 {
-    static TransformComponent()
+    static TagComponent()
     {
-        NativeProxyFactory.Register<TransformComponent>(e => new TransformComponent { Entity = e });
+        NativeProxyFactory.Register<TagComponent>(e => new TagComponent { Entity = e });
     }
 
-    public Vector3f Position
+    public string Tag
     {
         get
         {
-            return NativeCalls.TransformComponent_Position_Get(Entity.ID);
+            return NativeCalls.TagComponent_Tag_Get(Entity.ID);
         }
         set
         {
-            NativeCalls.TransformComponent_Position_Set(Entity.ID, ref value);
-        }
-    }
-
-    public Vector3f Rotation
-    {
-        get
-        {
-            return NativeCalls.TransformComponent_Rotation_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.TransformComponent_Rotation_Set(Entity.ID, ref value);
-        }
-    }
-
-    public Vector3f Scale
-    {
-        get
-        {
-            return NativeCalls.TransformComponent_Scale_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.TransformComponent_Scale_Set(Entity.ID, ref value);
-        }
-    }
-
-}
-public sealed class HierarchyComponent : NativeComponent
-{
-    static HierarchyComponent()
-    {
-        NativeProxyFactory.Register<HierarchyComponent>(e => new HierarchyComponent { Entity = e });
-    }
-
-    public ulong ParentUuid
-    {
-        get
-        {
-            return NativeCalls.HierarchyComponent_ParentUuid_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.HierarchyComponent_ParentUuid_Set(Entity.ID, value);
-        }
-    }
-
-    public int ChildCount
-    {
-        get
-        {
-            return NativeCalls.HierarchyComponent_ChildCount_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.HierarchyComponent_ChildCount_Set(Entity.ID, value);
-        }
-    }
-
-}
-public sealed class PrefabInstanceComponent : NativeComponent
-{
-    static PrefabInstanceComponent()
-    {
-        NativeProxyFactory.Register<PrefabInstanceComponent>(e => new PrefabInstanceComponent { Entity = e });
-    }
-
-    public Prefab Prefab
-    {
-        get
-        {
-            return Object.FindObjectFromInstanceID<Prefab>(NativeCalls.PrefabInstanceComponent_Prefab_Get(Entity.ID))!;
-        }
-        set
-        {
-            NativeCalls.PrefabInstanceComponent_Prefab_Set(Entity.ID, value?.InstanceID ?? 0);
-        }
-    }
-
-    public Vector3f Position
-    {
-        get
-        {
-            return NativeCalls.PrefabInstanceComponent_Position_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.PrefabInstanceComponent_Position_Set(Entity.ID, ref value);
-        }
-    }
-
-    public Vector3f Rotation
-    {
-        get
-        {
-            return NativeCalls.PrefabInstanceComponent_Rotation_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.PrefabInstanceComponent_Rotation_Set(Entity.ID, ref value);
-        }
-    }
-
-    public Vector3f Scale
-    {
-        get
-        {
-            return NativeCalls.PrefabInstanceComponent_Scale_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.PrefabInstanceComponent_Scale_Set(Entity.ID, ref value);
-        }
-    }
-
-    public string Overrides
-    {
-        get
-        {
-            return NativeCalls.PrefabInstanceComponent_Overrides_Get(Entity.ID);
-        }
-        set
-        {
-            NativeCalls.PrefabInstanceComponent_Overrides_Set(Entity.ID, value);
+            NativeCalls.TagComponent_Tag_Set(Entity.ID, value);
         }
     }
 
@@ -2106,6 +2006,106 @@ public sealed class TileLayerComponent : NativeComponent
         set
         {
             NativeCalls.TileLayerComponent_OffsetY_Set(Entity.ID, value);
+        }
+    }
+
+}
+public sealed class TilemapComponent : NativeComponent
+{
+    static TilemapComponent()
+    {
+        NativeProxyFactory.Register<TilemapComponent>(e => new TilemapComponent { Entity = e });
+    }
+
+    public uint MapWidth
+    {
+        get
+        {
+            return NativeCalls.TilemapComponent_MapWidth_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.TilemapComponent_MapWidth_Set(Entity.ID, value);
+        }
+    }
+
+    public uint MapHeight
+    {
+        get
+        {
+            return NativeCalls.TilemapComponent_MapHeight_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.TilemapComponent_MapHeight_Set(Entity.ID, value);
+        }
+    }
+
+    public uint TileWidth
+    {
+        get
+        {
+            return NativeCalls.TilemapComponent_TileWidth_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.TilemapComponent_TileWidth_Set(Entity.ID, value);
+        }
+    }
+
+    public uint TileHeight
+    {
+        get
+        {
+            return NativeCalls.TilemapComponent_TileHeight_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.TilemapComponent_TileHeight_Set(Entity.ID, value);
+        }
+    }
+
+}
+public sealed class TransformComponent : NativeComponent
+{
+    static TransformComponent()
+    {
+        NativeProxyFactory.Register<TransformComponent>(e => new TransformComponent { Entity = e });
+    }
+
+    public Vector3f Position
+    {
+        get
+        {
+            return NativeCalls.TransformComponent_Position_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.TransformComponent_Position_Set(Entity.ID, ref value);
+        }
+    }
+
+    public Vector3f Rotation
+    {
+        get
+        {
+            return NativeCalls.TransformComponent_Rotation_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.TransformComponent_Rotation_Set(Entity.ID, ref value);
+        }
+    }
+
+    public Vector3f Scale
+    {
+        get
+        {
+            return NativeCalls.TransformComponent_Scale_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.TransformComponent_Scale_Set(Entity.ID, ref value);
         }
     }
 

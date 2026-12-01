@@ -201,11 +201,21 @@ int MetaParser::parse(void)
 void MetaParser::generateFiles(void)
 {
     std::cerr << "Start generate runtime schemas(" << m_schema_modules.size() << ")..." << std::endl;
-    for (auto& schema : m_schema_modules)
+    std::vector<std::string> module_files;
+    module_files.reserve(m_schema_modules.size());
+    for (const auto& schema : m_schema_modules)
     {
+        module_files.emplace_back(schema.first);
+    }
+    std::sort(module_files.begin(), module_files.end(), [](const std::string& a, const std::string& b) {
+        return FsPath(a).filename().string() < FsPath(b).filename().string();
+    });
+    for (const auto& module_file : module_files)
+    {
+        auto& schema = m_schema_modules.at(module_file);
         for (auto& generator_iter : m_generators)
         {
-            generator_iter->generate(schema.first, schema.second);
+            generator_iter->generate(module_file, schema);
         }
     }
 

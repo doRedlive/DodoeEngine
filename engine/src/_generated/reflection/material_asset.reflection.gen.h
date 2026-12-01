@@ -173,8 +173,8 @@ public:
                 []() -> bool { return false; },
                 []() -> dodoe::FieldType { return dodoe::FieldType::Struct; },
                 [](std::vector<std::pair<const char*, const char*>>& out) {
-                    out.emplace_back("Enable", "");
                     out.emplace_back("AssetHandle", "");
+                    out.emplace_back("Enable", "");
                 }
             )
         );
@@ -194,8 +194,8 @@ public:
                 []() -> bool { return false; },
                 []() -> dodoe::FieldType { return dodoe::FieldType::Struct; },
                 [](std::vector<std::pair<const char*, const char*>>& out) {
-                    out.emplace_back("Enable", "");
                     out.emplace_back("AssetHandle", "");
+                    out.emplace_back("Enable", "");
                 }
             )
         );
@@ -215,8 +215,8 @@ public:
                 []() -> bool { return false; },
                 []() -> dodoe::FieldType { return dodoe::FieldType::Struct; },
                 [](std::vector<std::pair<const char*, const char*>>& out) {
-                    out.emplace_back("Enable", "");
                     out.emplace_back("AssetHandle", "");
+                    out.emplace_back("Enable", "");
                 }
             )
         );
@@ -236,8 +236,8 @@ public:
                 []() -> bool { return false; },
                 []() -> dodoe::FieldType { return dodoe::FieldType::Struct; },
                 [](std::vector<std::pair<const char*, const char*>>& out) {
-                    out.emplace_back("Enable", "");
                     out.emplace_back("AssetHandle", "");
+                    out.emplace_back("Enable", "");
                 }
             )
         );

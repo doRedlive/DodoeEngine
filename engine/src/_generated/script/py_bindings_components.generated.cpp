@@ -8,6 +8,13 @@
 namespace dodoe::py_bindings {
 
 void RegisterGeneratedComponents(py::module_& m) {
+    py::class_<AnimationDriveModeComponent>(m, "AnimationDriveModeComponent")
+        .def(py::init<>())
+        .def_readwrite("enabled", &AnimationDriveModeComponent::enabled)
+        ;
+
+    RegisterComponentType<AnimationDriveModeComponent>("AnimationDriveModeComponent");
+
     py::class_<AnimatorComponent>(m, "AnimatorComponent")
         .def(py::init<>())
         .def_readwrite("controller", &AnimatorComponent::controller)
@@ -16,43 +23,6 @@ void RegisterGeneratedComponents(py::module_& m) {
         ;
 
     RegisterComponentType<AnimatorComponent>("AnimatorComponent");
-
-    py::class_<TagComponent>(m, "TagComponent")
-        .def(py::init<>())
-        .def_readwrite("tag", &TagComponent::tag)
-        ;
-
-    RegisterComponentType<TagComponent>("TagComponent");
-
-    py::class_<BoxCollider2dComponent>(m, "BoxCollider2dComponent")
-        .def(py::init<>())
-        .def_readwrite("offset", &BoxCollider2dComponent::offset)
-        .def_readwrite("size", &BoxCollider2dComponent::size)
-        .def_readwrite("is_sensor", &BoxCollider2dComponent::is_sensor)
-        .def_readwrite("layer", &BoxCollider2dComponent::layer)
-        .def_readwrite("mask", &BoxCollider2dComponent::mask)
-        .def_readwrite("density", &BoxCollider2dComponent::density)
-        .def_readwrite("friction", &BoxCollider2dComponent::friction)
-        .def_readwrite("restitution", &BoxCollider2dComponent::restitution)
-        .def_readwrite("restitution_threshold", &BoxCollider2dComponent::restitution_threshold)
-        ;
-
-    RegisterComponentType<BoxCollider2dComponent>("BoxCollider2dComponent");
-
-    py::class_<CircleCollider2dComponent>(m, "CircleCollider2dComponent")
-        .def(py::init<>())
-        .def_readwrite("offset", &CircleCollider2dComponent::offset)
-        .def_readwrite("radius", &CircleCollider2dComponent::radius)
-        .def_readwrite("is_sensor", &CircleCollider2dComponent::is_sensor)
-        .def_readwrite("layer", &CircleCollider2dComponent::layer)
-        .def_readwrite("mask", &CircleCollider2dComponent::mask)
-        .def_readwrite("density", &CircleCollider2dComponent::density)
-        .def_readwrite("friction", &CircleCollider2dComponent::friction)
-        .def_readwrite("restitution", &CircleCollider2dComponent::restitution)
-        .def_readwrite("restitution_threshold", &CircleCollider2dComponent::restitution_threshold)
-        ;
-
-    RegisterComponentType<CircleCollider2dComponent>("CircleCollider2dComponent");
 
     py::class_<AudioSourceComponent>(m, "AudioSourceComponent")
         .def(py::init<>())
@@ -66,13 +36,6 @@ void RegisterGeneratedComponents(py::module_& m) {
 
     RegisterComponentType<AudioSourceComponent>("AudioSourceComponent");
 
-    py::class_<AnimationDriveModeComponent>(m, "AnimationDriveModeComponent")
-        .def(py::init<>())
-        .def_readwrite("enabled", &AnimationDriveModeComponent::enabled)
-        ;
-
-    RegisterComponentType<AnimationDriveModeComponent>("AnimationDriveModeComponent");
-
     py::class_<BoneAttachmentComponent>(m, "BoneAttachmentComponent")
         .def(py::init<>())
         .def_readwrite("bone_name", &BoneAttachmentComponent::bone_name)
@@ -81,14 +44,6 @@ void RegisterGeneratedComponents(py::module_& m) {
         ;
 
     RegisterComponentType<BoneAttachmentComponent>("BoneAttachmentComponent");
-
-    py::class_<SkyLightComponent>(m, "SkyLightComponent")
-        .def(py::init<>())
-        .def_readwrite("cubemap", &SkyLightComponent::cubemap)
-        .def_readwrite("intensity", &SkyLightComponent::intensity)
-        ;
-
-    RegisterComponentType<SkyLightComponent>("SkyLightComponent");
 
     py::class_<BoxColliderComponent>(m, "BoxColliderComponent")
         .def(py::init<>())
@@ -143,15 +98,35 @@ void RegisterGeneratedComponents(py::module_& m) {
 
     RegisterComponentType<CircleRendererComponent>("CircleRendererComponent");
 
-    py::class_<TilemapComponent>(m, "TilemapComponent")
+    py::class_<BoxCollider2dComponent>(m, "BoxCollider2dComponent")
         .def(py::init<>())
-        .def_readwrite("map_width", &TilemapComponent::map_width)
-        .def_readwrite("map_height", &TilemapComponent::map_height)
-        .def_readwrite("tile_width", &TilemapComponent::tile_width)
-        .def_readwrite("tile_height", &TilemapComponent::tile_height)
+        .def_readwrite("offset", &BoxCollider2dComponent::offset)
+        .def_readwrite("size", &BoxCollider2dComponent::size)
+        .def_readwrite("is_sensor", &BoxCollider2dComponent::is_sensor)
+        .def_readwrite("layer", &BoxCollider2dComponent::layer)
+        .def_readwrite("mask", &BoxCollider2dComponent::mask)
+        .def_readwrite("density", &BoxCollider2dComponent::density)
+        .def_readwrite("friction", &BoxCollider2dComponent::friction)
+        .def_readwrite("restitution", &BoxCollider2dComponent::restitution)
+        .def_readwrite("restitution_threshold", &BoxCollider2dComponent::restitution_threshold)
         ;
 
-    RegisterComponentType<TilemapComponent>("TilemapComponent");
+    RegisterComponentType<BoxCollider2dComponent>("BoxCollider2dComponent");
+
+    py::class_<CircleCollider2dComponent>(m, "CircleCollider2dComponent")
+        .def(py::init<>())
+        .def_readwrite("offset", &CircleCollider2dComponent::offset)
+        .def_readwrite("radius", &CircleCollider2dComponent::radius)
+        .def_readwrite("is_sensor", &CircleCollider2dComponent::is_sensor)
+        .def_readwrite("layer", &CircleCollider2dComponent::layer)
+        .def_readwrite("mask", &CircleCollider2dComponent::mask)
+        .def_readwrite("density", &CircleCollider2dComponent::density)
+        .def_readwrite("friction", &CircleCollider2dComponent::friction)
+        .def_readwrite("restitution", &CircleCollider2dComponent::restitution)
+        .def_readwrite("restitution_threshold", &CircleCollider2dComponent::restitution_threshold)
+        ;
+
+    RegisterComponentType<CircleCollider2dComponent>("CircleCollider2dComponent");
 
     py::class_<FoliageRendererInstance>(m, "FoliageRendererInstance")
         .def(py::init<>())
@@ -174,6 +149,14 @@ void RegisterGeneratedComponents(py::module_& m) {
         ;
 
     RegisterComponentType<FoliageRendererComponent>("FoliageRendererComponent");
+
+    py::class_<HierarchyComponent>(m, "HierarchyComponent")
+        .def(py::init<>())
+        .def_readwrite("parent_uuid", &HierarchyComponent::parent_uuid)
+        .def_readwrite("child_count", &HierarchyComponent::child_count)
+        ;
+
+    RegisterComponentType<HierarchyComponent>("HierarchyComponent");
 
     py::class_<DistanceJoint2dComponent>(m, "DistanceJoint2dComponent")
         .def(py::init<>())
@@ -201,24 +184,6 @@ void RegisterGeneratedComponents(py::module_& m) {
         ;
 
     RegisterComponentType<RevoluteJoint2dComponent>("RevoluteJoint2dComponent");
-
-    py::class_<Rigidbody2dComponent>(m, "Rigidbody2dComponent")
-        .def(py::init<>())
-        .def_readwrite("gravity_scale", &Rigidbody2dComponent::gravity_scale)
-        .def_readwrite("fixed_rotation", &Rigidbody2dComponent::fixed_rotation)
-        ;
-
-    RegisterComponentType<Rigidbody2dComponent>("Rigidbody2dComponent");
-
-    py::class_<MeshRendererComponent>(m, "MeshRendererComponent")
-        .def(py::init<>())
-        .def_readwrite("mesh", &MeshRendererComponent::mesh)
-        .def_readwrite("section_index", &MeshRendererComponent::section_index)
-        .def_readwrite("visible", &MeshRendererComponent::visible)
-        .def_readwrite("cast_shadow", &MeshRendererComponent::cast_shadow)
-        ;
-
-    RegisterComponentType<MeshRendererComponent>("MeshRendererComponent");
 
     py::class_<DirectionalLightComponent>(m, "DirectionalLightComponent")
         .def(py::init<>())
@@ -250,6 +215,37 @@ void RegisterGeneratedComponents(py::module_& m) {
 
     RegisterComponentType<SpotLightComponent>("SpotLightComponent");
 
+    py::class_<LineRendererComponent>(m, "LineRendererComponent")
+        .def(py::init<>())
+        .def_readwrite("direction", &LineRendererComponent::direction)
+        .def_readwrite("length", &LineRendererComponent::length)
+        .def_readwrite("thickness", &LineRendererComponent::thickness)
+        .def_readwrite("color", &LineRendererComponent::color)
+        ;
+
+    RegisterComponentType<LineRendererComponent>("LineRendererComponent");
+
+    py::class_<MeshRendererComponent>(m, "MeshRendererComponent")
+        .def(py::init<>())
+        .def_readwrite("mesh", &MeshRendererComponent::mesh)
+        .def_readwrite("section_index", &MeshRendererComponent::section_index)
+        .def_readwrite("visible", &MeshRendererComponent::visible)
+        .def_readwrite("cast_shadow", &MeshRendererComponent::cast_shadow)
+        ;
+
+    RegisterComponentType<MeshRendererComponent>("MeshRendererComponent");
+
+    py::class_<PrefabInstanceComponent>(m, "PrefabInstanceComponent")
+        .def(py::init<>())
+        .def_readwrite("prefab", &PrefabInstanceComponent::prefab)
+        .def_readwrite("position", &PrefabInstanceComponent::position)
+        .def_readwrite("rotation", &PrefabInstanceComponent::rotation)
+        .def_readwrite("scale", &PrefabInstanceComponent::scale)
+        .def_readwrite("overrides", &PrefabInstanceComponent::overrides)
+        ;
+
+    RegisterComponentType<PrefabInstanceComponent>("PrefabInstanceComponent");
+
     py::class_<RectRendererComponent>(m, "RectRendererComponent")
         .def(py::init<>())
         .def_readwrite("size", &RectRendererComponent::size)
@@ -258,6 +254,14 @@ void RegisterGeneratedComponents(py::module_& m) {
         ;
 
     RegisterComponentType<RectRendererComponent>("RectRendererComponent");
+
+    py::class_<Rigidbody2dComponent>(m, "Rigidbody2dComponent")
+        .def(py::init<>())
+        .def_readwrite("gravity_scale", &Rigidbody2dComponent::gravity_scale)
+        .def_readwrite("fixed_rotation", &Rigidbody2dComponent::fixed_rotation)
+        ;
+
+    RegisterComponentType<Rigidbody2dComponent>("Rigidbody2dComponent");
 
     py::class_<RigidbodyComponent>(m, "RigidbodyComponent")
         .def(py::init<>())
@@ -271,6 +275,14 @@ void RegisterGeneratedComponents(py::module_& m) {
         ;
 
     RegisterComponentType<RigidbodyComponent>("RigidbodyComponent");
+
+    py::class_<SkyLightComponent>(m, "SkyLightComponent")
+        .def(py::init<>())
+        .def_readwrite("cubemap", &SkyLightComponent::cubemap)
+        .def_readwrite("intensity", &SkyLightComponent::intensity)
+        ;
+
+    RegisterComponentType<SkyLightComponent>("SkyLightComponent");
 
     py::class_<SphereColliderComponent>(m, "SphereColliderComponent")
         .def(py::init<>())
@@ -287,16 +299,6 @@ void RegisterGeneratedComponents(py::module_& m) {
 
     RegisterComponentType<SphereColliderComponent>("SphereColliderComponent");
 
-    py::class_<LineRendererComponent>(m, "LineRendererComponent")
-        .def(py::init<>())
-        .def_readwrite("direction", &LineRendererComponent::direction)
-        .def_readwrite("length", &LineRendererComponent::length)
-        .def_readwrite("thickness", &LineRendererComponent::thickness)
-        .def_readwrite("color", &LineRendererComponent::color)
-        ;
-
-    RegisterComponentType<LineRendererComponent>("LineRendererComponent");
-
     py::class_<SpriteRendererComponent>(m, "SpriteRendererComponent")
         .def(py::init<>())
         .def_readwrite("sprite", &SpriteRendererComponent::sprite)
@@ -308,33 +310,12 @@ void RegisterGeneratedComponents(py::module_& m) {
 
     RegisterComponentType<SpriteRendererComponent>("SpriteRendererComponent");
 
-    py::class_<TransformComponent>(m, "TransformComponent")
+    py::class_<TagComponent>(m, "TagComponent")
         .def(py::init<>())
-        .def_readwrite("position", &TransformComponent::position)
-        .def_readwrite("rotation", &TransformComponent::rotation)
-        .def_readwrite("scale", &TransformComponent::scale)
+        .def_readwrite("tag", &TagComponent::tag)
         ;
 
-    RegisterComponentType<TransformComponent>("TransformComponent");
-
-    py::class_<HierarchyComponent>(m, "HierarchyComponent")
-        .def(py::init<>())
-        .def_readwrite("parent_uuid", &HierarchyComponent::parent_uuid)
-        .def_readwrite("child_count", &HierarchyComponent::child_count)
-        ;
-
-    RegisterComponentType<HierarchyComponent>("HierarchyComponent");
-
-    py::class_<PrefabInstanceComponent>(m, "PrefabInstanceComponent")
-        .def(py::init<>())
-        .def_readwrite("prefab", &PrefabInstanceComponent::prefab)
-        .def_readwrite("position", &PrefabInstanceComponent::position)
-        .def_readwrite("rotation", &PrefabInstanceComponent::rotation)
-        .def_readwrite("scale", &PrefabInstanceComponent::scale)
-        .def_readwrite("overrides", &PrefabInstanceComponent::overrides)
-        ;
-
-    RegisterComponentType<PrefabInstanceComponent>("PrefabInstanceComponent");
+    RegisterComponentType<TagComponent>("TagComponent");
 
     py::class_<TileLayerComponent>(m, "TileLayerComponent")
         .def(py::init<>())
@@ -348,6 +329,25 @@ void RegisterGeneratedComponents(py::module_& m) {
         ;
 
     RegisterComponentType<TileLayerComponent>("TileLayerComponent");
+
+    py::class_<TilemapComponent>(m, "TilemapComponent")
+        .def(py::init<>())
+        .def_readwrite("map_width", &TilemapComponent::map_width)
+        .def_readwrite("map_height", &TilemapComponent::map_height)
+        .def_readwrite("tile_width", &TilemapComponent::tile_width)
+        .def_readwrite("tile_height", &TilemapComponent::tile_height)
+        ;
+
+    RegisterComponentType<TilemapComponent>("TilemapComponent");
+
+    py::class_<TransformComponent>(m, "TransformComponent")
+        .def(py::init<>())
+        .def_readwrite("position", &TransformComponent::position)
+        .def_readwrite("rotation", &TransformComponent::rotation)
+        .def_readwrite("scale", &TransformComponent::scale)
+        ;
+
+    RegisterComponentType<TransformComponent>("TransformComponent");
 
 }
 

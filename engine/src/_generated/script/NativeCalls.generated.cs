@@ -5,6 +5,16 @@ namespace GreenCake;
 
 internal static unsafe partial class NativeCalls
 {
+    internal static bool AnimationDriveModeComponent_Enabled_Get(ulong entityId)
+    {
+        return b->native_AnimationDriveModeComponent_enabled_get(entityId);
+    }
+
+    internal static void AnimationDriveModeComponent_Enabled_Set(ulong entityId, bool v)
+    {
+        b->native_AnimationDriveModeComponent_enabled_set(entityId, v);
+    }
+
     internal static int AnimatorComponent_Controller_Get(ulong entityId)
     {
         return b->native_AnimatorComponent_controller_get(entityId);
@@ -33,196 +43,6 @@ internal static unsafe partial class NativeCalls
     internal static void AnimatorComponent_PlayOnAwake_Set(ulong entityId, bool v)
     {
         b->native_AnimatorComponent_play_on_awake_set(entityId, v);
-    }
-
-    internal static string TagComponent_Tag_Get(ulong entityId)
-    {
-        return PtrToStr(b->native_TagComponent_tag_get(entityId));
-    }
-
-    internal static void TagComponent_Tag_Set(ulong entityId, string v)
-    {
-        var ptr = StrToPtr(v); try { b->native_TagComponent_tag_set(entityId, ptr); } finally { Marshal.FreeCoTaskMem((IntPtr)ptr); }
-    }
-
-    internal static Vector2f BoxCollider2dComponent_Offset_Get(ulong entityId)
-    {
-        float x, y; b->native_BoxCollider2dComponent_offset_get(entityId, &x, &y); return new Vector2f(x, y);
-    }
-
-    internal static void BoxCollider2dComponent_Offset_Set(ulong entityId, ref Vector2f v)
-    {
-        b->native_BoxCollider2dComponent_offset_set(entityId, v.x, v.y);
-    }
-
-    internal static Vector2f BoxCollider2dComponent_Size_Get(ulong entityId)
-    {
-        float x, y; b->native_BoxCollider2dComponent_size_get(entityId, &x, &y); return new Vector2f(x, y);
-    }
-
-    internal static void BoxCollider2dComponent_Size_Set(ulong entityId, ref Vector2f v)
-    {
-        b->native_BoxCollider2dComponent_size_set(entityId, v.x, v.y);
-    }
-
-    internal static bool BoxCollider2dComponent_IsSensor_Get(ulong entityId)
-    {
-        return b->native_BoxCollider2dComponent_is_sensor_get(entityId);
-    }
-
-    internal static void BoxCollider2dComponent_IsSensor_Set(ulong entityId, bool v)
-    {
-        b->native_BoxCollider2dComponent_is_sensor_set(entityId, v);
-    }
-
-    internal static uint BoxCollider2dComponent_Layer_Get(ulong entityId)
-    {
-        return b->native_BoxCollider2dComponent_layer_get(entityId);
-    }
-
-    internal static void BoxCollider2dComponent_Layer_Set(ulong entityId, uint v)
-    {
-        b->native_BoxCollider2dComponent_layer_set(entityId, v);
-    }
-
-    internal static uint BoxCollider2dComponent_Mask_Get(ulong entityId)
-    {
-        return b->native_BoxCollider2dComponent_mask_get(entityId);
-    }
-
-    internal static void BoxCollider2dComponent_Mask_Set(ulong entityId, uint v)
-    {
-        b->native_BoxCollider2dComponent_mask_set(entityId, v);
-    }
-
-    internal static float BoxCollider2dComponent_Density_Get(ulong entityId)
-    {
-        return b->native_BoxCollider2dComponent_density_get(entityId);
-    }
-
-    internal static void BoxCollider2dComponent_Density_Set(ulong entityId, float v)
-    {
-        b->native_BoxCollider2dComponent_density_set(entityId, v);
-    }
-
-    internal static float BoxCollider2dComponent_Friction_Get(ulong entityId)
-    {
-        return b->native_BoxCollider2dComponent_friction_get(entityId);
-    }
-
-    internal static void BoxCollider2dComponent_Friction_Set(ulong entityId, float v)
-    {
-        b->native_BoxCollider2dComponent_friction_set(entityId, v);
-    }
-
-    internal static float BoxCollider2dComponent_Restitution_Get(ulong entityId)
-    {
-        return b->native_BoxCollider2dComponent_restitution_get(entityId);
-    }
-
-    internal static void BoxCollider2dComponent_Restitution_Set(ulong entityId, float v)
-    {
-        b->native_BoxCollider2dComponent_restitution_set(entityId, v);
-    }
-
-    internal static float BoxCollider2dComponent_RestitutionThreshold_Get(ulong entityId)
-    {
-        return b->native_BoxCollider2dComponent_restitution_threshold_get(entityId);
-    }
-
-    internal static void BoxCollider2dComponent_RestitutionThreshold_Set(ulong entityId, float v)
-    {
-        b->native_BoxCollider2dComponent_restitution_threshold_set(entityId, v);
-    }
-
-    internal static Vector2f CircleCollider2dComponent_Offset_Get(ulong entityId)
-    {
-        float x, y; b->native_CircleCollider2dComponent_offset_get(entityId, &x, &y); return new Vector2f(x, y);
-    }
-
-    internal static void CircleCollider2dComponent_Offset_Set(ulong entityId, ref Vector2f v)
-    {
-        b->native_CircleCollider2dComponent_offset_set(entityId, v.x, v.y);
-    }
-
-    internal static float CircleCollider2dComponent_Radius_Get(ulong entityId)
-    {
-        return b->native_CircleCollider2dComponent_radius_get(entityId);
-    }
-
-    internal static void CircleCollider2dComponent_Radius_Set(ulong entityId, float v)
-    {
-        b->native_CircleCollider2dComponent_radius_set(entityId, v);
-    }
-
-    internal static bool CircleCollider2dComponent_IsSensor_Get(ulong entityId)
-    {
-        return b->native_CircleCollider2dComponent_is_sensor_get(entityId);
-    }
-
-    internal static void CircleCollider2dComponent_IsSensor_Set(ulong entityId, bool v)
-    {
-        b->native_CircleCollider2dComponent_is_sensor_set(entityId, v);
-    }
-
-    internal static uint CircleCollider2dComponent_Layer_Get(ulong entityId)
-    {
-        return b->native_CircleCollider2dComponent_layer_get(entityId);
-    }
-
-    internal static void CircleCollider2dComponent_Layer_Set(ulong entityId, uint v)
-    {
-        b->native_CircleCollider2dComponent_layer_set(entityId, v);
-    }
-
-    internal static uint CircleCollider2dComponent_Mask_Get(ulong entityId)
-    {
-        return b->native_CircleCollider2dComponent_mask_get(entityId);
-    }
-
-    internal static void CircleCollider2dComponent_Mask_Set(ulong entityId, uint v)
-    {
-        b->native_CircleCollider2dComponent_mask_set(entityId, v);
-    }
-
-    internal static float CircleCollider2dComponent_Density_Get(ulong entityId)
-    {
-        return b->native_CircleCollider2dComponent_density_get(entityId);
-    }
-
-    internal static void CircleCollider2dComponent_Density_Set(ulong entityId, float v)
-    {
-        b->native_CircleCollider2dComponent_density_set(entityId, v);
-    }
-
-    internal static float CircleCollider2dComponent_Friction_Get(ulong entityId)
-    {
-        return b->native_CircleCollider2dComponent_friction_get(entityId);
-    }
-
-    internal static void CircleCollider2dComponent_Friction_Set(ulong entityId, float v)
-    {
-        b->native_CircleCollider2dComponent_friction_set(entityId, v);
-    }
-
-    internal static float CircleCollider2dComponent_Restitution_Get(ulong entityId)
-    {
-        return b->native_CircleCollider2dComponent_restitution_get(entityId);
-    }
-
-    internal static void CircleCollider2dComponent_Restitution_Set(ulong entityId, float v)
-    {
-        b->native_CircleCollider2dComponent_restitution_set(entityId, v);
-    }
-
-    internal static float CircleCollider2dComponent_RestitutionThreshold_Get(ulong entityId)
-    {
-        return b->native_CircleCollider2dComponent_restitution_threshold_get(entityId);
-    }
-
-    internal static void CircleCollider2dComponent_RestitutionThreshold_Set(ulong entityId, float v)
-    {
-        b->native_CircleCollider2dComponent_restitution_threshold_set(entityId, v);
     }
 
     internal static int AudioSourceComponent_Clip_Get(ulong entityId)
@@ -285,16 +105,6 @@ internal static unsafe partial class NativeCalls
         b->native_AudioSourceComponent_spatial_blend_set(entityId, v);
     }
 
-    internal static bool AnimationDriveModeComponent_Enabled_Get(ulong entityId)
-    {
-        return b->native_AnimationDriveModeComponent_enabled_get(entityId);
-    }
-
-    internal static void AnimationDriveModeComponent_Enabled_Set(ulong entityId, bool v)
-    {
-        b->native_AnimationDriveModeComponent_enabled_set(entityId, v);
-    }
-
     internal static string BoneAttachmentComponent_BoneName_Get(ulong entityId)
     {
         return PtrToStr(b->native_BoneAttachmentComponent_bone_name_get(entityId));
@@ -323,26 +133,6 @@ internal static unsafe partial class NativeCalls
     internal static void BoneAttachmentComponent_FollowRotation_Set(ulong entityId, bool v)
     {
         b->native_BoneAttachmentComponent_follow_rotation_set(entityId, v);
-    }
-
-    internal static int SkyLightComponent_Cubemap_Get(ulong entityId)
-    {
-        return b->native_SkyLightComponent_cubemap_get(entityId);
-    }
-
-    internal static void SkyLightComponent_Cubemap_Set(ulong entityId, int v)
-    {
-        b->native_SkyLightComponent_cubemap_set(entityId, v);
-    }
-
-    internal static float SkyLightComponent_Intensity_Get(ulong entityId)
-    {
-        return b->native_SkyLightComponent_intensity_get(entityId);
-    }
-
-    internal static void SkyLightComponent_Intensity_Set(ulong entityId, float v)
-    {
-        b->native_SkyLightComponent_intensity_set(entityId, v);
     }
 
     internal static Vector3f BoxColliderComponent_Offset_Get(ulong entityId)
@@ -635,44 +425,184 @@ internal static unsafe partial class NativeCalls
         b->native_CircleRendererComponent_thickness_set(entityId, v);
     }
 
-    internal static uint TilemapComponent_MapWidth_Get(ulong entityId)
+    internal static Vector2f BoxCollider2dComponent_Offset_Get(ulong entityId)
     {
-        return b->native_TilemapComponent_map_width_get(entityId);
+        float x, y; b->native_BoxCollider2dComponent_offset_get(entityId, &x, &y); return new Vector2f(x, y);
     }
 
-    internal static void TilemapComponent_MapWidth_Set(ulong entityId, uint v)
+    internal static void BoxCollider2dComponent_Offset_Set(ulong entityId, ref Vector2f v)
     {
-        b->native_TilemapComponent_map_width_set(entityId, v);
+        b->native_BoxCollider2dComponent_offset_set(entityId, v.x, v.y);
     }
 
-    internal static uint TilemapComponent_MapHeight_Get(ulong entityId)
+    internal static Vector2f BoxCollider2dComponent_Size_Get(ulong entityId)
     {
-        return b->native_TilemapComponent_map_height_get(entityId);
+        float x, y; b->native_BoxCollider2dComponent_size_get(entityId, &x, &y); return new Vector2f(x, y);
     }
 
-    internal static void TilemapComponent_MapHeight_Set(ulong entityId, uint v)
+    internal static void BoxCollider2dComponent_Size_Set(ulong entityId, ref Vector2f v)
     {
-        b->native_TilemapComponent_map_height_set(entityId, v);
+        b->native_BoxCollider2dComponent_size_set(entityId, v.x, v.y);
     }
 
-    internal static uint TilemapComponent_TileWidth_Get(ulong entityId)
+    internal static bool BoxCollider2dComponent_IsSensor_Get(ulong entityId)
     {
-        return b->native_TilemapComponent_tile_width_get(entityId);
+        return b->native_BoxCollider2dComponent_is_sensor_get(entityId);
     }
 
-    internal static void TilemapComponent_TileWidth_Set(ulong entityId, uint v)
+    internal static void BoxCollider2dComponent_IsSensor_Set(ulong entityId, bool v)
     {
-        b->native_TilemapComponent_tile_width_set(entityId, v);
+        b->native_BoxCollider2dComponent_is_sensor_set(entityId, v);
     }
 
-    internal static uint TilemapComponent_TileHeight_Get(ulong entityId)
+    internal static uint BoxCollider2dComponent_Layer_Get(ulong entityId)
     {
-        return b->native_TilemapComponent_tile_height_get(entityId);
+        return b->native_BoxCollider2dComponent_layer_get(entityId);
     }
 
-    internal static void TilemapComponent_TileHeight_Set(ulong entityId, uint v)
+    internal static void BoxCollider2dComponent_Layer_Set(ulong entityId, uint v)
     {
-        b->native_TilemapComponent_tile_height_set(entityId, v);
+        b->native_BoxCollider2dComponent_layer_set(entityId, v);
+    }
+
+    internal static uint BoxCollider2dComponent_Mask_Get(ulong entityId)
+    {
+        return b->native_BoxCollider2dComponent_mask_get(entityId);
+    }
+
+    internal static void BoxCollider2dComponent_Mask_Set(ulong entityId, uint v)
+    {
+        b->native_BoxCollider2dComponent_mask_set(entityId, v);
+    }
+
+    internal static float BoxCollider2dComponent_Density_Get(ulong entityId)
+    {
+        return b->native_BoxCollider2dComponent_density_get(entityId);
+    }
+
+    internal static void BoxCollider2dComponent_Density_Set(ulong entityId, float v)
+    {
+        b->native_BoxCollider2dComponent_density_set(entityId, v);
+    }
+
+    internal static float BoxCollider2dComponent_Friction_Get(ulong entityId)
+    {
+        return b->native_BoxCollider2dComponent_friction_get(entityId);
+    }
+
+    internal static void BoxCollider2dComponent_Friction_Set(ulong entityId, float v)
+    {
+        b->native_BoxCollider2dComponent_friction_set(entityId, v);
+    }
+
+    internal static float BoxCollider2dComponent_Restitution_Get(ulong entityId)
+    {
+        return b->native_BoxCollider2dComponent_restitution_get(entityId);
+    }
+
+    internal static void BoxCollider2dComponent_Restitution_Set(ulong entityId, float v)
+    {
+        b->native_BoxCollider2dComponent_restitution_set(entityId, v);
+    }
+
+    internal static float BoxCollider2dComponent_RestitutionThreshold_Get(ulong entityId)
+    {
+        return b->native_BoxCollider2dComponent_restitution_threshold_get(entityId);
+    }
+
+    internal static void BoxCollider2dComponent_RestitutionThreshold_Set(ulong entityId, float v)
+    {
+        b->native_BoxCollider2dComponent_restitution_threshold_set(entityId, v);
+    }
+
+    internal static Vector2f CircleCollider2dComponent_Offset_Get(ulong entityId)
+    {
+        float x, y; b->native_CircleCollider2dComponent_offset_get(entityId, &x, &y); return new Vector2f(x, y);
+    }
+
+    internal static void CircleCollider2dComponent_Offset_Set(ulong entityId, ref Vector2f v)
+    {
+        b->native_CircleCollider2dComponent_offset_set(entityId, v.x, v.y);
+    }
+
+    internal static float CircleCollider2dComponent_Radius_Get(ulong entityId)
+    {
+        return b->native_CircleCollider2dComponent_radius_get(entityId);
+    }
+
+    internal static void CircleCollider2dComponent_Radius_Set(ulong entityId, float v)
+    {
+        b->native_CircleCollider2dComponent_radius_set(entityId, v);
+    }
+
+    internal static bool CircleCollider2dComponent_IsSensor_Get(ulong entityId)
+    {
+        return b->native_CircleCollider2dComponent_is_sensor_get(entityId);
+    }
+
+    internal static void CircleCollider2dComponent_IsSensor_Set(ulong entityId, bool v)
+    {
+        b->native_CircleCollider2dComponent_is_sensor_set(entityId, v);
+    }
+
+    internal static uint CircleCollider2dComponent_Layer_Get(ulong entityId)
+    {
+        return b->native_CircleCollider2dComponent_layer_get(entityId);
+    }
+
+    internal static void CircleCollider2dComponent_Layer_Set(ulong entityId, uint v)
+    {
+        b->native_CircleCollider2dComponent_layer_set(entityId, v);
+    }
+
+    internal static uint CircleCollider2dComponent_Mask_Get(ulong entityId)
+    {
+        return b->native_CircleCollider2dComponent_mask_get(entityId);
+    }
+
+    internal static void CircleCollider2dComponent_Mask_Set(ulong entityId, uint v)
+    {
+        b->native_CircleCollider2dComponent_mask_set(entityId, v);
+    }
+
+    internal static float CircleCollider2dComponent_Density_Get(ulong entityId)
+    {
+        return b->native_CircleCollider2dComponent_density_get(entityId);
+    }
+
+    internal static void CircleCollider2dComponent_Density_Set(ulong entityId, float v)
+    {
+        b->native_CircleCollider2dComponent_density_set(entityId, v);
+    }
+
+    internal static float CircleCollider2dComponent_Friction_Get(ulong entityId)
+    {
+        return b->native_CircleCollider2dComponent_friction_get(entityId);
+    }
+
+    internal static void CircleCollider2dComponent_Friction_Set(ulong entityId, float v)
+    {
+        b->native_CircleCollider2dComponent_friction_set(entityId, v);
+    }
+
+    internal static float CircleCollider2dComponent_Restitution_Get(ulong entityId)
+    {
+        return b->native_CircleCollider2dComponent_restitution_get(entityId);
+    }
+
+    internal static void CircleCollider2dComponent_Restitution_Set(ulong entityId, float v)
+    {
+        b->native_CircleCollider2dComponent_restitution_set(entityId, v);
+    }
+
+    internal static float CircleCollider2dComponent_RestitutionThreshold_Get(ulong entityId)
+    {
+        return b->native_CircleCollider2dComponent_restitution_threshold_get(entityId);
+    }
+
+    internal static void CircleCollider2dComponent_RestitutionThreshold_Set(ulong entityId, float v)
+    {
+        b->native_CircleCollider2dComponent_restitution_threshold_set(entityId, v);
     }
 
     internal static Vector3f FoliageRendererInstance_Position_Get(ulong entityId)
@@ -773,6 +703,26 @@ internal static unsafe partial class NativeCalls
     internal static void FoliageRendererComponent_InstanceBoundsExtent_Set(ulong entityId, ref Vector3f v)
     {
         b->native_FoliageRendererComponent_instance_bounds_extent_set(entityId, v.x, v.y, v.z);
+    }
+
+    internal static ulong HierarchyComponent_ParentUuid_Get(ulong entityId)
+    {
+        return b->native_HierarchyComponent_parent_uuid_get(entityId);
+    }
+
+    internal static void HierarchyComponent_ParentUuid_Set(ulong entityId, ulong v)
+    {
+        b->native_HierarchyComponent_parent_uuid_set(entityId, v);
+    }
+
+    internal static int HierarchyComponent_ChildCount_Get(ulong entityId)
+    {
+        return b->native_HierarchyComponent_child_count_get(entityId);
+    }
+
+    internal static void HierarchyComponent_ChildCount_Set(ulong entityId, int v)
+    {
+        b->native_HierarchyComponent_child_count_set(entityId, v);
     }
 
     internal static ulong DistanceJoint2dComponent_TargetEntity_Get(ulong entityId)
@@ -925,66 +875,6 @@ internal static unsafe partial class NativeCalls
         b->native_RevoluteJoint2dComponent_max_motor_torque_set(entityId, v);
     }
 
-    internal static float Rigidbody2dComponent_GravityScale_Get(ulong entityId)
-    {
-        return b->native_Rigidbody2dComponent_gravity_scale_get(entityId);
-    }
-
-    internal static void Rigidbody2dComponent_GravityScale_Set(ulong entityId, float v)
-    {
-        b->native_Rigidbody2dComponent_gravity_scale_set(entityId, v);
-    }
-
-    internal static bool Rigidbody2dComponent_FixedRotation_Get(ulong entityId)
-    {
-        return b->native_Rigidbody2dComponent_fixed_rotation_get(entityId);
-    }
-
-    internal static void Rigidbody2dComponent_FixedRotation_Set(ulong entityId, bool v)
-    {
-        b->native_Rigidbody2dComponent_fixed_rotation_set(entityId, v);
-    }
-
-    internal static int MeshRendererComponent_Mesh_Get(ulong entityId)
-    {
-        return b->native_MeshRendererComponent_mesh_get(entityId);
-    }
-
-    internal static void MeshRendererComponent_Mesh_Set(ulong entityId, int v)
-    {
-        b->native_MeshRendererComponent_mesh_set(entityId, v);
-    }
-
-    internal static int MeshRendererComponent_SectionIndex_Get(ulong entityId)
-    {
-        return b->native_MeshRendererComponent_section_index_get(entityId);
-    }
-
-    internal static void MeshRendererComponent_SectionIndex_Set(ulong entityId, int v)
-    {
-        b->native_MeshRendererComponent_section_index_set(entityId, v);
-    }
-
-    internal static bool MeshRendererComponent_Visible_Get(ulong entityId)
-    {
-        return b->native_MeshRendererComponent_visible_get(entityId);
-    }
-
-    internal static void MeshRendererComponent_Visible_Set(ulong entityId, bool v)
-    {
-        b->native_MeshRendererComponent_visible_set(entityId, v);
-    }
-
-    internal static bool MeshRendererComponent_CastShadow_Get(ulong entityId)
-    {
-        return b->native_MeshRendererComponent_cast_shadow_get(entityId);
-    }
-
-    internal static void MeshRendererComponent_CastShadow_Set(ulong entityId, bool v)
-    {
-        b->native_MeshRendererComponent_cast_shadow_set(entityId, v);
-    }
-
     internal static Color DirectionalLightComponent_Color_Get(ulong entityId)
     {
         float r, g, bl, a; b->native_DirectionalLightComponent_color_get(entityId, &r, &g, &bl, &a); return new Color(r, g, bl, a);
@@ -1105,6 +995,136 @@ internal static unsafe partial class NativeCalls
         b->native_SpotLightComponent_outer_angle_set(entityId, v);
     }
 
+    internal static Vector2f LineRendererComponent_Direction_Get(ulong entityId)
+    {
+        float x, y; b->native_LineRendererComponent_direction_get(entityId, &x, &y); return new Vector2f(x, y);
+    }
+
+    internal static void LineRendererComponent_Direction_Set(ulong entityId, ref Vector2f v)
+    {
+        b->native_LineRendererComponent_direction_set(entityId, v.x, v.y);
+    }
+
+    internal static float LineRendererComponent_Length_Get(ulong entityId)
+    {
+        return b->native_LineRendererComponent_length_get(entityId);
+    }
+
+    internal static void LineRendererComponent_Length_Set(ulong entityId, float v)
+    {
+        b->native_LineRendererComponent_length_set(entityId, v);
+    }
+
+    internal static float LineRendererComponent_Thickness_Get(ulong entityId)
+    {
+        return b->native_LineRendererComponent_thickness_get(entityId);
+    }
+
+    internal static void LineRendererComponent_Thickness_Set(ulong entityId, float v)
+    {
+        b->native_LineRendererComponent_thickness_set(entityId, v);
+    }
+
+    internal static Color LineRendererComponent_Color_Get(ulong entityId)
+    {
+        float r, g, bl, a; b->native_LineRendererComponent_color_get(entityId, &r, &g, &bl, &a); return new Color(r, g, bl, a);
+    }
+
+    internal static void LineRendererComponent_Color_Set(ulong entityId, ref Color v)
+    {
+        b->native_LineRendererComponent_color_set(entityId, v.r, v.g, v.b, v.a);
+    }
+
+    internal static int MeshRendererComponent_Mesh_Get(ulong entityId)
+    {
+        return b->native_MeshRendererComponent_mesh_get(entityId);
+    }
+
+    internal static void MeshRendererComponent_Mesh_Set(ulong entityId, int v)
+    {
+        b->native_MeshRendererComponent_mesh_set(entityId, v);
+    }
+
+    internal static int MeshRendererComponent_SectionIndex_Get(ulong entityId)
+    {
+        return b->native_MeshRendererComponent_section_index_get(entityId);
+    }
+
+    internal static void MeshRendererComponent_SectionIndex_Set(ulong entityId, int v)
+    {
+        b->native_MeshRendererComponent_section_index_set(entityId, v);
+    }
+
+    internal static bool MeshRendererComponent_Visible_Get(ulong entityId)
+    {
+        return b->native_MeshRendererComponent_visible_get(entityId);
+    }
+
+    internal static void MeshRendererComponent_Visible_Set(ulong entityId, bool v)
+    {
+        b->native_MeshRendererComponent_visible_set(entityId, v);
+    }
+
+    internal static bool MeshRendererComponent_CastShadow_Get(ulong entityId)
+    {
+        return b->native_MeshRendererComponent_cast_shadow_get(entityId);
+    }
+
+    internal static void MeshRendererComponent_CastShadow_Set(ulong entityId, bool v)
+    {
+        b->native_MeshRendererComponent_cast_shadow_set(entityId, v);
+    }
+
+    internal static int PrefabInstanceComponent_Prefab_Get(ulong entityId)
+    {
+        return b->native_PrefabInstanceComponent_prefab_get(entityId);
+    }
+
+    internal static void PrefabInstanceComponent_Prefab_Set(ulong entityId, int v)
+    {
+        b->native_PrefabInstanceComponent_prefab_set(entityId, v);
+    }
+
+    internal static Vector3f PrefabInstanceComponent_Position_Get(ulong entityId)
+    {
+        float x, y, z; b->native_PrefabInstanceComponent_position_get(entityId, &x, &y, &z); return new Vector3f(x, y, z);
+    }
+
+    internal static void PrefabInstanceComponent_Position_Set(ulong entityId, ref Vector3f v)
+    {
+        b->native_PrefabInstanceComponent_position_set(entityId, v.x, v.y, v.z);
+    }
+
+    internal static Vector3f PrefabInstanceComponent_Rotation_Get(ulong entityId)
+    {
+        float x, y, z; b->native_PrefabInstanceComponent_rotation_get(entityId, &x, &y, &z); return new Vector3f(x, y, z);
+    }
+
+    internal static void PrefabInstanceComponent_Rotation_Set(ulong entityId, ref Vector3f v)
+    {
+        b->native_PrefabInstanceComponent_rotation_set(entityId, v.x, v.y, v.z);
+    }
+
+    internal static Vector3f PrefabInstanceComponent_Scale_Get(ulong entityId)
+    {
+        float x, y, z; b->native_PrefabInstanceComponent_scale_get(entityId, &x, &y, &z); return new Vector3f(x, y, z);
+    }
+
+    internal static void PrefabInstanceComponent_Scale_Set(ulong entityId, ref Vector3f v)
+    {
+        b->native_PrefabInstanceComponent_scale_set(entityId, v.x, v.y, v.z);
+    }
+
+    internal static string PrefabInstanceComponent_Overrides_Get(ulong entityId)
+    {
+        return PtrToStr(b->native_PrefabInstanceComponent_overrides_get(entityId));
+    }
+
+    internal static void PrefabInstanceComponent_Overrides_Set(ulong entityId, string v)
+    {
+        var ptr = StrToPtr(v); try { b->native_PrefabInstanceComponent_overrides_set(entityId, ptr); } finally { Marshal.FreeCoTaskMem((IntPtr)ptr); }
+    }
+
     internal static Vector2f RectRendererComponent_Size_Get(ulong entityId)
     {
         float x, y; b->native_RectRendererComponent_size_get(entityId, &x, &y); return new Vector2f(x, y);
@@ -1133,6 +1153,26 @@ internal static unsafe partial class NativeCalls
     internal static void RectRendererComponent_Thickness_Set(ulong entityId, float v)
     {
         b->native_RectRendererComponent_thickness_set(entityId, v);
+    }
+
+    internal static float Rigidbody2dComponent_GravityScale_Get(ulong entityId)
+    {
+        return b->native_Rigidbody2dComponent_gravity_scale_get(entityId);
+    }
+
+    internal static void Rigidbody2dComponent_GravityScale_Set(ulong entityId, float v)
+    {
+        b->native_Rigidbody2dComponent_gravity_scale_set(entityId, v);
+    }
+
+    internal static bool Rigidbody2dComponent_FixedRotation_Get(ulong entityId)
+    {
+        return b->native_Rigidbody2dComponent_fixed_rotation_get(entityId);
+    }
+
+    internal static void Rigidbody2dComponent_FixedRotation_Set(ulong entityId, bool v)
+    {
+        b->native_Rigidbody2dComponent_fixed_rotation_set(entityId, v);
     }
 
     internal static float RigidbodyComponent_GravityScale_Get(ulong entityId)
@@ -1203,6 +1243,26 @@ internal static unsafe partial class NativeCalls
     internal static void RigidbodyComponent_Enabled_Set(ulong entityId, bool v)
     {
         b->native_RigidbodyComponent_enabled_set(entityId, v);
+    }
+
+    internal static int SkyLightComponent_Cubemap_Get(ulong entityId)
+    {
+        return b->native_SkyLightComponent_cubemap_get(entityId);
+    }
+
+    internal static void SkyLightComponent_Cubemap_Set(ulong entityId, int v)
+    {
+        b->native_SkyLightComponent_cubemap_set(entityId, v);
+    }
+
+    internal static float SkyLightComponent_Intensity_Get(ulong entityId)
+    {
+        return b->native_SkyLightComponent_intensity_get(entityId);
+    }
+
+    internal static void SkyLightComponent_Intensity_Set(ulong entityId, float v)
+    {
+        b->native_SkyLightComponent_intensity_set(entityId, v);
     }
 
     internal static Vector3f SphereColliderComponent_Offset_Get(ulong entityId)
@@ -1295,46 +1355,6 @@ internal static unsafe partial class NativeCalls
         b->native_SphereColliderComponent_restitution_set(entityId, v);
     }
 
-    internal static Vector2f LineRendererComponent_Direction_Get(ulong entityId)
-    {
-        float x, y; b->native_LineRendererComponent_direction_get(entityId, &x, &y); return new Vector2f(x, y);
-    }
-
-    internal static void LineRendererComponent_Direction_Set(ulong entityId, ref Vector2f v)
-    {
-        b->native_LineRendererComponent_direction_set(entityId, v.x, v.y);
-    }
-
-    internal static float LineRendererComponent_Length_Get(ulong entityId)
-    {
-        return b->native_LineRendererComponent_length_get(entityId);
-    }
-
-    internal static void LineRendererComponent_Length_Set(ulong entityId, float v)
-    {
-        b->native_LineRendererComponent_length_set(entityId, v);
-    }
-
-    internal static float LineRendererComponent_Thickness_Get(ulong entityId)
-    {
-        return b->native_LineRendererComponent_thickness_get(entityId);
-    }
-
-    internal static void LineRendererComponent_Thickness_Set(ulong entityId, float v)
-    {
-        b->native_LineRendererComponent_thickness_set(entityId, v);
-    }
-
-    internal static Color LineRendererComponent_Color_Get(ulong entityId)
-    {
-        float r, g, bl, a; b->native_LineRendererComponent_color_get(entityId, &r, &g, &bl, &a); return new Color(r, g, bl, a);
-    }
-
-    internal static void LineRendererComponent_Color_Set(ulong entityId, ref Color v)
-    {
-        b->native_LineRendererComponent_color_set(entityId, v.r, v.g, v.b, v.a);
-    }
-
     internal static int SpriteRendererComponent_Sprite_Get(ulong entityId)
     {
         return b->native_SpriteRendererComponent_sprite_get(entityId);
@@ -1385,104 +1405,14 @@ internal static unsafe partial class NativeCalls
         b->native_SpriteRendererComponent_color_set(entityId, v.r, v.g, v.b, v.a);
     }
 
-    internal static Vector3f TransformComponent_Position_Get(ulong entityId)
+    internal static string TagComponent_Tag_Get(ulong entityId)
     {
-        float x, y, z; b->native_TransformComponent_position_get(entityId, &x, &y, &z); return new Vector3f(x, y, z);
+        return PtrToStr(b->native_TagComponent_tag_get(entityId));
     }
 
-    internal static void TransformComponent_Position_Set(ulong entityId, ref Vector3f v)
+    internal static void TagComponent_Tag_Set(ulong entityId, string v)
     {
-        b->native_TransformComponent_position_set(entityId, v.x, v.y, v.z);
-    }
-
-    internal static Vector3f TransformComponent_Rotation_Get(ulong entityId)
-    {
-        float x, y, z; b->native_TransformComponent_rotation_get(entityId, &x, &y, &z); return new Vector3f(x, y, z);
-    }
-
-    internal static void TransformComponent_Rotation_Set(ulong entityId, ref Vector3f v)
-    {
-        b->native_TransformComponent_rotation_set(entityId, v.x, v.y, v.z);
-    }
-
-    internal static Vector3f TransformComponent_Scale_Get(ulong entityId)
-    {
-        float x, y, z; b->native_TransformComponent_scale_get(entityId, &x, &y, &z); return new Vector3f(x, y, z);
-    }
-
-    internal static void TransformComponent_Scale_Set(ulong entityId, ref Vector3f v)
-    {
-        b->native_TransformComponent_scale_set(entityId, v.x, v.y, v.z);
-    }
-
-    internal static ulong HierarchyComponent_ParentUuid_Get(ulong entityId)
-    {
-        return b->native_HierarchyComponent_parent_uuid_get(entityId);
-    }
-
-    internal static void HierarchyComponent_ParentUuid_Set(ulong entityId, ulong v)
-    {
-        b->native_HierarchyComponent_parent_uuid_set(entityId, v);
-    }
-
-    internal static int HierarchyComponent_ChildCount_Get(ulong entityId)
-    {
-        return b->native_HierarchyComponent_child_count_get(entityId);
-    }
-
-    internal static void HierarchyComponent_ChildCount_Set(ulong entityId, int v)
-    {
-        b->native_HierarchyComponent_child_count_set(entityId, v);
-    }
-
-    internal static int PrefabInstanceComponent_Prefab_Get(ulong entityId)
-    {
-        return b->native_PrefabInstanceComponent_prefab_get(entityId);
-    }
-
-    internal static void PrefabInstanceComponent_Prefab_Set(ulong entityId, int v)
-    {
-        b->native_PrefabInstanceComponent_prefab_set(entityId, v);
-    }
-
-    internal static Vector3f PrefabInstanceComponent_Position_Get(ulong entityId)
-    {
-        float x, y, z; b->native_PrefabInstanceComponent_position_get(entityId, &x, &y, &z); return new Vector3f(x, y, z);
-    }
-
-    internal static void PrefabInstanceComponent_Position_Set(ulong entityId, ref Vector3f v)
-    {
-        b->native_PrefabInstanceComponent_position_set(entityId, v.x, v.y, v.z);
-    }
-
-    internal static Vector3f PrefabInstanceComponent_Rotation_Get(ulong entityId)
-    {
-        float x, y, z; b->native_PrefabInstanceComponent_rotation_get(entityId, &x, &y, &z); return new Vector3f(x, y, z);
-    }
-
-    internal static void PrefabInstanceComponent_Rotation_Set(ulong entityId, ref Vector3f v)
-    {
-        b->native_PrefabInstanceComponent_rotation_set(entityId, v.x, v.y, v.z);
-    }
-
-    internal static Vector3f PrefabInstanceComponent_Scale_Get(ulong entityId)
-    {
-        float x, y, z; b->native_PrefabInstanceComponent_scale_get(entityId, &x, &y, &z); return new Vector3f(x, y, z);
-    }
-
-    internal static void PrefabInstanceComponent_Scale_Set(ulong entityId, ref Vector3f v)
-    {
-        b->native_PrefabInstanceComponent_scale_set(entityId, v.x, v.y, v.z);
-    }
-
-    internal static string PrefabInstanceComponent_Overrides_Get(ulong entityId)
-    {
-        return PtrToStr(b->native_PrefabInstanceComponent_overrides_get(entityId));
-    }
-
-    internal static void PrefabInstanceComponent_Overrides_Set(ulong entityId, string v)
-    {
-        var ptr = StrToPtr(v); try { b->native_PrefabInstanceComponent_overrides_set(entityId, ptr); } finally { Marshal.FreeCoTaskMem((IntPtr)ptr); }
+        var ptr = StrToPtr(v); try { b->native_TagComponent_tag_set(entityId, ptr); } finally { Marshal.FreeCoTaskMem((IntPtr)ptr); }
     }
 
     internal static string TileLayerComponent_LayerName_Get(ulong entityId)
@@ -1553,6 +1483,76 @@ internal static unsafe partial class NativeCalls
     internal static void TileLayerComponent_OffsetY_Set(ulong entityId, int v)
     {
         b->native_TileLayerComponent_offset_y_set(entityId, v);
+    }
+
+    internal static uint TilemapComponent_MapWidth_Get(ulong entityId)
+    {
+        return b->native_TilemapComponent_map_width_get(entityId);
+    }
+
+    internal static void TilemapComponent_MapWidth_Set(ulong entityId, uint v)
+    {
+        b->native_TilemapComponent_map_width_set(entityId, v);
+    }
+
+    internal static uint TilemapComponent_MapHeight_Get(ulong entityId)
+    {
+        return b->native_TilemapComponent_map_height_get(entityId);
+    }
+
+    internal static void TilemapComponent_MapHeight_Set(ulong entityId, uint v)
+    {
+        b->native_TilemapComponent_map_height_set(entityId, v);
+    }
+
+    internal static uint TilemapComponent_TileWidth_Get(ulong entityId)
+    {
+        return b->native_TilemapComponent_tile_width_get(entityId);
+    }
+
+    internal static void TilemapComponent_TileWidth_Set(ulong entityId, uint v)
+    {
+        b->native_TilemapComponent_tile_width_set(entityId, v);
+    }
+
+    internal static uint TilemapComponent_TileHeight_Get(ulong entityId)
+    {
+        return b->native_TilemapComponent_tile_height_get(entityId);
+    }
+
+    internal static void TilemapComponent_TileHeight_Set(ulong entityId, uint v)
+    {
+        b->native_TilemapComponent_tile_height_set(entityId, v);
+    }
+
+    internal static Vector3f TransformComponent_Position_Get(ulong entityId)
+    {
+        float x, y, z; b->native_TransformComponent_position_get(entityId, &x, &y, &z); return new Vector3f(x, y, z);
+    }
+
+    internal static void TransformComponent_Position_Set(ulong entityId, ref Vector3f v)
+    {
+        b->native_TransformComponent_position_set(entityId, v.x, v.y, v.z);
+    }
+
+    internal static Vector3f TransformComponent_Rotation_Get(ulong entityId)
+    {
+        float x, y, z; b->native_TransformComponent_rotation_get(entityId, &x, &y, &z); return new Vector3f(x, y, z);
+    }
+
+    internal static void TransformComponent_Rotation_Set(ulong entityId, ref Vector3f v)
+    {
+        b->native_TransformComponent_rotation_set(entityId, v.x, v.y, v.z);
+    }
+
+    internal static Vector3f TransformComponent_Scale_Get(ulong entityId)
+    {
+        float x, y, z; b->native_TransformComponent_scale_get(entityId, &x, &y, &z); return new Vector3f(x, y, z);
+    }
+
+    internal static void TransformComponent_Scale_Set(ulong entityId, ref Vector3f v)
+    {
+        b->native_TransformComponent_scale_set(entityId, v.x, v.y, v.z);
     }
 
 }
