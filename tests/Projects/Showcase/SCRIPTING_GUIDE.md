@@ -95,7 +95,7 @@ public class ExampleBehaviour : CakeBehaviour
 - 2D 玩法使用 XY 平面，向上是 `+Y`。向量类型为 `Vector2f` / `Vector3f`，分量是小写 `x/y/z`。
 - 修改 `Transform.Position` 时先取出值、修改分量，再将完整向量写回。
 - 动态创建基础图形使用 `SpriteRendererComponent`，不指定贴图时原生渲染器提交纯色方块，大小使用 `Transform.Scale`。
-- `RectRendererComponent` 虽然存在 C# 属性代理，但当前 `script_glue.cpp` 的 `NativeComponents` 注册列表没有它。`AddComponent` 返回代理并不代表原生组件添加成功；不能在本项目中依赖动态添加该类型。新组件应同时检查注册列表和 `HasComponent<T>()`。
+- `RectRendererComponent` / `LineRendererComponent` / `CircleRendererComponent` 已在 `script_glue.cpp` 的 `NativeComponents` 注册列表中，可通过 `AddComponent` 动态添加；`Rect.Thickness` / `Circle.Thickness` 大于 0 时渲染描边，`LineRenderer` 从实体位置沿 `Direction` 延伸 `Length`。新组件仍应同时检查注册列表和 `HasComponent<T>()`。
 - 当前 `GameObject.ActiveSelf` 只更新托管行为状态，没有同步原生可见性。因此池中精灵同时设置 `Transform.Scale = (0,0,1)`；复用时恢复大小、颜色、位置与旋转。回收不再读取渲染组件，并检查对象仍在场景中且拥有 Transform；池中无效对象会被丢弃。
 - `SpriteRendererComponent` 可用 `Sprite`、`Color`、`Pivot`、`Depth`。替换为美术资源时，应同步调整碰撞半径；加载使用 `Resources.Load<Sprite>`，路径参考项目已有脚本并相对资源目录。
 - 新相机默认是正交类型。`Zoom` 对应可见半高度 `180 / Zoom`。复用相机时，入口在正常销毁时恢复位置、缩放和背景色。

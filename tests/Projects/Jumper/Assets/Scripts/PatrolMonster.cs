@@ -4,8 +4,8 @@ using System.Collections.Generic;
 
 namespace OnlyOne
 {
-    [RequireComponent(typeof(Rigidbody2dComponent))]
-    [RequireComponent(typeof(BoxCollider2dComponent))]
+    [RequireComponent(typeof(Rigidbody2DComponent))]
+    [RequireComponent(typeof(BoxCollider2DComponent))]
     [DisallowMultipleComponent]
     public class PatrolMonster : CakeBehaviour
     {
@@ -18,9 +18,9 @@ namespace OnlyOne
         [SerializeField] private float probePadding = 0.08f;
         [SerializeField] private LayerMask groundMask;
 
-        private Rigidbody2dComponent rb;
-        private BoxCollider2dComponent bodyBox;
-        private CircleCollider2dComponent bodyCircle;
+        private Rigidbody2DComponent rb;
+        private BoxCollider2DComponent bodyBox;
+        private CircleCollider2DComponent bodyCircle;
         private int direction = 1;
         private Vector2f startPosition;
 
@@ -33,9 +33,9 @@ namespace OnlyOne
 
         private void Awake()
         {
-            rb = GetComponent<Rigidbody2dComponent>();
-            bodyBox = GetComponent<BoxCollider2dComponent>();
-            bodyCircle = GetComponent<CircleCollider2dComponent>();
+            rb = GetComponent<Rigidbody2DComponent>();
+            bodyBox = GetComponent<BoxCollider2DComponent>();
+            bodyCircle = GetComponent<CircleCollider2DComponent>();
 
             if (rb != null)
             {

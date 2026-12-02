@@ -83,6 +83,82 @@
             ],
             "m_parent": 0,
             "m_uuid": 10264257468694604148
+        },
+        {
+            "m_managed_components": [],
+            "m_name": "Rect Renderer",
+            "m_native_components": [
+                {
+                    "m_component": "{\"id\":14979978243263879296,\"name\":\"Rect Renderer\"}",
+                    "m_type_name": "IDComponent"
+                },
+                {
+                    "m_component": "{\"tag\":\"default\"}",
+                    "m_type_name": "TagComponent"
+                },
+                {
+                    "m_component": "{\"position\":[-11.438154220581055,-7.105520725250244,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
+                    "m_type_name": "TransformComponent"
+                },
+                {
+                    "m_component": "{\"active_self\":true}",
+                    "m_type_name": "ActiveComponent"
+                },
+                {
+                    "m_component": "{\"color\":[1.0,1.0,1.0,1.0],\"size\":[1.0,1.0],\"thickness\":0.0}",
+                    "m_type_name": "RectRendererComponent"
+                }
+            ],
+            "m_parent": 0,
+            "m_uuid": 14979978243263879296
+        },
+        {
+            "m_managed_components": [],
+            "m_name": "Line Renderer",
+            "m_native_components": [
+                {
+                    "m_component": "{\"id\":16957999420865848370,\"name\":\"Line Renderer\"}",
+                    "m_type_name": "IDComponent"
+                },
+                {
+                    "m_component": "{\"tag\":\"default\"}",
+                    "m_type_name": "TagComponent"
+                },
+                {
+                    "m_component": "{\"position\":[-11.698112487792969,0.693220853805542,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
+                    "m_type_name": "TransformComponent"
+                },
+                {
+                    "m_component": "{\"active_self\":true}",
+                    "m_type_name": "ActiveComponent"
+                }
+            ],
+            "m_parent": 0,
+            "m_uuid": 16957999420865848370
+        },
+        {
+            "m_managed_components": [],
+            "m_name": "Circle Renderer",
+            "m_native_components": [
+                {
+                    "m_component": "{\"id\":5499550575643533313,\"name\":\"Circle Renderer\"}",
+                    "m_type_name": "IDComponent"
+                },
+                {
+                    "m_component": "{\"tag\":\"default\"}",
+                    "m_type_name": "TagComponent"
+                },
+                {
+                    "m_component": "{\"position\":[-6.722572326660156,-14.97134780883789,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
+                    "m_type_name": "TransformComponent"
+                },
+                {
+                    "m_component": "{\"active_self\":true}",
+                    "m_type_name": "ActiveComponent"
+                }
+            ],
+            "m_parent": 0,
+            "m_uuid": 5499550575643533313
         }
     ],
     "m_name": "Test2D"

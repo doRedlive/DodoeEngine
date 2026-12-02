@@ -3,7 +3,7 @@ using System;
 
 namespace OnlyOne
 {
-    [RequireComponent(typeof(Rigidbody2dComponent))]
+    [RequireComponent(typeof(Rigidbody2DComponent))]
     [DisallowMultipleComponent]
     public class PlatformerPlayerController : CakeBehaviour
     {
@@ -62,10 +62,10 @@ namespace OnlyOne
         private readonly NativeComponent[] overlapBuffer = new NativeComponent[16];
         private readonly RaycastHit2D[] groundHits = new RaycastHit2D[16];
 
-        private Rigidbody2dComponent rb;
+        private Rigidbody2DComponent rb;
         private NativeComponent bodyCollider;
-        private BoxCollider2dComponent bodyBox;
-        private CircleCollider2dComponent bodyCircle;
+        private BoxCollider2DComponent bodyBox;
+        private CircleCollider2DComponent bodyCircle;
         private ContactFilter2D groundFilter;
 
         private Vector2f gravityDir = Vector2f.Down;
@@ -111,9 +111,9 @@ namespace OnlyOne
         {
             SetupInput();
 
-            rb = GetComponent<Rigidbody2dComponent>();
-            bodyBox = GetComponent<BoxCollider2dComponent>();
-            bodyCircle = GetComponent<CircleCollider2dComponent>();
+            rb = GetComponent<Rigidbody2DComponent>();
+            bodyBox = GetComponent<BoxCollider2DComponent>();
+            bodyCircle = GetComponent<CircleCollider2DComponent>();
             bodyCollider = (NativeComponent)bodyBox ?? (NativeComponent)bodyCircle;
 
             if (rb != null)
@@ -676,8 +676,8 @@ namespace OnlyOne
                 }
 
                 bool isTrigger = false;
-                if (other is BoxCollider2dComponent b) isTrigger = b.GetIsSensor();
-                else if (other is CircleCollider2dComponent c) isTrigger = c.GetIsSensor();
+                if (other is BoxCollider2DComponent b) isTrigger = b.GetIsSensor();
+                else if (other is CircleCollider2DComponent c) isTrigger = c.GetIsSensor();
                 if (isTrigger)
                 {
                     continue;
@@ -770,8 +770,8 @@ namespace OnlyOne
         private static Bounds GetMonsterBounds(PatrolMonster m)
         {
             if (m == null || m.Transform == null) return new Bounds(Vector2f.Zero, Vector2f.One);
-            BoxCollider2dComponent mb = m.GetComponent<BoxCollider2dComponent>();
-            CircleCollider2dComponent mc = m.GetComponent<CircleCollider2dComponent>();
+            BoxCollider2DComponent mb = m.GetComponent<BoxCollider2DComponent>();
+            CircleCollider2DComponent mc = m.GetComponent<CircleCollider2DComponent>();
             if (mb != null)
             {
                 Vector2f center = new Vector2f(m.Transform.Position.x, m.Transform.Position.y) + new Vector2f(mb.Offset.x, mb.Offset.y);

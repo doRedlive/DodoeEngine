@@ -97,7 +97,7 @@
                     "m_type_name": "TagComponent"
                 },
                 {
-                    "m_component": "{\"position\":[-11.438154220581055,-7.105520725250244,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
+                    "m_component": "{\"position\":[-11.438154,0.0,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
                     "m_type_name": "TransformComponent"
                 },
                 {
@@ -105,8 +105,16 @@
                     "m_type_name": "ActiveComponent"
                 },
                 {
-                    "m_component": "{\"color\":[1.0,1.0,1.0,1.0],\"size\":[1.0,1.0],\"thickness\":0.0}",
+                    "m_component": "{\"color\":[1.0,1.0,1.0,1.0],\"size\":[1.526667,2.32],\"thickness\":2.845867}",
                     "m_type_name": "RectRendererComponent"
+                },
+                {
+                    "m_component": "{\"density\":1.0,\"friction\":0.5,\"is_sensor\":false,\"layer\":1,\"mask\":4294967295,\"offset\":[0.0,0.0],\"restitution\":0.0,\"size\":[10.0,10.0]}",
+                    "m_type_name": "BoxCollider2dComponent"
+                },
+                {
+                    "m_component": "{\"fixed_rotation\":false,\"gravity_scale\":1.0,\"type\":0}",
+                    "m_type_name": "Rigidbody2dComponent"
                 }
             ],
             "m_parent": 0,
@@ -131,6 +139,10 @@
                 {
                     "m_component": "{\"active_self\":true}",
                     "m_type_name": "ActiveComponent"
+                },
+                {
+                    "m_component": "{\"color\":[1.0,1.0,1.0,1.0],\"direction\":[1.0,0.0],\"length\":3.966667,\"thickness\":0.4}",
+                    "m_type_name": "LineRendererComponent"
                 }
             ],
             "m_parent": 0,
@@ -149,12 +161,16 @@
                     "m_type_name": "TagComponent"
                 },
                 {
-                    "m_component": "{\"position\":[-6.722572326660156,-14.97134780883789,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
+                    "m_component": "{\"position\":[-18.615062713623047,-3.600459098815918,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
                     "m_type_name": "TransformComponent"
                 },
                 {
                     "m_component": "{\"active_self\":true}",
                     "m_type_name": "ActiveComponent"
+                },
+                {
+                    "m_component": "{\"color\":[1.0,1.0,1.0,1.0],\"radius\":1.0,\"segments\":32,\"thickness\":0.0}",
+                    "m_type_name": "CircleRendererComponent"
                 }
             ],
             "m_parent": 0,

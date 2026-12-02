@@ -30,6 +30,7 @@
                     "m_type_name": "CameraComponent"
                 }
             ],
+            "m_parent": 0,
             "m_uuid": 2001
         },
         {
@@ -57,6 +58,7 @@
                     "m_type_name": "DirectionalLightComponent"
                 }
             ],
+            "m_parent": 0,
             "m_uuid": 2002
         },
         {
@@ -84,6 +86,7 @@
                     "m_type_name": "SkyLightComponent"
                 }
             ],
+            "m_parent": 0,
             "m_uuid": 2003
         },
         {
@@ -111,6 +114,7 @@
                     "m_type_name": "PointLightComponent"
                 }
             ],
+            "m_parent": 0,
             "m_uuid": 2004
         },
         {
@@ -143,6 +147,7 @@
                     "m_type_name": "MeshRendererComponent"
                 }
             ],
+            "m_parent": 0,
             "m_uuid": 2101
         },
         {
@@ -170,6 +175,7 @@
                     "m_type_name": "PointLightComponent"
                 }
             ],
+            "m_parent": 0,
             "m_uuid": 2005
         },
         {
@@ -197,6 +203,7 @@
                     "m_type_name": "SpotLightComponent"
                 }
             ],
+            "m_parent": 0,
             "m_uuid": 2006
         },
         {
@@ -224,6 +231,7 @@
                     "m_type_name": "MeshRendererComponent"
                 }
             ],
+            "m_parent": 0,
             "m_uuid": 2007
         },
         {
@@ -256,6 +264,7 @@
                     "m_type_name": "MeshRendererComponent"
                 }
             ],
+            "m_parent": 0,
             "m_uuid": 2102
         },
         {
@@ -288,6 +297,7 @@
                     "m_type_name": "MeshRendererComponent"
                 }
             ],
+            "m_parent": 0,
             "m_uuid": 2103
         },
         {
@@ -320,6 +330,7 @@
                     "m_type_name": "MeshRendererComponent"
                 }
             ],
+            "m_parent": 0,
             "m_uuid": 2104
         },
         {
@@ -352,6 +363,7 @@
                     "m_type_name": "MeshRendererComponent"
                 }
             ],
+            "m_parent": 0,
             "m_uuid": 2105
         },
         {
@@ -384,6 +396,7 @@
                     "m_type_name": "MeshRendererComponent"
                 }
             ],
+            "m_parent": 0,
             "m_uuid": 2106
         },
         {
@@ -416,6 +429,7 @@
                     "m_type_name": "MeshRendererComponent"
                 }
             ],
+            "m_parent": 0,
             "m_uuid": 2107
         },
         {
@@ -448,6 +462,7 @@
                     "m_type_name": "MeshRendererComponent"
                 }
             ],
+            "m_parent": 0,
             "m_uuid": 2108
         },
         {
@@ -480,6 +495,7 @@
                     "m_type_name": "MeshRendererComponent"
                 }
             ],
+            "m_parent": 0,
             "m_uuid": 2109
         },
         {
@@ -507,6 +523,7 @@
                     "m_type_name": "MeshRendererComponent"
                 }
             ],
+            "m_parent": 0,
             "m_uuid": 2201
         },
         {
@@ -534,6 +551,7 @@
                     "m_type_name": "MeshRendererComponent"
                 }
             ],
+            "m_parent": 0,
             "m_uuid": 2202
         },
         {
@@ -561,6 +579,7 @@
                     "m_type_name": "MeshRendererComponent"
                 }
             ],
+            "m_parent": 0,
             "m_uuid": 2203
         },
         {
@@ -588,6 +607,7 @@
                     "m_type_name": "MeshRendererComponent"
                 }
             ],
+            "m_parent": 0,
             "m_uuid": 2204
         },
         {
@@ -615,6 +635,7 @@
                     "m_type_name": "MeshRendererComponent"
                 }
             ],
+            "m_parent": 0,
             "m_uuid": 2205
         },
         {
@@ -642,6 +663,7 @@
                     "m_type_name": "MeshRendererComponent"
                 }
             ],
+            "m_parent": 0,
             "m_uuid": 2206
         },
         {
@@ -669,6 +691,7 @@
                     "m_type_name": "MeshRendererComponent"
                 }
             ],
+            "m_parent": 0,
             "m_uuid": 2207
         },
         {
@@ -696,6 +719,7 @@
                     "m_type_name": "MeshRendererComponent"
                 }
             ],
+            "m_parent": 0,
             "m_uuid": 2208
         },
         {
@@ -723,6 +747,7 @@
                     "m_type_name": "MeshRendererComponent"
                 }
             ],
+            "m_parent": 0,
             "m_uuid": 2209
         },
         {
@@ -750,6 +775,7 @@
                     "m_type_name": "MeshRendererComponent"
                 }
             ],
+            "m_parent": 0,
             "m_uuid": 2210
         },
         {
@@ -777,6 +803,7 @@
                     "m_type_name": "MeshRendererComponent"
                 }
             ],
+            "m_parent": 0,
             "m_uuid": 2211
         },
         {
@@ -804,6 +831,7 @@
                     "m_type_name": "MeshRendererComponent"
                 }
             ],
+            "m_parent": 0,
             "m_uuid": 2212
         },
         {
@@ -831,6 +859,7 @@
                     "m_type_name": "MeshRendererComponent"
                 }
             ],
+            "m_parent": 0,
             "m_uuid": 2301
         },
         {
@@ -858,6 +887,7 @@
                     "m_type_name": "MeshRendererComponent"
                 }
             ],
+            "m_parent": 0,
             "m_uuid": 2302
         },
         {
@@ -885,6 +915,7 @@
                     "m_type_name": "MeshRendererComponent"
                 }
             ],
+            "m_parent": 0,
             "m_uuid": 2303
         },
         {
@@ -912,6 +943,7 @@
                     "m_type_name": "MeshRendererComponent"
                 }
             ],
+            "m_parent": 0,
             "m_uuid": 2304
         }
     ],

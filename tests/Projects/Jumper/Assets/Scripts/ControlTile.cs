@@ -7,8 +7,8 @@ namespace OnlyOne
     [DisallowMultipleComponent]
     public class ControlTile : CakeBehaviour
     {
-        [SerializeField] private BoxCollider2dComponent[] boxCollidersToToggle;
-        [SerializeField] private CircleCollider2dComponent[] circleCollidersToToggle;
+        [SerializeField] private BoxCollider2DComponent[] boxCollidersToToggle;
+        [SerializeField] private CircleCollider2DComponent[] circleCollidersToToggle;
         [SerializeField] private SpriteRendererComponent[] visualsToToggle;
         [SerializeField] private bool startActive = true;
 
@@ -20,8 +20,8 @@ namespace OnlyOne
             bool circlesEmpty = circleCollidersToToggle == null || circleCollidersToToggle.Length == 0;
             if (boxesEmpty && circlesEmpty)
             {
-                var boxes = new List<BoxCollider2dComponent>(GetComponentsInChildren<BoxCollider2dComponent>(true));
-                var circles = new List<CircleCollider2dComponent>(GetComponentsInChildren<CircleCollider2dComponent>(true));
+                var boxes = new List<BoxCollider2DComponent>(GetComponentsInChildren<BoxCollider2DComponent>(true));
+                var circles = new List<CircleCollider2DComponent>(GetComponentsInChildren<CircleCollider2DComponent>(true));
                 if (boxes.Count > 0) boxCollidersToToggle = boxes.ToArray();
                 if (circles.Count > 0) circleCollidersToToggle = circles.ToArray();
             }

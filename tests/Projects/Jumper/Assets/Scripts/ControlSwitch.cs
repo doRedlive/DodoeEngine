@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 namespace OnlyOne
 {
-    [RequireComponent(typeof(BoxCollider2dComponent))]
+    [RequireComponent(typeof(BoxCollider2DComponent))]
     [DisallowMultipleComponent]
     public class ControlSwitch : CakeBehaviour
     {
@@ -17,10 +17,10 @@ namespace OnlyOne
 
         private void Awake()
         {
-            var trigger = GetComponent<BoxCollider2dComponent>();
+            var trigger = GetComponent<BoxCollider2DComponent>();
             if (trigger == null)
             {
-                var cc = GetComponent<CircleCollider2dComponent>();
+                var cc = GetComponent<CircleCollider2DComponent>();
                 if (cc != null) cc.SetIsSensor(true);
             }
             else

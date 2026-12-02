@@ -10,8 +10,8 @@ namespace OnlyOne
     {
         private static readonly List<BrittleTile> AllTiles = new List<BrittleTile>();
 
-        [SerializeField] private BoxCollider2dComponent solidBoxCollider;
-        [SerializeField] private CircleCollider2dComponent solidCircleCollider;
+        [SerializeField] private BoxCollider2DComponent solidBoxCollider;
+        [SerializeField] private CircleCollider2DComponent solidCircleCollider;
         [SerializeField] private SpriteRendererComponent[] visuals;
         [SerializeField] private float breakDelay = 0.4f;
         [SerializeField] private float restoreDelay = 5f;
@@ -33,10 +33,10 @@ namespace OnlyOne
         {
             if (solidBoxCollider == null && solidCircleCollider == null)
             {
-                solidBoxCollider = GetComponent<BoxCollider2dComponent>();
+                solidBoxCollider = GetComponent<BoxCollider2DComponent>();
                 if (solidBoxCollider == null)
                 {
-                    solidCircleCollider = GetComponent<CircleCollider2dComponent>();
+                    solidCircleCollider = GetComponent<CircleCollider2DComponent>();
                 }
             }
 

@@ -7,8 +7,8 @@ namespace OnlyOne
     [DisallowMultipleComponent]
     public class BlackTilePhaseGroup : CakeBehaviour
     {
-        [SerializeField] private BoxCollider2dComponent[] boxCollidersInGroup;
-        [SerializeField] private CircleCollider2dComponent[] circleCollidersInGroup;
+        [SerializeField] private BoxCollider2DComponent[] boxCollidersInGroup;
+        [SerializeField] private CircleCollider2DComponent[] circleCollidersInGroup;
 
         private NativeComponent[] _cachedColliders;
 
@@ -18,12 +18,12 @@ namespace OnlyOne
             {
                 if (_cachedColliders == null || _cachedColliders.Length == 0)
                 {
-                    var boxes = boxCollidersInGroup ?? Array.Empty<BoxCollider2dComponent>();
-                    var circles = circleCollidersInGroup ?? Array.Empty<CircleCollider2dComponent>();
+                    var boxes = boxCollidersInGroup ?? Array.Empty<BoxCollider2DComponent>();
+                    var circles = circleCollidersInGroup ?? Array.Empty<CircleCollider2DComponent>();
                     if (boxes.Length == 0 && circles.Length == 0)
                     {
-                        var b = GetComponentsInChildren<BoxCollider2dComponent>(true);
-                        var c = GetComponentsInChildren<CircleCollider2dComponent>(true);
+                        var b = GetComponentsInChildren<BoxCollider2DComponent>(true);
+                        var c = GetComponentsInChildren<CircleCollider2DComponent>(true);
                         boxes = b;
                         circles = c;
                     }
