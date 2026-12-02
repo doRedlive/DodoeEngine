@@ -6,6 +6,8 @@
 #include "core/application/DomainEventBus.h"
 #include "presentation/ViewModel.h"
 
+#include <memory>
+
 namespace cakery {
 
 class AssetController;
@@ -26,7 +28,7 @@ struct InspectorEntityModel {
     String name;
     DynamicArray<InspectorComponentModel> nativeComponents;
     DynamicArray<InspectorComponentModel> managedComponents;
-    DynamicArray<AssetBrowserEntry> assets;
+    std::shared_ptr<const DynamicArray<AssetBrowserEntry>> assets;
     DynamicArray<UInt64> multiSelection;
     DynamicArray<String> commonNativeTypes;
 };
@@ -69,6 +71,7 @@ private:
     void rebuild();
     void rebuildAsset();
     void rebuildEntity();
+    std::shared_ptr<const DynamicArray<AssetBrowserEntry>> assetCatalog();
 
     DocumentController& m_documents;
     SelectionController& m_selection;
@@ -76,12 +79,16 @@ private:
     DomainEventBus& m_events;
     InspectorEntityModel m_entity;
     InspectorAssetModel m_asset;
+    std::shared_ptr<const DynamicArray<AssetBrowserEntry>> m_assetCache;
+    UnorderedMap<String, DynamicArray<InspectorFieldMetadata>> m_fieldMetadataCache;
+    UnorderedMap<String, bool> m_customUICache;
     bool m_interactiveEdit = false;
     ScopedConnection m_documentSubscription;
     ScopedConnection m_selectionSubscription;
     ScopedConnection m_assetSubscription;
     ScopedConnection m_scriptSubscription;
     ScopedConnection m_playSubscription;
+    ScopedConnection m_projectSubscription;
 };
 
 } // namespace cakery

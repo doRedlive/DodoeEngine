@@ -18,8 +18,8 @@ namespace dodoe {
         auto* scene = entity.getScene();
         if (!scene) return;
         auto& reg = scene->registry();
-        if (!reg.all_of<Rigidbody2dComponent>(entity)) return;
-        reg.emplace_or_replace<SetVelocity2dRequest>(entity, SetVelocity2dRequest{ velocity });
+        if (!reg.all_of<Rigidbody2DComponent>(entity)) return;
+        reg.emplace_or_replace<SetVelocity2DRequest>(entity, SetVelocity2DRequest{ velocity });
     }
 
     inline void applyForce2d(Entity entity, const Vector2f& force) {
@@ -27,11 +27,11 @@ namespace dodoe {
         auto* scene = entity.getScene();
         if (!scene) return;
         auto& reg = scene->registry();
-        if (!reg.all_of<Rigidbody2dComponent>(entity)) return;
-        if (reg.all_of<ApplyForce2dRequest>(entity)) {
-            reg.get<ApplyForce2dRequest>(entity).force += force;
+        if (!reg.all_of<Rigidbody2DComponent>(entity)) return;
+        if (reg.all_of<ApplyForce2DRequest>(entity)) {
+            reg.get<ApplyForce2DRequest>(entity).force += force;
         } else {
-            reg.emplace<ApplyForce2dRequest>(entity, ApplyForce2dRequest{ force });
+            reg.emplace<ApplyForce2DRequest>(entity, ApplyForce2DRequest{ force });
         }
     }
 
@@ -40,11 +40,11 @@ namespace dodoe {
         auto* scene = entity.getScene();
         if (!scene) return;
         auto& reg = scene->registry();
-        if (!reg.all_of<Rigidbody2dComponent>(entity)) return;
-        if (reg.all_of<ApplyImpulse2dRequest>(entity)) {
-            reg.get<ApplyImpulse2dRequest>(entity).impulse += impulse;
+        if (!reg.all_of<Rigidbody2DComponent>(entity)) return;
+        if (reg.all_of<ApplyImpulse2DRequest>(entity)) {
+            reg.get<ApplyImpulse2DRequest>(entity).impulse += impulse;
         } else {
-            reg.emplace<ApplyImpulse2dRequest>(entity, ApplyImpulse2dRequest{ impulse });
+            reg.emplace<ApplyImpulse2DRequest>(entity, ApplyImpulse2DRequest{ impulse });
         }
     }
 

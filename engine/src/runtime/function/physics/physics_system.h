@@ -28,13 +28,13 @@ namespace dodoe {
 		[[nodiscard]] float getFixedDt() const { return m_fixed_dt; }
 		[[nodiscard]] int getLastStepCount() const { return m_last_step_count; }
 
-		[[nodiscard]] Physics2dWorld* getWorld2d() { return m_world_2d.get(); }
-		[[nodiscard]] const Physics2dWorld* getWorld2d() const { return m_world_2d.get(); }
+		[[nodiscard]] Physics2DWorld* getWorld2d() { return m_world_2d.get(); }
+		[[nodiscard]] const Physics2DWorld* getWorld2d() const { return m_world_2d.get(); }
 		[[nodiscard]] PhysicsWorld* getWorld3d() { return m_world_3d.get(); }
 		[[nodiscard]] const PhysicsWorld* getWorld3d() const { return m_world_3d.get(); }
 
 	private:
-		Scope<Physics2dWorld> m_world_2d{nullptr};
+		Scope<Physics2DWorld> m_world_2d{nullptr};
 		Scope<PhysicsWorld> m_world_3d{nullptr};
 
 		std::function<void()> m_fixed_update_callback{nullptr};

@@ -62,12 +62,15 @@ namespace dodoe {
         template <typename T>
         void registerComponent(const String& name, bool addable = true);
 
+        void registerAlias(const String& legacy_name, const String& canonical_name);
+
         void registerBuiltinComponents();
 
         std::vector<Entry> m_entries{};
         std::vector<std::pair<entt::id_type, String>> m_addable_components{};
         std::unordered_map<String, std::size_t> m_name2index{};
         std::unordered_map<entt::id_type, std::size_t> m_typ2index{};
+        std::unordered_map<String, String> m_name_aliases{};
     };
 
 } // dodoe

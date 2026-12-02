@@ -10,52 +10,52 @@
 
 namespace dodoe {
 
-    struct Physics2dWorldCreateInfo {
+    struct Physics2DWorldCreateInfo {
         float gravity{-9.8f};
         int sub_step_count{4};
         float fixed_dt{1.0f / 60.0f};
         int max_sub_steps{4};
     };
 
-    enum class Contact2dPhase {
+    enum class Contact2DPhase {
         Begin = 0,
         End = 1,
         Hit = 2
     };
 
-    struct Contact2dEvent {
+    struct Contact2DEvent {
         b2ShapeId shape_a{};
         b2ShapeId shape_b{};
         b2Vec2 point{};
         b2Vec2 normal{};
         float relative_speed{0.0f};
-        Contact2dPhase phase{Contact2dPhase::Begin};
+        Contact2DPhase phase{Contact2DPhase::Begin};
     };
 
-    struct Query2dFilter {
+    struct Query2DFilter {
         ui32 layer{1};
         ui32 mask{0xFFFFFFFF};
     };
 
-    struct Raycast2dHit {
+    struct Raycast2DHit {
         b2ShapeId shape{};
         Vector2f point{};
         Vector2f normal{};
         float fraction{0.0f};
     };
 
-    class Physics2dWorld : public Managed<Physics2dWorld, Physics2dWorldCreateInfo> {
-        friend class Managed<Physics2dWorld, Physics2dWorldCreateInfo>;
+    class Physics2DWorld : public Managed<Physics2DWorld, Physics2DWorldCreateInfo> {
+        friend class Managed<Physics2DWorld, Physics2DWorldCreateInfo>;
     public:
         void step(float dt);
         [[nodiscard]] b2WorldId getWorldId() const { return m_world_id; }
         [[nodiscard]] float getFixedDt() const { return m_fixed_dt; }
         [[nodiscard]] int getLastStepCount() const { return m_last_step_count; }
-        void takeContactEvents(DynamicArray<Contact2dEvent>& out_events);
+        void takeContactEvents(DynamicArray<Contact2DEvent>& out_events);
         void raycast(const Vector2f& origin, const Vector2f& direction, float max_distance,
-                     const Query2dFilter& filter, DynamicArray<Raycast2dHit>& out_hits) const;
+                     const Query2DFilter& filter, DynamicArray<Raycast2DHit>& out_hits) const;
         void overlapAABB(const Vector2f& center, const Vector2f& half_size,
-                         const Query2dFilter& filter, DynamicArray<b2ShapeId>& out_shapes) const;
+                         const Query2DFilter& filter, DynamicArray<b2ShapeId>& out_shapes) const;
 
     private:
         b2WorldId m_world_id{};
@@ -66,9 +66,9 @@ namespace dodoe {
         int m_last_step_count{0};
         Scope<PhysicsDebugger> m_debugger{nullptr};
         b2DebugDraw m_debug_draw{};
-        DynamicArray<Contact2dEvent> m_contact_events{};
+        DynamicArray<Contact2DEvent> m_contact_events{};
 
-        bool initialize(const Physics2dWorldCreateInfo& create_info);
+        bool initialize(const Physics2DWorldCreateInfo& create_info);
         void shutdown();
 
         void drawLine(const b2Vec2& start, const b2Vec2& end, b2HexColor color);

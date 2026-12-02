@@ -58,23 +58,23 @@ namespace {
         RegisterGeneratedComponents(m);
 
         // Hand-written bindings for special components
-        py::class_<Rigidbody2dComponent> rb(m, "Rigidbody2dComponent");
-        rb.def("set_linear_velocity", [](Rigidbody2dComponent& self, const Vector2f& velocity) {
+        py::class_<Rigidbody2DComponent> rb(m, "Rigidbody2DComponent");
+        rb.def("set_linear_velocity", [](Rigidbody2DComponent& self, const Vector2f& velocity) {
             self.velocity_request = velocity;
         });
-        rb.def("apply_force_to_center", [](Rigidbody2dComponent& self, const Vector2f& force, const Bool wake) {
+        rb.def("apply_force_to_center", [](Rigidbody2DComponent& self, const Vector2f& force, const Bool wake) {
             (void)wake;
             self.force_request = force;
         });
-        rb.def("apply_linear_impulse_to_center", [](Rigidbody2dComponent& self, const Vector2f& impulse, const Bool wake) {
+        rb.def("apply_linear_impulse_to_center", [](Rigidbody2DComponent& self, const Vector2f& impulse, const Bool wake) {
             (void)wake;
             self.impulse_request = impulse;
         });
 
-        py::enum_<Rigidbody2dComponent::BodyType>(m, "RigidbodyBodyType")
-            .value("Static", Rigidbody2dComponent::BodyType::Static)
-            .value("Dynamic", Rigidbody2dComponent::BodyType::Dynamic)
-            .value("Kinematic", Rigidbody2dComponent::BodyType::Kinematic)
+        py::enum_<Rigidbody2DComponent::BodyType>(m, "RigidbodyBodyType")
+            .value("Static", Rigidbody2DComponent::BodyType::Static)
+            .value("Dynamic", Rigidbody2DComponent::BodyType::Dynamic)
+            .value("Kinematic", Rigidbody2DComponent::BodyType::Kinematic)
             .export_values();
 
         py::class_<AnimatorComponent>(m, "AnimatorComponent")
@@ -130,9 +130,9 @@ void RegisterEntity(py::module_& m) {
 
     s_component_registry.clear();
     DO_REG(TransformComponent);
-    DO_REG(Rigidbody2dComponent);
-    DO_REG(BoxCollider2dComponent);
-    DO_REG(CircleCollider2dComponent);
+    DO_REG(Rigidbody2DComponent);
+    DO_REG(BoxCollider2DComponent);
+    DO_REG(CircleCollider2DComponent);
     DO_REG(SpriteRendererComponent);
     DO_REG(AnimatorComponent);
 

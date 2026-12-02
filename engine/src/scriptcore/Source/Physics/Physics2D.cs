@@ -19,13 +19,13 @@ public static class Physics2D
     private static bool IsCollider(NativeComponent c)
     {
         if (c == null) return false;
-        return c is BoxCollider2dComponent or CircleCollider2dComponent;
+        return c is BoxCollider2DComponent or CircleCollider2DComponent;
     }
 
     private static uint GetColliderLayer(NativeComponent c)
     {
-        if (c is BoxCollider2dComponent b) return NativeCalls.BoxCollider2dComponent_Layer_Get(b.Entity.ID);
-        if (c is CircleCollider2dComponent ci) return NativeCalls.CircleCollider2dComponent_Layer_Get(ci.Entity.ID);
+        if (c is BoxCollider2DComponent b) return NativeCalls.BoxCollider2DComponent_Layer_Get(b.Entity.ID);
+        if (c is CircleCollider2DComponent ci) return NativeCalls.CircleCollider2DComponent_Layer_Get(ci.Entity.ID);
         return 1u;
     }
 
@@ -34,7 +34,7 @@ public static class Physics2D
         var t = c?.Entity?.GetComponent<TransformComponent>();
         var center = t != null ? new Vector2f(t.Position.x, t.Position.y) : Vector2f.Zero;
         var scale = t != null ? new Vector2f(t.Scale.x, t.Scale.y) : new Vector2f(1, 1);
-        if (c is BoxCollider2dComponent b)
+        if (c is BoxCollider2DComponent b)
         {
             var off = b.Offset;
             var sz = b.Size;
@@ -44,7 +44,7 @@ public static class Physics2D
             var sy = sz.y * MathF.Abs(scale.y);
             return new Bounds(new Vector2f(cx, cy), new Vector2f(sx, sy));
         }
-        if (c is CircleCollider2dComponent ci)
+        if (c is CircleCollider2DComponent ci)
         {
             var off = ci.Offset;
             var r = ci.Radius;
@@ -60,9 +60,9 @@ public static class Physics2D
     private static NativeComponent FindAnyCollider(GameObject go)
     {
         if (go == null) return null;
-        var b = go.GetComponent<BoxCollider2dComponent>();
+        var b = go.GetComponent<BoxCollider2DComponent>();
         if (b != null) return b;
-        var ci = go.GetComponent<CircleCollider2dComponent>();
+        var ci = go.GetComponent<CircleCollider2DComponent>();
         return ci;
     }
 
@@ -86,7 +86,7 @@ public static class Physics2D
         int n;
         fixed (float* buf = _rayHitBuffer)
         {
-            n = NativeCalls.Physics2d_Raycast(origin.x, origin.y, direction.x, direction.y, distance,
+            n = NativeCalls.Physics2D_Raycast(origin.x, origin.y, direction.x, direction.y, distance,
                                               1u, layerMask, 0f, buf, cap);
         }
         if (n <= 0) return 0;
@@ -104,7 +104,7 @@ public static class Physics2D
             {
                 GameObject = go,
                 Collider = col,
-                Rigidbody = go.GetComponent<Rigidbody2dComponent>(),
+                Rigidbody = go.GetComponent<Rigidbody2DComponent>(),
                 Transform = go.GetComponent<TransformComponent>(),
                 Point = new Vector2f(_rayHitBuffer[s + 1], _rayHitBuffer[s + 2]),
                 Normal = new Vector2f(_rayHitBuffer[s + 3], _rayHitBuffer[s + 4]),
@@ -135,7 +135,7 @@ public static class Physics2D
         int n;
         fixed (float* buf = _rayHitBuffer)
         {
-            n = NativeCalls.Physics2d_BoxCast(center.x, center.y, half.x, half.y, angle,
+            n = NativeCalls.Physics2D_BoxCast(center.x, center.y, half.x, half.y, angle,
                                               direction.x, direction.y, distance, 1u, layerMask, buf, cap);
         }
         if (n <= 0) return 0;
@@ -153,7 +153,7 @@ public static class Physics2D
             {
                 GameObject = go,
                 Collider = col,
-                Rigidbody = go.GetComponent<Rigidbody2dComponent>(),
+                Rigidbody = go.GetComponent<Rigidbody2DComponent>(),
                 Transform = go.GetComponent<TransformComponent>(),
                 Point = new Vector2f(_rayHitBuffer[s + 1], _rayHitBuffer[s + 2]),
                 Normal = new Vector2f(_rayHitBuffer[s + 3], _rayHitBuffer[s + 4]),
@@ -178,7 +178,7 @@ public static class Physics2D
         {
             fixed (uint* buf = _overlapIdBuffer)
             {
-                n = NativeCalls.Physics2d_OverlapAABB(center.x, center.y, halfSize.x, halfSize.y,
+                n = NativeCalls.Physics2D_OverlapAABB(center.x, center.y, halfSize.x, halfSize.y,
                                                       1u, layerMask, buf, cap, 1);
             }
         }
@@ -195,7 +195,7 @@ public static class Physics2D
             {
                 GameObject = go,
                 Collider = col,
-                Rigidbody = go.GetComponent<Rigidbody2dComponent>(),
+                Rigidbody = go.GetComponent<Rigidbody2DComponent>(),
                 Transform = go.GetComponent<TransformComponent>()
             };
             written++;
@@ -206,7 +206,7 @@ public static class Physics2D
     public static void IgnoreCollision(NativeComponent a, NativeComponent b, bool ignore = true)
     {
         if (a == null || b == null) return;
-        NativeCalls.Physics2d_IgnoreCollision(a.Entity.ID, b.Entity.ID, ignore);
+        NativeCalls.Physics2D_IgnoreCollision(a.Entity.ID, b.Entity.ID, ignore);
     }
 
     public static int GetColliderContacts(NativeComponent self, NativeComponent[] results)
@@ -220,7 +220,7 @@ public static class Physics2D
         {
             fixed (uint* buf = _overlapIdBuffer)
             {
-                n = NativeCalls.Physics2d_GetColliderContacts(self.Entity.ID, buf, cap, 1);
+                n = NativeCalls.Physics2D_GetColliderContacts(self.Entity.ID, buf, cap, 1);
             }
         }
         if (n <= 0)
@@ -266,7 +266,7 @@ public static class Physics2D
         unsafe
         {
             float d = 0;
-            r = NativeCalls.Physics2d_ColliderDistance(a.Entity.ID, b.Entity.ID, &d);
+            r = NativeCalls.Physics2D_ColliderDistance(a.Entity.ID, b.Entity.ID, &d);
             distOut = d;
         }
         if (r == 0)

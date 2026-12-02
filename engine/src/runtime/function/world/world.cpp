@@ -18,6 +18,7 @@
 #include "systems/animator_run_sys.h"
 #include "systems/audio_play_run_sys.h"
 #include "systems/camera_run_sys.h"
+#include "systems/circle_renderer_run_sys.h"
 #include "systems/foliage_renderer_run_sys.h"
 #include "systems/light_run_sys.h"
 #include "systems/line_renderer_run_sys.h"
@@ -137,10 +138,10 @@ namespace dodoe {
             reg.ensurePoolExists<AudioSourceComponent>();
             reg.ensurePoolExists<AudioListenerComponent>();
             reg.ensurePoolExists<BoneAttachmentComponent>();
-            reg.ensurePoolExists<BoxCollider2dComponent>();
-            reg.ensurePoolExists<CircleCollider2dComponent>();
-            reg.ensurePoolExists<DistanceJoint2dComponent>();
-            reg.ensurePoolExists<RevoluteJoint2dComponent>();
+            reg.ensurePoolExists<BoxCollider2DComponent>();
+            reg.ensurePoolExists<CircleCollider2DComponent>();
+            reg.ensurePoolExists<DistanceJoint2DComponent>();
+            reg.ensurePoolExists<RevoluteJoint2DComponent>();
             reg.ensurePoolExists<BoxColliderComponent>();
             reg.ensurePoolExists<SphereColliderComponent>();
             reg.ensurePoolExists<CapsuleColliderComponent>();
@@ -148,7 +149,7 @@ namespace dodoe {
             reg.ensurePoolExists<IDComponent>();
             reg.ensurePoolExists<MeshRendererComponent>();
             reg.ensurePoolExists<RectRendererComponent>();
-            reg.ensurePoolExists<Rigidbody2dComponent>();
+            reg.ensurePoolExists<Rigidbody2DComponent>();
             reg.ensurePoolExists<RigidbodyComponent>();
             reg.ensurePoolExists<PointLightComponent>();
             reg.ensurePoolExists<SpotLightComponent>();
@@ -163,9 +164,9 @@ namespace dodoe {
             reg.ensurePoolExists<TilemapComponent>();
             reg.ensurePoolExists<TileLayerComponent>();
 
-            reg.ensurePoolExists<SetVelocity2dRequest>();
-            reg.ensurePoolExists<ApplyForce2dRequest>();
-            reg.ensurePoolExists<ApplyImpulse2dRequest>();
+            reg.ensurePoolExists<SetVelocity2DRequest>();
+            reg.ensurePoolExists<ApplyForce2DRequest>();
+            reg.ensurePoolExists<ApplyImpulse2DRequest>();
             reg.ensurePoolExists<SetVelocityRequest>();
             reg.ensurePoolExists<ApplyForceRequest>();
             reg.ensurePoolExists<ApplyImpulseRequest>();
@@ -286,7 +287,7 @@ namespace dodoe {
         Ref<System> camera_system = create_ref<CameraRunSystem>();
         Ref<System> light_system = create_ref<LightRunSystem>();
         Ref<System> sky_light = is_2d_only ? nullptr : create_ref<SkyLightRunSystem>();
-        Ref<System> physics2d = create_ref<Physics2dRunSystem>();
+        Ref<System> physics2d = create_ref<Physics2DRunSystem>();
         Ref<System> physics3d = is_2d_only ? nullptr : create_ref<Physics3dRunSystem>();
         Ref<System> audio_play = create_ref<AudioPlayRunSystem>();
         Ref<System> foliage_renderer = is_2d_only ? nullptr : create_ref<FoliageRendererRunSystem>();
@@ -295,6 +296,7 @@ namespace dodoe {
         Ref<System> tilemap_renderer = create_ref<TilemapRendererRunSystem>();
         Ref<System> rect_renderer = create_ref<RectRendererRunSystem>();
         Ref<System> line_renderer = create_ref<LineRendererRunSystem>();
+        Ref<System> circle_renderer = create_ref<CircleRendererRunSystem>();
 
         registerGameplaySystem(mono);
         registerRuntimeSystem(animator);
@@ -310,6 +312,7 @@ namespace dodoe {
         registerRuntimeSystem(tilemap_renderer);
         registerRuntimeSystem(rect_renderer);
         registerRuntimeSystem(line_renderer);
+        registerRuntimeSystem(circle_renderer);
 
         registerSimulationSystem(animator);
         registerSimulationSystem(camera_system);
@@ -324,6 +327,7 @@ namespace dodoe {
         registerSimulationSystem(tilemap_renderer);
         registerSimulationSystem(rect_renderer);
         registerSimulationSystem(line_renderer);
+        registerSimulationSystem(circle_renderer);
 
         return true;
     }
@@ -439,7 +443,7 @@ namespace dodoe {
         DO_PROFILE_SCOPE_CATEGORY("World::update", "frame");
         drainAsyncCompletions();
 
-        if (m_state != WorldState::Pause && dt > 0.0f) {
+        if (m_state == WorldState::Runtime && dt > 0.0f) {
             auto* physics_system = GetPhysicsSystem();
             if (physics_system) {
                 physics_system->step(dt);

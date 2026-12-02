@@ -98,35 +98,77 @@ void RegisterGeneratedComponents(py::module_& m) {
 
     RegisterComponentType<CircleRendererComponent>("CircleRendererComponent");
 
-    py::class_<BoxCollider2dComponent>(m, "BoxCollider2dComponent")
+    py::class_<BoxCollider2DComponent>(m, "BoxCollider2DComponent")
         .def(py::init<>())
-        .def_readwrite("offset", &BoxCollider2dComponent::offset)
-        .def_readwrite("size", &BoxCollider2dComponent::size)
-        .def_readwrite("is_sensor", &BoxCollider2dComponent::is_sensor)
-        .def_readwrite("layer", &BoxCollider2dComponent::layer)
-        .def_readwrite("mask", &BoxCollider2dComponent::mask)
-        .def_readwrite("density", &BoxCollider2dComponent::density)
-        .def_readwrite("friction", &BoxCollider2dComponent::friction)
-        .def_readwrite("restitution", &BoxCollider2dComponent::restitution)
-        .def_readwrite("restitution_threshold", &BoxCollider2dComponent::restitution_threshold)
+        .def_readwrite("offset", &BoxCollider2DComponent::offset)
+        .def_readwrite("size", &BoxCollider2DComponent::size)
+        .def_readwrite("is_sensor", &BoxCollider2DComponent::is_sensor)
+        .def_readwrite("layer", &BoxCollider2DComponent::layer)
+        .def_readwrite("mask", &BoxCollider2DComponent::mask)
+        .def_readwrite("density", &BoxCollider2DComponent::density)
+        .def_readwrite("friction", &BoxCollider2DComponent::friction)
+        .def_readwrite("restitution", &BoxCollider2DComponent::restitution)
+        .def_readwrite("restitution_threshold", &BoxCollider2DComponent::restitution_threshold)
         ;
 
-    RegisterComponentType<BoxCollider2dComponent>("BoxCollider2dComponent");
+    RegisterComponentType<BoxCollider2DComponent>("BoxCollider2DComponent");
 
-    py::class_<CircleCollider2dComponent>(m, "CircleCollider2dComponent")
+    py::class_<CircleCollider2DComponent>(m, "CircleCollider2DComponent")
         .def(py::init<>())
-        .def_readwrite("offset", &CircleCollider2dComponent::offset)
-        .def_readwrite("radius", &CircleCollider2dComponent::radius)
-        .def_readwrite("is_sensor", &CircleCollider2dComponent::is_sensor)
-        .def_readwrite("layer", &CircleCollider2dComponent::layer)
-        .def_readwrite("mask", &CircleCollider2dComponent::mask)
-        .def_readwrite("density", &CircleCollider2dComponent::density)
-        .def_readwrite("friction", &CircleCollider2dComponent::friction)
-        .def_readwrite("restitution", &CircleCollider2dComponent::restitution)
-        .def_readwrite("restitution_threshold", &CircleCollider2dComponent::restitution_threshold)
+        .def_readwrite("offset", &CircleCollider2DComponent::offset)
+        .def_readwrite("radius", &CircleCollider2DComponent::radius)
+        .def_readwrite("is_sensor", &CircleCollider2DComponent::is_sensor)
+        .def_readwrite("layer", &CircleCollider2DComponent::layer)
+        .def_readwrite("mask", &CircleCollider2DComponent::mask)
+        .def_readwrite("density", &CircleCollider2DComponent::density)
+        .def_readwrite("friction", &CircleCollider2DComponent::friction)
+        .def_readwrite("restitution", &CircleCollider2DComponent::restitution)
+        .def_readwrite("restitution_threshold", &CircleCollider2DComponent::restitution_threshold)
         ;
 
-    RegisterComponentType<CircleCollider2dComponent>("CircleCollider2dComponent");
+    RegisterComponentType<CircleCollider2DComponent>("CircleCollider2DComponent");
+
+    py::class_<CapsuleCollider2DComponent>(m, "CapsuleCollider2DComponent")
+        .def(py::init<>())
+        .def_readwrite("offset", &CapsuleCollider2DComponent::offset)
+        .def_readwrite("size", &CapsuleCollider2DComponent::size)
+        .def_readwrite("radius", &CapsuleCollider2DComponent::radius)
+        .def_readwrite("is_sensor", &CapsuleCollider2DComponent::is_sensor)
+        .def_readwrite("layer", &CapsuleCollider2DComponent::layer)
+        .def_readwrite("mask", &CapsuleCollider2DComponent::mask)
+        .def_readwrite("density", &CapsuleCollider2DComponent::density)
+        .def_readwrite("friction", &CapsuleCollider2DComponent::friction)
+        .def_readwrite("restitution", &CapsuleCollider2DComponent::restitution)
+        .def_readwrite("restitution_threshold", &CapsuleCollider2DComponent::restitution_threshold)
+        ;
+
+    RegisterComponentType<CapsuleCollider2DComponent>("CapsuleCollider2DComponent");
+
+    py::class_<EdgeCollider2DComponent>(m, "EdgeCollider2DComponent")
+        .def(py::init<>())
+        .def_readwrite("offset", &EdgeCollider2DComponent::offset)
+        .def_readwrite("is_sensor", &EdgeCollider2DComponent::is_sensor)
+        .def_readwrite("layer", &EdgeCollider2DComponent::layer)
+        .def_readwrite("mask", &EdgeCollider2DComponent::mask)
+        .def_readwrite("friction", &EdgeCollider2DComponent::friction)
+        .def_readwrite("restitution", &EdgeCollider2DComponent::restitution)
+        ;
+
+    RegisterComponentType<EdgeCollider2DComponent>("EdgeCollider2DComponent");
+
+    py::class_<PolygonCollider2DComponent>(m, "PolygonCollider2DComponent")
+        .def(py::init<>())
+        .def_readwrite("offset", &PolygonCollider2DComponent::offset)
+        .def_readwrite("is_sensor", &PolygonCollider2DComponent::is_sensor)
+        .def_readwrite("layer", &PolygonCollider2DComponent::layer)
+        .def_readwrite("mask", &PolygonCollider2DComponent::mask)
+        .def_readwrite("density", &PolygonCollider2DComponent::density)
+        .def_readwrite("friction", &PolygonCollider2DComponent::friction)
+        .def_readwrite("restitution", &PolygonCollider2DComponent::restitution)
+        .def_readwrite("restitution_threshold", &PolygonCollider2DComponent::restitution_threshold)
+        ;
+
+    RegisterComponentType<PolygonCollider2DComponent>("PolygonCollider2DComponent");
 
     py::class_<FoliageRendererInstance>(m, "FoliageRendererInstance")
         .def(py::init<>())
@@ -158,32 +200,77 @@ void RegisterGeneratedComponents(py::module_& m) {
 
     RegisterComponentType<HierarchyComponent>("HierarchyComponent");
 
-    py::class_<DistanceJoint2dComponent>(m, "DistanceJoint2dComponent")
+    py::class_<DistanceJoint2DComponent>(m, "DistanceJoint2DComponent")
         .def(py::init<>())
-        .def_readwrite("target_entity", &DistanceJoint2dComponent::target_entity)
-        .def_readwrite("local_anchor_a", &DistanceJoint2dComponent::local_anchor_a)
-        .def_readwrite("local_anchor_b", &DistanceJoint2dComponent::local_anchor_b)
-        .def_readwrite("length", &DistanceJoint2dComponent::length)
-        .def_readwrite("frequency", &DistanceJoint2dComponent::frequency)
-        .def_readwrite("damping_ratio", &DistanceJoint2dComponent::damping_ratio)
+        .def_readwrite("target_entity", &DistanceJoint2DComponent::target_entity)
+        .def_readwrite("local_anchor_a", &DistanceJoint2DComponent::local_anchor_a)
+        .def_readwrite("local_anchor_b", &DistanceJoint2DComponent::local_anchor_b)
+        .def_readwrite("length", &DistanceJoint2DComponent::length)
+        .def_readwrite("frequency", &DistanceJoint2DComponent::frequency)
+        .def_readwrite("damping_ratio", &DistanceJoint2DComponent::damping_ratio)
         ;
 
-    RegisterComponentType<DistanceJoint2dComponent>("DistanceJoint2dComponent");
+    RegisterComponentType<DistanceJoint2DComponent>("DistanceJoint2DComponent");
 
-    py::class_<RevoluteJoint2dComponent>(m, "RevoluteJoint2dComponent")
+    py::class_<FixedJoint2DComponent>(m, "FixedJoint2DComponent")
         .def(py::init<>())
-        .def_readwrite("target_entity", &RevoluteJoint2dComponent::target_entity)
-        .def_readwrite("local_anchor_a", &RevoluteJoint2dComponent::local_anchor_a)
-        .def_readwrite("local_anchor_b", &RevoluteJoint2dComponent::local_anchor_b)
-        .def_readwrite("enable_limit", &RevoluteJoint2dComponent::enable_limit)
-        .def_readwrite("lower_angle", &RevoluteJoint2dComponent::lower_angle)
-        .def_readwrite("upper_angle", &RevoluteJoint2dComponent::upper_angle)
-        .def_readwrite("enable_motor", &RevoluteJoint2dComponent::enable_motor)
-        .def_readwrite("motor_speed", &RevoluteJoint2dComponent::motor_speed)
-        .def_readwrite("max_motor_torque", &RevoluteJoint2dComponent::max_motor_torque)
+        .def_readwrite("target_entity", &FixedJoint2DComponent::target_entity)
+        .def_readwrite("local_anchor_a", &FixedJoint2DComponent::local_anchor_a)
+        .def_readwrite("local_anchor_b", &FixedJoint2DComponent::local_anchor_b)
+        .def_readwrite("frequency", &FixedJoint2DComponent::frequency)
+        .def_readwrite("damping_ratio", &FixedJoint2DComponent::damping_ratio)
         ;
 
-    RegisterComponentType<RevoluteJoint2dComponent>("RevoluteJoint2dComponent");
+    RegisterComponentType<FixedJoint2DComponent>("FixedJoint2DComponent");
+
+    py::class_<RevoluteJoint2DComponent>(m, "RevoluteJoint2DComponent")
+        .def(py::init<>())
+        .def_readwrite("target_entity", &RevoluteJoint2DComponent::target_entity)
+        .def_readwrite("local_anchor_a", &RevoluteJoint2DComponent::local_anchor_a)
+        .def_readwrite("local_anchor_b", &RevoluteJoint2DComponent::local_anchor_b)
+        .def_readwrite("enable_limit", &RevoluteJoint2DComponent::enable_limit)
+        .def_readwrite("lower_angle", &RevoluteJoint2DComponent::lower_angle)
+        .def_readwrite("upper_angle", &RevoluteJoint2DComponent::upper_angle)
+        .def_readwrite("enable_motor", &RevoluteJoint2DComponent::enable_motor)
+        .def_readwrite("motor_speed", &RevoluteJoint2DComponent::motor_speed)
+        .def_readwrite("max_motor_torque", &RevoluteJoint2DComponent::max_motor_torque)
+        ;
+
+    RegisterComponentType<RevoluteJoint2DComponent>("RevoluteJoint2DComponent");
+
+    py::class_<SliderJoint2DComponent>(m, "SliderJoint2DComponent")
+        .def(py::init<>())
+        .def_readwrite("target_entity", &SliderJoint2DComponent::target_entity)
+        .def_readwrite("local_anchor_a", &SliderJoint2DComponent::local_anchor_a)
+        .def_readwrite("local_anchor_b", &SliderJoint2DComponent::local_anchor_b)
+        .def_readwrite("axis", &SliderJoint2DComponent::axis)
+        .def_readwrite("enable_limit", &SliderJoint2DComponent::enable_limit)
+        .def_readwrite("lower_translation", &SliderJoint2DComponent::lower_translation)
+        .def_readwrite("upper_translation", &SliderJoint2DComponent::upper_translation)
+        .def_readwrite("enable_motor", &SliderJoint2DComponent::enable_motor)
+        .def_readwrite("motor_speed", &SliderJoint2DComponent::motor_speed)
+        .def_readwrite("max_motor_force", &SliderJoint2DComponent::max_motor_force)
+        ;
+
+    RegisterComponentType<SliderJoint2DComponent>("SliderJoint2DComponent");
+
+    py::class_<WheelJoint2DComponent>(m, "WheelJoint2DComponent")
+        .def(py::init<>())
+        .def_readwrite("target_entity", &WheelJoint2DComponent::target_entity)
+        .def_readwrite("local_anchor_a", &WheelJoint2DComponent::local_anchor_a)
+        .def_readwrite("local_anchor_b", &WheelJoint2DComponent::local_anchor_b)
+        .def_readwrite("axis", &WheelJoint2DComponent::axis)
+        .def_readwrite("frequency", &WheelJoint2DComponent::frequency)
+        .def_readwrite("damping_ratio", &WheelJoint2DComponent::damping_ratio)
+        .def_readwrite("enable_limit", &WheelJoint2DComponent::enable_limit)
+        .def_readwrite("lower_translation", &WheelJoint2DComponent::lower_translation)
+        .def_readwrite("upper_translation", &WheelJoint2DComponent::upper_translation)
+        .def_readwrite("enable_motor", &WheelJoint2DComponent::enable_motor)
+        .def_readwrite("motor_speed", &WheelJoint2DComponent::motor_speed)
+        .def_readwrite("max_motor_torque", &WheelJoint2DComponent::max_motor_torque)
+        ;
+
+    RegisterComponentType<WheelJoint2DComponent>("WheelJoint2DComponent");
 
     py::class_<DirectionalLightComponent>(m, "DirectionalLightComponent")
         .def(py::init<>())
@@ -255,13 +342,15 @@ void RegisterGeneratedComponents(py::module_& m) {
 
     RegisterComponentType<RectRendererComponent>("RectRendererComponent");
 
-    py::class_<Rigidbody2dComponent>(m, "Rigidbody2dComponent")
+    py::class_<Rigidbody2DComponent>(m, "Rigidbody2DComponent")
         .def(py::init<>())
-        .def_readwrite("gravity_scale", &Rigidbody2dComponent::gravity_scale)
-        .def_readwrite("fixed_rotation", &Rigidbody2dComponent::fixed_rotation)
+        .def_readwrite("gravity_scale", &Rigidbody2DComponent::gravity_scale)
+        .def_readwrite("linear_drag", &Rigidbody2DComponent::linear_drag)
+        .def_readwrite("angular_drag", &Rigidbody2DComponent::angular_drag)
+        .def_readwrite("fixed_rotation", &Rigidbody2DComponent::fixed_rotation)
         ;
 
-    RegisterComponentType<Rigidbody2dComponent>("Rigidbody2dComponent");
+    RegisterComponentType<Rigidbody2DComponent>("Rigidbody2DComponent");
 
     py::class_<RigidbodyComponent>(m, "RigidbodyComponent")
         .def(py::init<>())

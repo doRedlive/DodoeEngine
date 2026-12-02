@@ -73,25 +73,25 @@ internal static unsafe partial class NativeCalls
         public delegate* unmanaged<ulong, byte*, void>                                    native_entity_enqueue_remove_component;
         public delegate* unmanaged<ulong, byte*, void>                                    native_entity_enqueue_add_managed;
         public delegate* unmanaged<ulong, byte*, void>                                    native_entity_enqueue_remove_managed;
-        public delegate* unmanaged<ulong, float, float, void>                             native_Rigidbody2dComponent_SetVelocity;
-        public delegate* unmanaged<ulong, float, float, void>                             native_Rigidbody2dComponent_ApplyForce;
-        public delegate* unmanaged<ulong, float, float, void>                             native_Rigidbody2dComponent_ApplyImpulse;
-        public delegate* unmanaged<ulong, int>                                            native_Rigidbody2dComponent_type_get;
-        public delegate* unmanaged<ulong, int, void>                                      native_Rigidbody2dComponent_type_set;
-        public delegate* unmanaged<ulong, float*, float*, void>                           native_Rigidbody2dComponent_position_get;
-        public delegate* unmanaged<ulong, float, float, void>                             native_Rigidbody2dComponent_move_position;
-        public delegate* unmanaged<ulong, float*, float*, void>                           native_Rigidbody2dComponent_velocity_get;
+        public delegate* unmanaged<ulong, float, float, void>                             native_Rigidbody2DComponent_SetVelocity;
+        public delegate* unmanaged<ulong, float, float, void>                             native_Rigidbody2DComponent_ApplyForce;
+        public delegate* unmanaged<ulong, float, float, void>                             native_Rigidbody2DComponent_ApplyImpulse;
+        public delegate* unmanaged<ulong, int>                                            native_Rigidbody2DComponent_type_get;
+        public delegate* unmanaged<ulong, int, void>                                      native_Rigidbody2DComponent_type_set;
+        public delegate* unmanaged<ulong, float*, float*, void>                           native_Rigidbody2DComponent_position_get;
+        public delegate* unmanaged<ulong, float, float, void>                             native_Rigidbody2DComponent_move_position;
+        public delegate* unmanaged<ulong, float*, float*, void>                           native_Rigidbody2DComponent_velocity_get;
         public delegate* unmanaged<float>                                                 native_time_get_fixed_delta_time;
         public delegate* unmanaged<ulong, bool>                                           native_spriterenderercomponent_visible_get;
         public delegate* unmanaged<ulong, bool, void>                                     native_spriterenderercomponent_visible_set;
-        public delegate* unmanaged<int>                                                   native_physics2d_poll_event_count;
-        public delegate* unmanaged<int, IntPtr, int>                                      native_physics2d_get_event;
-        public delegate* unmanaged<float, float, float, float, float, uint, uint, float, IntPtr, int, int> native_physics2d_raycast;
-        public delegate* unmanaged<float, float, float, float, float, float, float, float, uint, uint, IntPtr, int, int> native_physics2d_boxcast;
-        public delegate* unmanaged<float, float, float, float, uint, uint, IntPtr, int, int, int> native_physics2d_overlap_aabb;
-        public delegate* unmanaged<ulong, ulong, bool, void>                              native_physics2d_ignore_collision;
-        public delegate* unmanaged<ulong, IntPtr, int, int, int>                          native_physics2d_get_collider_contacts;
-        public delegate* unmanaged<ulong, ulong, IntPtr, int>                             native_physics2d_collider_distance;
+        public delegate* unmanaged<int>                                                   native_physics2D_poll_event_count;
+        public delegate* unmanaged<int, IntPtr, int>                                      native_physics2D_get_event;
+        public delegate* unmanaged<float, float, float, float, float, uint, uint, float, IntPtr, int, int> native_physics2D_raycast;
+        public delegate* unmanaged<float, float, float, float, float, float, float, float, uint, uint, IntPtr, int, int> native_physics2D_boxcast;
+        public delegate* unmanaged<float, float, float, float, uint, uint, IntPtr, int, int, int> native_physics2D_overlap_aabb;
+        public delegate* unmanaged<ulong, ulong, bool, void>                              native_physics2D_ignore_collision;
+        public delegate* unmanaged<ulong, IntPtr, int, int, int>                          native_physics2D_get_collider_contacts;
+        public delegate* unmanaged<ulong, ulong, IntPtr, int>                             native_physics2D_collider_distance;
         public delegate* unmanaged<ulong, float, float, float, void>                      native_RigidbodyComponent_SetVelocity;
         public delegate* unmanaged<ulong, float, float, float, void>                      native_RigidbodyComponent_ApplyForce;
         public delegate* unmanaged<ulong, float, float, float, void>                      native_RigidbodyComponent_ApplyImpulse;
@@ -190,42 +190,90 @@ internal static unsafe partial class NativeCalls
         public delegate* unmanaged<ulong, uint, void> native_CircleRendererComponent_segments_set;
         public delegate* unmanaged<ulong, float> native_CircleRendererComponent_thickness_get;
         public delegate* unmanaged<ulong, float, void> native_CircleRendererComponent_thickness_set;
-        public delegate* unmanaged<ulong, float*, float*, void> native_BoxCollider2dComponent_offset_get;
-        public delegate* unmanaged<ulong, float, float, void> native_BoxCollider2dComponent_offset_set;
-        public delegate* unmanaged<ulong, float*, float*, void> native_BoxCollider2dComponent_size_get;
-        public delegate* unmanaged<ulong, float, float, void> native_BoxCollider2dComponent_size_set;
-        public delegate* unmanaged<ulong, bool> native_BoxCollider2dComponent_is_sensor_get;
-        public delegate* unmanaged<ulong, bool, void> native_BoxCollider2dComponent_is_sensor_set;
-        public delegate* unmanaged<ulong, uint> native_BoxCollider2dComponent_layer_get;
-        public delegate* unmanaged<ulong, uint, void> native_BoxCollider2dComponent_layer_set;
-        public delegate* unmanaged<ulong, uint> native_BoxCollider2dComponent_mask_get;
-        public delegate* unmanaged<ulong, uint, void> native_BoxCollider2dComponent_mask_set;
-        public delegate* unmanaged<ulong, float> native_BoxCollider2dComponent_density_get;
-        public delegate* unmanaged<ulong, float, void> native_BoxCollider2dComponent_density_set;
-        public delegate* unmanaged<ulong, float> native_BoxCollider2dComponent_friction_get;
-        public delegate* unmanaged<ulong, float, void> native_BoxCollider2dComponent_friction_set;
-        public delegate* unmanaged<ulong, float> native_BoxCollider2dComponent_restitution_get;
-        public delegate* unmanaged<ulong, float, void> native_BoxCollider2dComponent_restitution_set;
-        public delegate* unmanaged<ulong, float> native_BoxCollider2dComponent_restitution_threshold_get;
-        public delegate* unmanaged<ulong, float, void> native_BoxCollider2dComponent_restitution_threshold_set;
-        public delegate* unmanaged<ulong, float*, float*, void> native_CircleCollider2dComponent_offset_get;
-        public delegate* unmanaged<ulong, float, float, void> native_CircleCollider2dComponent_offset_set;
-        public delegate* unmanaged<ulong, float> native_CircleCollider2dComponent_radius_get;
-        public delegate* unmanaged<ulong, float, void> native_CircleCollider2dComponent_radius_set;
-        public delegate* unmanaged<ulong, bool> native_CircleCollider2dComponent_is_sensor_get;
-        public delegate* unmanaged<ulong, bool, void> native_CircleCollider2dComponent_is_sensor_set;
-        public delegate* unmanaged<ulong, uint> native_CircleCollider2dComponent_layer_get;
-        public delegate* unmanaged<ulong, uint, void> native_CircleCollider2dComponent_layer_set;
-        public delegate* unmanaged<ulong, uint> native_CircleCollider2dComponent_mask_get;
-        public delegate* unmanaged<ulong, uint, void> native_CircleCollider2dComponent_mask_set;
-        public delegate* unmanaged<ulong, float> native_CircleCollider2dComponent_density_get;
-        public delegate* unmanaged<ulong, float, void> native_CircleCollider2dComponent_density_set;
-        public delegate* unmanaged<ulong, float> native_CircleCollider2dComponent_friction_get;
-        public delegate* unmanaged<ulong, float, void> native_CircleCollider2dComponent_friction_set;
-        public delegate* unmanaged<ulong, float> native_CircleCollider2dComponent_restitution_get;
-        public delegate* unmanaged<ulong, float, void> native_CircleCollider2dComponent_restitution_set;
-        public delegate* unmanaged<ulong, float> native_CircleCollider2dComponent_restitution_threshold_get;
-        public delegate* unmanaged<ulong, float, void> native_CircleCollider2dComponent_restitution_threshold_set;
+        public delegate* unmanaged<ulong, float*, float*, void> native_BoxCollider2DComponent_offset_get;
+        public delegate* unmanaged<ulong, float, float, void> native_BoxCollider2DComponent_offset_set;
+        public delegate* unmanaged<ulong, float*, float*, void> native_BoxCollider2DComponent_size_get;
+        public delegate* unmanaged<ulong, float, float, void> native_BoxCollider2DComponent_size_set;
+        public delegate* unmanaged<ulong, bool> native_BoxCollider2DComponent_is_sensor_get;
+        public delegate* unmanaged<ulong, bool, void> native_BoxCollider2DComponent_is_sensor_set;
+        public delegate* unmanaged<ulong, uint> native_BoxCollider2DComponent_layer_get;
+        public delegate* unmanaged<ulong, uint, void> native_BoxCollider2DComponent_layer_set;
+        public delegate* unmanaged<ulong, uint> native_BoxCollider2DComponent_mask_get;
+        public delegate* unmanaged<ulong, uint, void> native_BoxCollider2DComponent_mask_set;
+        public delegate* unmanaged<ulong, float> native_BoxCollider2DComponent_density_get;
+        public delegate* unmanaged<ulong, float, void> native_BoxCollider2DComponent_density_set;
+        public delegate* unmanaged<ulong, float> native_BoxCollider2DComponent_friction_get;
+        public delegate* unmanaged<ulong, float, void> native_BoxCollider2DComponent_friction_set;
+        public delegate* unmanaged<ulong, float> native_BoxCollider2DComponent_restitution_get;
+        public delegate* unmanaged<ulong, float, void> native_BoxCollider2DComponent_restitution_set;
+        public delegate* unmanaged<ulong, float> native_BoxCollider2DComponent_restitution_threshold_get;
+        public delegate* unmanaged<ulong, float, void> native_BoxCollider2DComponent_restitution_threshold_set;
+        public delegate* unmanaged<ulong, float*, float*, void> native_CircleCollider2DComponent_offset_get;
+        public delegate* unmanaged<ulong, float, float, void> native_CircleCollider2DComponent_offset_set;
+        public delegate* unmanaged<ulong, float> native_CircleCollider2DComponent_radius_get;
+        public delegate* unmanaged<ulong, float, void> native_CircleCollider2DComponent_radius_set;
+        public delegate* unmanaged<ulong, bool> native_CircleCollider2DComponent_is_sensor_get;
+        public delegate* unmanaged<ulong, bool, void> native_CircleCollider2DComponent_is_sensor_set;
+        public delegate* unmanaged<ulong, uint> native_CircleCollider2DComponent_layer_get;
+        public delegate* unmanaged<ulong, uint, void> native_CircleCollider2DComponent_layer_set;
+        public delegate* unmanaged<ulong, uint> native_CircleCollider2DComponent_mask_get;
+        public delegate* unmanaged<ulong, uint, void> native_CircleCollider2DComponent_mask_set;
+        public delegate* unmanaged<ulong, float> native_CircleCollider2DComponent_density_get;
+        public delegate* unmanaged<ulong, float, void> native_CircleCollider2DComponent_density_set;
+        public delegate* unmanaged<ulong, float> native_CircleCollider2DComponent_friction_get;
+        public delegate* unmanaged<ulong, float, void> native_CircleCollider2DComponent_friction_set;
+        public delegate* unmanaged<ulong, float> native_CircleCollider2DComponent_restitution_get;
+        public delegate* unmanaged<ulong, float, void> native_CircleCollider2DComponent_restitution_set;
+        public delegate* unmanaged<ulong, float> native_CircleCollider2DComponent_restitution_threshold_get;
+        public delegate* unmanaged<ulong, float, void> native_CircleCollider2DComponent_restitution_threshold_set;
+        public delegate* unmanaged<ulong, float*, float*, void> native_CapsuleCollider2DComponent_offset_get;
+        public delegate* unmanaged<ulong, float, float, void> native_CapsuleCollider2DComponent_offset_set;
+        public delegate* unmanaged<ulong, float*, float*, void> native_CapsuleCollider2DComponent_size_get;
+        public delegate* unmanaged<ulong, float, float, void> native_CapsuleCollider2DComponent_size_set;
+        public delegate* unmanaged<ulong, float> native_CapsuleCollider2DComponent_radius_get;
+        public delegate* unmanaged<ulong, float, void> native_CapsuleCollider2DComponent_radius_set;
+        public delegate* unmanaged<ulong, bool> native_CapsuleCollider2DComponent_is_sensor_get;
+        public delegate* unmanaged<ulong, bool, void> native_CapsuleCollider2DComponent_is_sensor_set;
+        public delegate* unmanaged<ulong, uint> native_CapsuleCollider2DComponent_layer_get;
+        public delegate* unmanaged<ulong, uint, void> native_CapsuleCollider2DComponent_layer_set;
+        public delegate* unmanaged<ulong, uint> native_CapsuleCollider2DComponent_mask_get;
+        public delegate* unmanaged<ulong, uint, void> native_CapsuleCollider2DComponent_mask_set;
+        public delegate* unmanaged<ulong, float> native_CapsuleCollider2DComponent_density_get;
+        public delegate* unmanaged<ulong, float, void> native_CapsuleCollider2DComponent_density_set;
+        public delegate* unmanaged<ulong, float> native_CapsuleCollider2DComponent_friction_get;
+        public delegate* unmanaged<ulong, float, void> native_CapsuleCollider2DComponent_friction_set;
+        public delegate* unmanaged<ulong, float> native_CapsuleCollider2DComponent_restitution_get;
+        public delegate* unmanaged<ulong, float, void> native_CapsuleCollider2DComponent_restitution_set;
+        public delegate* unmanaged<ulong, float> native_CapsuleCollider2DComponent_restitution_threshold_get;
+        public delegate* unmanaged<ulong, float, void> native_CapsuleCollider2DComponent_restitution_threshold_set;
+        public delegate* unmanaged<ulong, float*, float*, void> native_EdgeCollider2DComponent_offset_get;
+        public delegate* unmanaged<ulong, float, float, void> native_EdgeCollider2DComponent_offset_set;
+        public delegate* unmanaged<ulong, bool> native_EdgeCollider2DComponent_is_sensor_get;
+        public delegate* unmanaged<ulong, bool, void> native_EdgeCollider2DComponent_is_sensor_set;
+        public delegate* unmanaged<ulong, uint> native_EdgeCollider2DComponent_layer_get;
+        public delegate* unmanaged<ulong, uint, void> native_EdgeCollider2DComponent_layer_set;
+        public delegate* unmanaged<ulong, uint> native_EdgeCollider2DComponent_mask_get;
+        public delegate* unmanaged<ulong, uint, void> native_EdgeCollider2DComponent_mask_set;
+        public delegate* unmanaged<ulong, float> native_EdgeCollider2DComponent_friction_get;
+        public delegate* unmanaged<ulong, float, void> native_EdgeCollider2DComponent_friction_set;
+        public delegate* unmanaged<ulong, float> native_EdgeCollider2DComponent_restitution_get;
+        public delegate* unmanaged<ulong, float, void> native_EdgeCollider2DComponent_restitution_set;
+        public delegate* unmanaged<ulong, float*, float*, void> native_PolygonCollider2DComponent_offset_get;
+        public delegate* unmanaged<ulong, float, float, void> native_PolygonCollider2DComponent_offset_set;
+        public delegate* unmanaged<ulong, bool> native_PolygonCollider2DComponent_is_sensor_get;
+        public delegate* unmanaged<ulong, bool, void> native_PolygonCollider2DComponent_is_sensor_set;
+        public delegate* unmanaged<ulong, uint> native_PolygonCollider2DComponent_layer_get;
+        public delegate* unmanaged<ulong, uint, void> native_PolygonCollider2DComponent_layer_set;
+        public delegate* unmanaged<ulong, uint> native_PolygonCollider2DComponent_mask_get;
+        public delegate* unmanaged<ulong, uint, void> native_PolygonCollider2DComponent_mask_set;
+        public delegate* unmanaged<ulong, float> native_PolygonCollider2DComponent_density_get;
+        public delegate* unmanaged<ulong, float, void> native_PolygonCollider2DComponent_density_set;
+        public delegate* unmanaged<ulong, float> native_PolygonCollider2DComponent_friction_get;
+        public delegate* unmanaged<ulong, float, void> native_PolygonCollider2DComponent_friction_set;
+        public delegate* unmanaged<ulong, float> native_PolygonCollider2DComponent_restitution_get;
+        public delegate* unmanaged<ulong, float, void> native_PolygonCollider2DComponent_restitution_set;
+        public delegate* unmanaged<ulong, float> native_PolygonCollider2DComponent_restitution_threshold_get;
+        public delegate* unmanaged<ulong, float, void> native_PolygonCollider2DComponent_restitution_threshold_set;
         public delegate* unmanaged<ulong, float*, float*, float*, void> native_FoliageRendererInstance_position_get;
         public delegate* unmanaged<ulong, float, float, float, void> native_FoliageRendererInstance_position_set;
         public delegate* unmanaged<ulong, float*, float*, float*, void> native_FoliageRendererInstance_rotation_get;
@@ -250,36 +298,90 @@ internal static unsafe partial class NativeCalls
         public delegate* unmanaged<ulong, ulong, void> native_HierarchyComponent_parent_uuid_set;
         public delegate* unmanaged<ulong, int> native_HierarchyComponent_child_count_get;
         public delegate* unmanaged<ulong, int, void> native_HierarchyComponent_child_count_set;
-        public delegate* unmanaged<ulong, ulong> native_DistanceJoint2dComponent_target_entity_get;
-        public delegate* unmanaged<ulong, ulong, void> native_DistanceJoint2dComponent_target_entity_set;
-        public delegate* unmanaged<ulong, float*, float*, void> native_DistanceJoint2dComponent_local_anchor_a_get;
-        public delegate* unmanaged<ulong, float, float, void> native_DistanceJoint2dComponent_local_anchor_a_set;
-        public delegate* unmanaged<ulong, float*, float*, void> native_DistanceJoint2dComponent_local_anchor_b_get;
-        public delegate* unmanaged<ulong, float, float, void> native_DistanceJoint2dComponent_local_anchor_b_set;
-        public delegate* unmanaged<ulong, float> native_DistanceJoint2dComponent_length_get;
-        public delegate* unmanaged<ulong, float, void> native_DistanceJoint2dComponent_length_set;
-        public delegate* unmanaged<ulong, float> native_DistanceJoint2dComponent_frequency_get;
-        public delegate* unmanaged<ulong, float, void> native_DistanceJoint2dComponent_frequency_set;
-        public delegate* unmanaged<ulong, float> native_DistanceJoint2dComponent_damping_ratio_get;
-        public delegate* unmanaged<ulong, float, void> native_DistanceJoint2dComponent_damping_ratio_set;
-        public delegate* unmanaged<ulong, ulong> native_RevoluteJoint2dComponent_target_entity_get;
-        public delegate* unmanaged<ulong, ulong, void> native_RevoluteJoint2dComponent_target_entity_set;
-        public delegate* unmanaged<ulong, float*, float*, void> native_RevoluteJoint2dComponent_local_anchor_a_get;
-        public delegate* unmanaged<ulong, float, float, void> native_RevoluteJoint2dComponent_local_anchor_a_set;
-        public delegate* unmanaged<ulong, float*, float*, void> native_RevoluteJoint2dComponent_local_anchor_b_get;
-        public delegate* unmanaged<ulong, float, float, void> native_RevoluteJoint2dComponent_local_anchor_b_set;
-        public delegate* unmanaged<ulong, bool> native_RevoluteJoint2dComponent_enable_limit_get;
-        public delegate* unmanaged<ulong, bool, void> native_RevoluteJoint2dComponent_enable_limit_set;
-        public delegate* unmanaged<ulong, float> native_RevoluteJoint2dComponent_lower_angle_get;
-        public delegate* unmanaged<ulong, float, void> native_RevoluteJoint2dComponent_lower_angle_set;
-        public delegate* unmanaged<ulong, float> native_RevoluteJoint2dComponent_upper_angle_get;
-        public delegate* unmanaged<ulong, float, void> native_RevoluteJoint2dComponent_upper_angle_set;
-        public delegate* unmanaged<ulong, bool> native_RevoluteJoint2dComponent_enable_motor_get;
-        public delegate* unmanaged<ulong, bool, void> native_RevoluteJoint2dComponent_enable_motor_set;
-        public delegate* unmanaged<ulong, float> native_RevoluteJoint2dComponent_motor_speed_get;
-        public delegate* unmanaged<ulong, float, void> native_RevoluteJoint2dComponent_motor_speed_set;
-        public delegate* unmanaged<ulong, float> native_RevoluteJoint2dComponent_max_motor_torque_get;
-        public delegate* unmanaged<ulong, float, void> native_RevoluteJoint2dComponent_max_motor_torque_set;
+        public delegate* unmanaged<ulong, ulong> native_DistanceJoint2DComponent_target_entity_get;
+        public delegate* unmanaged<ulong, ulong, void> native_DistanceJoint2DComponent_target_entity_set;
+        public delegate* unmanaged<ulong, float*, float*, void> native_DistanceJoint2DComponent_local_anchor_a_get;
+        public delegate* unmanaged<ulong, float, float, void> native_DistanceJoint2DComponent_local_anchor_a_set;
+        public delegate* unmanaged<ulong, float*, float*, void> native_DistanceJoint2DComponent_local_anchor_b_get;
+        public delegate* unmanaged<ulong, float, float, void> native_DistanceJoint2DComponent_local_anchor_b_set;
+        public delegate* unmanaged<ulong, float> native_DistanceJoint2DComponent_length_get;
+        public delegate* unmanaged<ulong, float, void> native_DistanceJoint2DComponent_length_set;
+        public delegate* unmanaged<ulong, float> native_DistanceJoint2DComponent_frequency_get;
+        public delegate* unmanaged<ulong, float, void> native_DistanceJoint2DComponent_frequency_set;
+        public delegate* unmanaged<ulong, float> native_DistanceJoint2DComponent_damping_ratio_get;
+        public delegate* unmanaged<ulong, float, void> native_DistanceJoint2DComponent_damping_ratio_set;
+        public delegate* unmanaged<ulong, ulong> native_FixedJoint2DComponent_target_entity_get;
+        public delegate* unmanaged<ulong, ulong, void> native_FixedJoint2DComponent_target_entity_set;
+        public delegate* unmanaged<ulong, float*, float*, void> native_FixedJoint2DComponent_local_anchor_a_get;
+        public delegate* unmanaged<ulong, float, float, void> native_FixedJoint2DComponent_local_anchor_a_set;
+        public delegate* unmanaged<ulong, float*, float*, void> native_FixedJoint2DComponent_local_anchor_b_get;
+        public delegate* unmanaged<ulong, float, float, void> native_FixedJoint2DComponent_local_anchor_b_set;
+        public delegate* unmanaged<ulong, float> native_FixedJoint2DComponent_frequency_get;
+        public delegate* unmanaged<ulong, float, void> native_FixedJoint2DComponent_frequency_set;
+        public delegate* unmanaged<ulong, float> native_FixedJoint2DComponent_damping_ratio_get;
+        public delegate* unmanaged<ulong, float, void> native_FixedJoint2DComponent_damping_ratio_set;
+        public delegate* unmanaged<ulong, ulong> native_RevoluteJoint2DComponent_target_entity_get;
+        public delegate* unmanaged<ulong, ulong, void> native_RevoluteJoint2DComponent_target_entity_set;
+        public delegate* unmanaged<ulong, float*, float*, void> native_RevoluteJoint2DComponent_local_anchor_a_get;
+        public delegate* unmanaged<ulong, float, float, void> native_RevoluteJoint2DComponent_local_anchor_a_set;
+        public delegate* unmanaged<ulong, float*, float*, void> native_RevoluteJoint2DComponent_local_anchor_b_get;
+        public delegate* unmanaged<ulong, float, float, void> native_RevoluteJoint2DComponent_local_anchor_b_set;
+        public delegate* unmanaged<ulong, bool> native_RevoluteJoint2DComponent_enable_limit_get;
+        public delegate* unmanaged<ulong, bool, void> native_RevoluteJoint2DComponent_enable_limit_set;
+        public delegate* unmanaged<ulong, float> native_RevoluteJoint2DComponent_lower_angle_get;
+        public delegate* unmanaged<ulong, float, void> native_RevoluteJoint2DComponent_lower_angle_set;
+        public delegate* unmanaged<ulong, float> native_RevoluteJoint2DComponent_upper_angle_get;
+        public delegate* unmanaged<ulong, float, void> native_RevoluteJoint2DComponent_upper_angle_set;
+        public delegate* unmanaged<ulong, bool> native_RevoluteJoint2DComponent_enable_motor_get;
+        public delegate* unmanaged<ulong, bool, void> native_RevoluteJoint2DComponent_enable_motor_set;
+        public delegate* unmanaged<ulong, float> native_RevoluteJoint2DComponent_motor_speed_get;
+        public delegate* unmanaged<ulong, float, void> native_RevoluteJoint2DComponent_motor_speed_set;
+        public delegate* unmanaged<ulong, float> native_RevoluteJoint2DComponent_max_motor_torque_get;
+        public delegate* unmanaged<ulong, float, void> native_RevoluteJoint2DComponent_max_motor_torque_set;
+        public delegate* unmanaged<ulong, ulong> native_SliderJoint2DComponent_target_entity_get;
+        public delegate* unmanaged<ulong, ulong, void> native_SliderJoint2DComponent_target_entity_set;
+        public delegate* unmanaged<ulong, float*, float*, void> native_SliderJoint2DComponent_local_anchor_a_get;
+        public delegate* unmanaged<ulong, float, float, void> native_SliderJoint2DComponent_local_anchor_a_set;
+        public delegate* unmanaged<ulong, float*, float*, void> native_SliderJoint2DComponent_local_anchor_b_get;
+        public delegate* unmanaged<ulong, float, float, void> native_SliderJoint2DComponent_local_anchor_b_set;
+        public delegate* unmanaged<ulong, float*, float*, void> native_SliderJoint2DComponent_axis_get;
+        public delegate* unmanaged<ulong, float, float, void> native_SliderJoint2DComponent_axis_set;
+        public delegate* unmanaged<ulong, bool> native_SliderJoint2DComponent_enable_limit_get;
+        public delegate* unmanaged<ulong, bool, void> native_SliderJoint2DComponent_enable_limit_set;
+        public delegate* unmanaged<ulong, float> native_SliderJoint2DComponent_lower_translation_get;
+        public delegate* unmanaged<ulong, float, void> native_SliderJoint2DComponent_lower_translation_set;
+        public delegate* unmanaged<ulong, float> native_SliderJoint2DComponent_upper_translation_get;
+        public delegate* unmanaged<ulong, float, void> native_SliderJoint2DComponent_upper_translation_set;
+        public delegate* unmanaged<ulong, bool> native_SliderJoint2DComponent_enable_motor_get;
+        public delegate* unmanaged<ulong, bool, void> native_SliderJoint2DComponent_enable_motor_set;
+        public delegate* unmanaged<ulong, float> native_SliderJoint2DComponent_motor_speed_get;
+        public delegate* unmanaged<ulong, float, void> native_SliderJoint2DComponent_motor_speed_set;
+        public delegate* unmanaged<ulong, float> native_SliderJoint2DComponent_max_motor_force_get;
+        public delegate* unmanaged<ulong, float, void> native_SliderJoint2DComponent_max_motor_force_set;
+        public delegate* unmanaged<ulong, ulong> native_WheelJoint2DComponent_target_entity_get;
+        public delegate* unmanaged<ulong, ulong, void> native_WheelJoint2DComponent_target_entity_set;
+        public delegate* unmanaged<ulong, float*, float*, void> native_WheelJoint2DComponent_local_anchor_a_get;
+        public delegate* unmanaged<ulong, float, float, void> native_WheelJoint2DComponent_local_anchor_a_set;
+        public delegate* unmanaged<ulong, float*, float*, void> native_WheelJoint2DComponent_local_anchor_b_get;
+        public delegate* unmanaged<ulong, float, float, void> native_WheelJoint2DComponent_local_anchor_b_set;
+        public delegate* unmanaged<ulong, float*, float*, void> native_WheelJoint2DComponent_axis_get;
+        public delegate* unmanaged<ulong, float, float, void> native_WheelJoint2DComponent_axis_set;
+        public delegate* unmanaged<ulong, float> native_WheelJoint2DComponent_frequency_get;
+        public delegate* unmanaged<ulong, float, void> native_WheelJoint2DComponent_frequency_set;
+        public delegate* unmanaged<ulong, float> native_WheelJoint2DComponent_damping_ratio_get;
+        public delegate* unmanaged<ulong, float, void> native_WheelJoint2DComponent_damping_ratio_set;
+        public delegate* unmanaged<ulong, bool> native_WheelJoint2DComponent_enable_limit_get;
+        public delegate* unmanaged<ulong, bool, void> native_WheelJoint2DComponent_enable_limit_set;
+        public delegate* unmanaged<ulong, float> native_WheelJoint2DComponent_lower_translation_get;
+        public delegate* unmanaged<ulong, float, void> native_WheelJoint2DComponent_lower_translation_set;
+        public delegate* unmanaged<ulong, float> native_WheelJoint2DComponent_upper_translation_get;
+        public delegate* unmanaged<ulong, float, void> native_WheelJoint2DComponent_upper_translation_set;
+        public delegate* unmanaged<ulong, bool> native_WheelJoint2DComponent_enable_motor_get;
+        public delegate* unmanaged<ulong, bool, void> native_WheelJoint2DComponent_enable_motor_set;
+        public delegate* unmanaged<ulong, float> native_WheelJoint2DComponent_motor_speed_get;
+        public delegate* unmanaged<ulong, float, void> native_WheelJoint2DComponent_motor_speed_set;
+        public delegate* unmanaged<ulong, float> native_WheelJoint2DComponent_max_motor_torque_get;
+        public delegate* unmanaged<ulong, float, void> native_WheelJoint2DComponent_max_motor_torque_set;
         public delegate* unmanaged<ulong, float*, float*, float*, float*, void> native_DirectionalLightComponent_color_get;
         public delegate* unmanaged<ulong, float, float, float, float, void> native_DirectionalLightComponent_color_set;
         public delegate* unmanaged<ulong, float> native_DirectionalLightComponent_intensity_get;
@@ -336,10 +438,14 @@ internal static unsafe partial class NativeCalls
         public delegate* unmanaged<ulong, float, float, float, float, void> native_RectRendererComponent_color_set;
         public delegate* unmanaged<ulong, float> native_RectRendererComponent_thickness_get;
         public delegate* unmanaged<ulong, float, void> native_RectRendererComponent_thickness_set;
-        public delegate* unmanaged<ulong, float> native_Rigidbody2dComponent_gravity_scale_get;
-        public delegate* unmanaged<ulong, float, void> native_Rigidbody2dComponent_gravity_scale_set;
-        public delegate* unmanaged<ulong, bool> native_Rigidbody2dComponent_fixed_rotation_get;
-        public delegate* unmanaged<ulong, bool, void> native_Rigidbody2dComponent_fixed_rotation_set;
+        public delegate* unmanaged<ulong, float> native_Rigidbody2DComponent_gravity_scale_get;
+        public delegate* unmanaged<ulong, float, void> native_Rigidbody2DComponent_gravity_scale_set;
+        public delegate* unmanaged<ulong, float> native_Rigidbody2DComponent_linear_drag_get;
+        public delegate* unmanaged<ulong, float, void> native_Rigidbody2DComponent_linear_drag_set;
+        public delegate* unmanaged<ulong, float> native_Rigidbody2DComponent_angular_drag_get;
+        public delegate* unmanaged<ulong, float, void> native_Rigidbody2DComponent_angular_drag_set;
+        public delegate* unmanaged<ulong, bool> native_Rigidbody2DComponent_fixed_rotation_get;
+        public delegate* unmanaged<ulong, bool, void> native_Rigidbody2DComponent_fixed_rotation_set;
         public delegate* unmanaged<ulong, float> native_RigidbodyComponent_gravity_scale_get;
         public delegate* unmanaged<ulong, float, void> native_RigidbodyComponent_gravity_scale_set;
         public delegate* unmanaged<ulong, float> native_RigidbodyComponent_linear_damping_get;
@@ -1055,11 +1161,11 @@ internal static unsafe partial class NativeCalls
         finally { Marshal.FreeCoTaskMem((IntPtr)ptr); }
     }
 
-    internal static void Native_Rigidbody2D_SetVelocity(ulong entityId, float x, float y) => b->native_Rigidbody2dComponent_SetVelocity(entityId, x, y);
+    internal static void Native_Rigidbody2D_SetVelocity(ulong entityId, float x, float y) => b->native_Rigidbody2DComponent_SetVelocity(entityId, x, y);
 
-    internal static void Native_Rigidbody2D_ApplyForce(ulong entityId, float x, float y) => b->native_Rigidbody2dComponent_ApplyForce(entityId, x, y);
+    internal static void Native_Rigidbody2D_ApplyForce(ulong entityId, float x, float y) => b->native_Rigidbody2DComponent_ApplyForce(entityId, x, y);
 
-    internal static void Native_Rigidbody2D_ApplyImpulse(ulong entityId, float x, float y) => b->native_Rigidbody2dComponent_ApplyImpulse(entityId, x, y);
+    internal static void Native_Rigidbody2D_ApplyImpulse(ulong entityId, float x, float y) => b->native_Rigidbody2DComponent_ApplyImpulse(entityId, x, y);
 
     internal static void Native_Rigidbody_SetVelocity(ulong entityId, float x, float y, float z) => b->native_RigidbodyComponent_SetVelocity(entityId, x, y, z);
 
@@ -1226,44 +1332,44 @@ internal static unsafe partial class NativeCalls
         finally { Marshal.FreeCoTaskMem((IntPtr)ptr); }
     }
 
-    internal static int Rigidbody2dComponent_Type_Get(ulong entityId)
+    internal static int Rigidbody2DComponent_Type_Get(ulong entityId)
     {
-        var f = b->native_Rigidbody2dComponent_type_get;
+        var f = b->native_Rigidbody2DComponent_type_get;
         return f != null ? f(entityId) : 0;
     }
-    internal static void Rigidbody2dComponent_Type_Set(ulong entityId, int value)
-    { if (b->native_Rigidbody2dComponent_type_set != null) b->native_Rigidbody2dComponent_type_set(entityId, value); }
+    internal static void Rigidbody2DComponent_Type_Set(ulong entityId, int value)
+    { if (b->native_Rigidbody2DComponent_type_set != null) b->native_Rigidbody2DComponent_type_set(entityId, value); }
 
-    internal static Vector2f Rigidbody2dComponent_Velocity_Get(ulong entityId)
+    internal static Vector2f Rigidbody2DComponent_Velocity_Get(ulong entityId)
     {
         float x = 0, y = 0;
-        var f = b->native_Rigidbody2dComponent_velocity_get;
+        var f = b->native_Rigidbody2DComponent_velocity_get;
         if (f != null) f(entityId, &x, &y);
         return new Vector2f(x, y);
     }
-    internal static void Rigidbody2dComponent_Velocity_Set(ulong entityId, Vector2f value)
+    internal static void Rigidbody2DComponent_Velocity_Set(ulong entityId, Vector2f value)
     {
-        Rigidbody2dComponent_SetVelocity(entityId, value.x, value.y);
+        Rigidbody2DComponent_SetVelocity(entityId, value.x, value.y);
     }
-    internal static void Rigidbody2dComponent_SetVelocity(ulong entityId, float vx, float vy)
+    internal static void Rigidbody2DComponent_SetVelocity(ulong entityId, float vx, float vy)
     {
-        var f = b->native_Rigidbody2dComponent_SetVelocity;
+        var f = b->native_Rigidbody2DComponent_SetVelocity;
         if (f != null) f(entityId, vx, vy);
     }
-    internal static void Rigidbody2dComponent_ApplyForce(ulong entityId, float fx, float fy)
+    internal static void Rigidbody2DComponent_ApplyForce(ulong entityId, float fx, float fy)
     {
-        var f = b->native_Rigidbody2dComponent_ApplyForce;
+        var f = b->native_Rigidbody2DComponent_ApplyForce;
         if (f != null) f(entityId, fx, fy);
     }
-    internal static void Rigidbody2dComponent_ApplyImpulse(ulong entityId, float fx, float fy)
+    internal static void Rigidbody2DComponent_ApplyImpulse(ulong entityId, float fx, float fy)
     {
-        var f = b->native_Rigidbody2dComponent_ApplyImpulse;
+        var f = b->native_Rigidbody2DComponent_ApplyImpulse;
         if (f != null) f(entityId, fx, fy);
     }
 
-    internal static void Rigidbody2dComponent_MovePosition(ulong entityId, float x, float y)
+    internal static void Rigidbody2DComponent_MovePosition(ulong entityId, float x, float y)
     {
-        var f = b->native_Rigidbody2dComponent_move_position;
+        var f = b->native_Rigidbody2DComponent_move_position;
         if (f != null) { f(entityId, x, y); return; }
         var t = b->native_TransformComponent_position_set;
         if (t != null) t(entityId, x, y, 0f);
@@ -1275,48 +1381,48 @@ internal static unsafe partial class NativeCalls
         return f != null ? f() : 1f / 60f;
     }
 
-    internal static int Physics2d_PollEventCount()
+    internal static int Physics2D_PollEventCount()
     {
-        var f = b->native_physics2d_poll_event_count;
+        var f = b->native_physics2D_poll_event_count;
         return f != null ? f() : 0;
     }
-    internal static unsafe int Physics2d_GetEvent(int idx, float* out9)
+    internal static unsafe int Physics2D_GetEvent(int idx, float* out9)
     {
-        var f = b->native_physics2d_get_event;
+        var f = b->native_physics2D_get_event;
         return f != null ? f(idx, (IntPtr)out9) : 0;
     }
-    internal static unsafe int Physics2d_Raycast(float ox, float oy, float dx, float dy, float md,
+    internal static unsafe int Physics2D_Raycast(float ox, float oy, float dx, float dy, float md,
                                                   uint layer, uint mask, float minFrac, float* outHits8, int cap)
     {
-        var f = b->native_physics2d_raycast;
+        var f = b->native_physics2D_raycast;
         return f != null ? f(ox, oy, dx, dy, md, layer, mask, minFrac, (IntPtr)outHits8, cap) : 0;
     }
-    internal static unsafe int Physics2d_BoxCast(float cx, float cy, float hx, float hy, float ang,
+    internal static unsafe int Physics2D_BoxCast(float cx, float cy, float hx, float hy, float ang,
                                                   float dx, float dy, float md, uint layer, uint mask,
                                                   float* outHits8, int cap)
     {
-        var f = b->native_physics2d_boxcast;
+        var f = b->native_physics2D_boxcast;
         return f != null ? f(cx, cy, hx, hy, ang, dx, dy, md, layer, mask, (IntPtr)outHits8, cap) : 0;
     }
-    internal static unsafe int Physics2d_OverlapAABB(float cx, float cy, float hx, float hy,
+    internal static unsafe int Physics2D_OverlapAABB(float cx, float cy, float hx, float hy,
                                                       uint layer, uint mask, uint* outIds, int cap, int strideWords)
     {
-        var f = b->native_physics2d_overlap_aabb;
+        var f = b->native_physics2D_overlap_aabb;
         return f != null ? f(cx, cy, hx, hy, layer, mask, (IntPtr)outIds, cap, strideWords) : 0;
     }
-    internal static void Physics2d_IgnoreCollision(ulong a, ulong entityB, bool ignore)
+    internal static void Physics2D_IgnoreCollision(ulong a, ulong entityB, bool ignore)
     {
-        var f = b->native_physics2d_ignore_collision;
+        var f = b->native_physics2D_ignore_collision;
         if (f != null) f(a, entityB, ignore);
     }
-    internal static unsafe int Physics2d_GetColliderContacts(ulong e, uint* outIds, int cap, int strideWords)
+    internal static unsafe int Physics2D_GetColliderContacts(ulong e, uint* outIds, int cap, int strideWords)
     {
-        var f = b->native_physics2d_get_collider_contacts;
+        var f = b->native_physics2D_get_collider_contacts;
         return f != null ? f(e, (IntPtr)outIds, cap, strideWords) : 0;
     }
-    internal static unsafe int Physics2d_ColliderDistance(ulong a, ulong entityB, float* outDist)
+    internal static unsafe int Physics2D_ColliderDistance(ulong a, ulong entityB, float* outDist)
     {
-        var f = b->native_physics2d_collider_distance;
+        var f = b->native_physics2D_collider_distance;
         return f != null ? f(a, entityB, (IntPtr)outDist) : 0;
     }
     internal static bool SpriteRendererComponent_Visible_Get(ulong entityId)

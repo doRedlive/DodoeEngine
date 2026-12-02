@@ -30,14 +30,14 @@ namespace dodoe {
 	}
 
 	bool PhysicsSystem::initialize(const PhysicsSystemCreateInfo& create_info) {
-		Physics2dWorldCreateInfo world_create_info;
+		Physics2DWorldCreateInfo world_create_info;
 		world_create_info.gravity = create_info.gravity;
 		world_create_info.sub_step_count = create_info.sub_step_count;
 		world_create_info.fixed_dt = create_info.fixed_dt;
 		world_create_info.max_sub_steps = create_info.max_sub_steps;
 		m_fixed_dt = create_info.fixed_dt;
 		m_max_sub_steps = create_info.max_sub_steps;
-		m_world_2d = Physics2dWorld::Create(world_create_info);
+		m_world_2d = Physics2DWorld::Create(world_create_info);
 		if (!m_world_2d) return false;
 		if (create_info.enable_3d) {
 			m_world_3d = PhysicsWorld::Create({});
@@ -47,7 +47,7 @@ namespace dodoe {
 	}
 
 	void PhysicsSystem::shutdown() {
-		Physics2dWorld::Destroy(m_world_2d);
+		Physics2DWorld::Destroy(m_world_2d);
 		PhysicsWorld::Destroy(m_world_3d);
 	}
 }

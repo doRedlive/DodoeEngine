@@ -371,7 +371,7 @@ CircleRendererComponent& Serializer::read(const Json& json_context, CircleRender
     return instance;
 }
 template<>
-Json Serializer::write(const BoxCollider2dComponent& instance) {
+Json Serializer::write(const BoxCollider2DComponent& instance) {
     Json j = Json::object();
     j["offset"] = Serializer::write(instance.offset);
     j["size"] = Serializer::write(instance.size);
@@ -386,7 +386,7 @@ Json Serializer::write(const BoxCollider2dComponent& instance) {
 }
 
 template<>
-BoxCollider2dComponent& Serializer::read(const Json& json_context, BoxCollider2dComponent& instance) {
+BoxCollider2DComponent& Serializer::read(const Json& json_context, BoxCollider2DComponent& instance) {
     if (json_context.is_object()) {
         if (json_context.contains("offset")) {
             Serializer::read(json_context.at("offset"), instance.offset);
@@ -419,7 +419,7 @@ BoxCollider2dComponent& Serializer::read(const Json& json_context, BoxCollider2d
     return instance;
 }
 template<>
-Json Serializer::write(const CircleCollider2dComponent& instance) {
+Json Serializer::write(const CircleCollider2DComponent& instance) {
     Json j = Json::object();
     j["offset"] = Serializer::write(instance.offset);
     j["radius"] = Serializer::write(instance.radius);
@@ -434,13 +434,153 @@ Json Serializer::write(const CircleCollider2dComponent& instance) {
 }
 
 template<>
-CircleCollider2dComponent& Serializer::read(const Json& json_context, CircleCollider2dComponent& instance) {
+CircleCollider2DComponent& Serializer::read(const Json& json_context, CircleCollider2DComponent& instance) {
     if (json_context.is_object()) {
         if (json_context.contains("offset")) {
             Serializer::read(json_context.at("offset"), instance.offset);
         }
         if (json_context.contains("radius")) {
             Serializer::read(json_context.at("radius"), instance.radius);
+        }
+        if (json_context.contains("is_sensor")) {
+            Serializer::read(json_context.at("is_sensor"), instance.is_sensor);
+        }
+        if (json_context.contains("layer")) {
+            Serializer::read(json_context.at("layer"), instance.layer);
+        }
+        if (json_context.contains("mask")) {
+            Serializer::read(json_context.at("mask"), instance.mask);
+        }
+        if (json_context.contains("density")) {
+            Serializer::read(json_context.at("density"), instance.density);
+        }
+        if (json_context.contains("friction")) {
+            Serializer::read(json_context.at("friction"), instance.friction);
+        }
+        if (json_context.contains("restitution")) {
+            Serializer::read(json_context.at("restitution"), instance.restitution);
+        }
+        if (json_context.contains("restitution_threshold")) {
+            Serializer::read(json_context.at("restitution_threshold"), instance.restitution_threshold);
+        }
+    }
+    return instance;
+}
+template<>
+Json Serializer::write(const CapsuleCollider2DComponent& instance) {
+    Json j = Json::object();
+    j["offset"] = Serializer::write(instance.offset);
+    j["size"] = Serializer::write(instance.size);
+    j["radius"] = Serializer::write(instance.radius);
+    j["is_sensor"] = Serializer::write(instance.is_sensor);
+    j["layer"] = Serializer::write(instance.layer);
+    j["mask"] = Serializer::write(instance.mask);
+    j["density"] = Serializer::write(instance.density);
+    j["friction"] = Serializer::write(instance.friction);
+    j["restitution"] = Serializer::write(instance.restitution);
+    j["restitution_threshold"] = Serializer::write(instance.restitution_threshold);
+    return j;
+}
+
+template<>
+CapsuleCollider2DComponent& Serializer::read(const Json& json_context, CapsuleCollider2DComponent& instance) {
+    if (json_context.is_object()) {
+        if (json_context.contains("offset")) {
+            Serializer::read(json_context.at("offset"), instance.offset);
+        }
+        if (json_context.contains("size")) {
+            Serializer::read(json_context.at("size"), instance.size);
+        }
+        if (json_context.contains("radius")) {
+            Serializer::read(json_context.at("radius"), instance.radius);
+        }
+        if (json_context.contains("is_sensor")) {
+            Serializer::read(json_context.at("is_sensor"), instance.is_sensor);
+        }
+        if (json_context.contains("layer")) {
+            Serializer::read(json_context.at("layer"), instance.layer);
+        }
+        if (json_context.contains("mask")) {
+            Serializer::read(json_context.at("mask"), instance.mask);
+        }
+        if (json_context.contains("density")) {
+            Serializer::read(json_context.at("density"), instance.density);
+        }
+        if (json_context.contains("friction")) {
+            Serializer::read(json_context.at("friction"), instance.friction);
+        }
+        if (json_context.contains("restitution")) {
+            Serializer::read(json_context.at("restitution"), instance.restitution);
+        }
+        if (json_context.contains("restitution_threshold")) {
+            Serializer::read(json_context.at("restitution_threshold"), instance.restitution_threshold);
+        }
+    }
+    return instance;
+}
+template<>
+Json Serializer::write(const EdgeCollider2DComponent& instance) {
+    Json j = Json::object();
+    j["offset"] = Serializer::write(instance.offset);
+    j["points"] = Serializer::write(instance.points);
+    j["is_sensor"] = Serializer::write(instance.is_sensor);
+    j["layer"] = Serializer::write(instance.layer);
+    j["mask"] = Serializer::write(instance.mask);
+    j["friction"] = Serializer::write(instance.friction);
+    j["restitution"] = Serializer::write(instance.restitution);
+    return j;
+}
+
+template<>
+EdgeCollider2DComponent& Serializer::read(const Json& json_context, EdgeCollider2DComponent& instance) {
+    if (json_context.is_object()) {
+        if (json_context.contains("offset")) {
+            Serializer::read(json_context.at("offset"), instance.offset);
+        }
+        if (json_context.contains("points")) {
+            Serializer::read(json_context.at("points"), instance.points);
+        }
+        if (json_context.contains("is_sensor")) {
+            Serializer::read(json_context.at("is_sensor"), instance.is_sensor);
+        }
+        if (json_context.contains("layer")) {
+            Serializer::read(json_context.at("layer"), instance.layer);
+        }
+        if (json_context.contains("mask")) {
+            Serializer::read(json_context.at("mask"), instance.mask);
+        }
+        if (json_context.contains("friction")) {
+            Serializer::read(json_context.at("friction"), instance.friction);
+        }
+        if (json_context.contains("restitution")) {
+            Serializer::read(json_context.at("restitution"), instance.restitution);
+        }
+    }
+    return instance;
+}
+template<>
+Json Serializer::write(const PolygonCollider2DComponent& instance) {
+    Json j = Json::object();
+    j["offset"] = Serializer::write(instance.offset);
+    j["points"] = Serializer::write(instance.points);
+    j["is_sensor"] = Serializer::write(instance.is_sensor);
+    j["layer"] = Serializer::write(instance.layer);
+    j["mask"] = Serializer::write(instance.mask);
+    j["density"] = Serializer::write(instance.density);
+    j["friction"] = Serializer::write(instance.friction);
+    j["restitution"] = Serializer::write(instance.restitution);
+    j["restitution_threshold"] = Serializer::write(instance.restitution_threshold);
+    return j;
+}
+
+template<>
+PolygonCollider2DComponent& Serializer::read(const Json& json_context, PolygonCollider2DComponent& instance) {
+    if (json_context.is_object()) {
+        if (json_context.contains("offset")) {
+            Serializer::read(json_context.at("offset"), instance.offset);
+        }
+        if (json_context.contains("points")) {
+            Serializer::read(json_context.at("points"), instance.points);
         }
         if (json_context.contains("is_sensor")) {
             Serializer::read(json_context.at("is_sensor"), instance.is_sensor);
@@ -631,7 +771,7 @@ IDComponent& Serializer::read(const Json& json_context, IDComponent& instance) {
     return instance;
 }
 template<>
-Json Serializer::write(const DistanceJoint2dComponent& instance) {
+Json Serializer::write(const DistanceJoint2DComponent& instance) {
     Json j = Json::object();
     j["target_entity"] = Serializer::write(instance.target_entity);
     j["local_anchor_a"] = Serializer::write(instance.local_anchor_a);
@@ -643,7 +783,7 @@ Json Serializer::write(const DistanceJoint2dComponent& instance) {
 }
 
 template<>
-DistanceJoint2dComponent& Serializer::read(const Json& json_context, DistanceJoint2dComponent& instance) {
+DistanceJoint2DComponent& Serializer::read(const Json& json_context, DistanceJoint2DComponent& instance) {
     if (json_context.is_object()) {
         if (json_context.contains("target_entity")) {
             Serializer::read(json_context.at("target_entity"), instance.target_entity);
@@ -667,7 +807,39 @@ DistanceJoint2dComponent& Serializer::read(const Json& json_context, DistanceJoi
     return instance;
 }
 template<>
-Json Serializer::write(const RevoluteJoint2dComponent& instance) {
+Json Serializer::write(const FixedJoint2DComponent& instance) {
+    Json j = Json::object();
+    j["target_entity"] = Serializer::write(instance.target_entity);
+    j["local_anchor_a"] = Serializer::write(instance.local_anchor_a);
+    j["local_anchor_b"] = Serializer::write(instance.local_anchor_b);
+    j["frequency"] = Serializer::write(instance.frequency);
+    j["damping_ratio"] = Serializer::write(instance.damping_ratio);
+    return j;
+}
+
+template<>
+FixedJoint2DComponent& Serializer::read(const Json& json_context, FixedJoint2DComponent& instance) {
+    if (json_context.is_object()) {
+        if (json_context.contains("target_entity")) {
+            Serializer::read(json_context.at("target_entity"), instance.target_entity);
+        }
+        if (json_context.contains("local_anchor_a")) {
+            Serializer::read(json_context.at("local_anchor_a"), instance.local_anchor_a);
+        }
+        if (json_context.contains("local_anchor_b")) {
+            Serializer::read(json_context.at("local_anchor_b"), instance.local_anchor_b);
+        }
+        if (json_context.contains("frequency")) {
+            Serializer::read(json_context.at("frequency"), instance.frequency);
+        }
+        if (json_context.contains("damping_ratio")) {
+            Serializer::read(json_context.at("damping_ratio"), instance.damping_ratio);
+        }
+    }
+    return instance;
+}
+template<>
+Json Serializer::write(const RevoluteJoint2DComponent& instance) {
     Json j = Json::object();
     j["target_entity"] = Serializer::write(instance.target_entity);
     j["local_anchor_a"] = Serializer::write(instance.local_anchor_a);
@@ -682,7 +854,7 @@ Json Serializer::write(const RevoluteJoint2dComponent& instance) {
 }
 
 template<>
-RevoluteJoint2dComponent& Serializer::read(const Json& json_context, RevoluteJoint2dComponent& instance) {
+RevoluteJoint2DComponent& Serializer::read(const Json& json_context, RevoluteJoint2DComponent& instance) {
     if (json_context.is_object()) {
         if (json_context.contains("target_entity")) {
             Serializer::read(json_context.at("target_entity"), instance.target_entity);
@@ -701,6 +873,118 @@ RevoluteJoint2dComponent& Serializer::read(const Json& json_context, RevoluteJoi
         }
         if (json_context.contains("upper_angle")) {
             Serializer::read(json_context.at("upper_angle"), instance.upper_angle);
+        }
+        if (json_context.contains("enable_motor")) {
+            Serializer::read(json_context.at("enable_motor"), instance.enable_motor);
+        }
+        if (json_context.contains("motor_speed")) {
+            Serializer::read(json_context.at("motor_speed"), instance.motor_speed);
+        }
+        if (json_context.contains("max_motor_torque")) {
+            Serializer::read(json_context.at("max_motor_torque"), instance.max_motor_torque);
+        }
+    }
+    return instance;
+}
+template<>
+Json Serializer::write(const SliderJoint2DComponent& instance) {
+    Json j = Json::object();
+    j["target_entity"] = Serializer::write(instance.target_entity);
+    j["local_anchor_a"] = Serializer::write(instance.local_anchor_a);
+    j["local_anchor_b"] = Serializer::write(instance.local_anchor_b);
+    j["axis"] = Serializer::write(instance.axis);
+    j["enable_limit"] = Serializer::write(instance.enable_limit);
+    j["lower_translation"] = Serializer::write(instance.lower_translation);
+    j["upper_translation"] = Serializer::write(instance.upper_translation);
+    j["enable_motor"] = Serializer::write(instance.enable_motor);
+    j["motor_speed"] = Serializer::write(instance.motor_speed);
+    j["max_motor_force"] = Serializer::write(instance.max_motor_force);
+    return j;
+}
+
+template<>
+SliderJoint2DComponent& Serializer::read(const Json& json_context, SliderJoint2DComponent& instance) {
+    if (json_context.is_object()) {
+        if (json_context.contains("target_entity")) {
+            Serializer::read(json_context.at("target_entity"), instance.target_entity);
+        }
+        if (json_context.contains("local_anchor_a")) {
+            Serializer::read(json_context.at("local_anchor_a"), instance.local_anchor_a);
+        }
+        if (json_context.contains("local_anchor_b")) {
+            Serializer::read(json_context.at("local_anchor_b"), instance.local_anchor_b);
+        }
+        if (json_context.contains("axis")) {
+            Serializer::read(json_context.at("axis"), instance.axis);
+        }
+        if (json_context.contains("enable_limit")) {
+            Serializer::read(json_context.at("enable_limit"), instance.enable_limit);
+        }
+        if (json_context.contains("lower_translation")) {
+            Serializer::read(json_context.at("lower_translation"), instance.lower_translation);
+        }
+        if (json_context.contains("upper_translation")) {
+            Serializer::read(json_context.at("upper_translation"), instance.upper_translation);
+        }
+        if (json_context.contains("enable_motor")) {
+            Serializer::read(json_context.at("enable_motor"), instance.enable_motor);
+        }
+        if (json_context.contains("motor_speed")) {
+            Serializer::read(json_context.at("motor_speed"), instance.motor_speed);
+        }
+        if (json_context.contains("max_motor_force")) {
+            Serializer::read(json_context.at("max_motor_force"), instance.max_motor_force);
+        }
+    }
+    return instance;
+}
+template<>
+Json Serializer::write(const WheelJoint2DComponent& instance) {
+    Json j = Json::object();
+    j["target_entity"] = Serializer::write(instance.target_entity);
+    j["local_anchor_a"] = Serializer::write(instance.local_anchor_a);
+    j["local_anchor_b"] = Serializer::write(instance.local_anchor_b);
+    j["axis"] = Serializer::write(instance.axis);
+    j["frequency"] = Serializer::write(instance.frequency);
+    j["damping_ratio"] = Serializer::write(instance.damping_ratio);
+    j["enable_limit"] = Serializer::write(instance.enable_limit);
+    j["lower_translation"] = Serializer::write(instance.lower_translation);
+    j["upper_translation"] = Serializer::write(instance.upper_translation);
+    j["enable_motor"] = Serializer::write(instance.enable_motor);
+    j["motor_speed"] = Serializer::write(instance.motor_speed);
+    j["max_motor_torque"] = Serializer::write(instance.max_motor_torque);
+    return j;
+}
+
+template<>
+WheelJoint2DComponent& Serializer::read(const Json& json_context, WheelJoint2DComponent& instance) {
+    if (json_context.is_object()) {
+        if (json_context.contains("target_entity")) {
+            Serializer::read(json_context.at("target_entity"), instance.target_entity);
+        }
+        if (json_context.contains("local_anchor_a")) {
+            Serializer::read(json_context.at("local_anchor_a"), instance.local_anchor_a);
+        }
+        if (json_context.contains("local_anchor_b")) {
+            Serializer::read(json_context.at("local_anchor_b"), instance.local_anchor_b);
+        }
+        if (json_context.contains("axis")) {
+            Serializer::read(json_context.at("axis"), instance.axis);
+        }
+        if (json_context.contains("frequency")) {
+            Serializer::read(json_context.at("frequency"), instance.frequency);
+        }
+        if (json_context.contains("damping_ratio")) {
+            Serializer::read(json_context.at("damping_ratio"), instance.damping_ratio);
+        }
+        if (json_context.contains("enable_limit")) {
+            Serializer::read(json_context.at("enable_limit"), instance.enable_limit);
+        }
+        if (json_context.contains("lower_translation")) {
+            Serializer::read(json_context.at("lower_translation"), instance.lower_translation);
+        }
+        if (json_context.contains("upper_translation")) {
+            Serializer::read(json_context.at("upper_translation"), instance.upper_translation);
         }
         if (json_context.contains("enable_motor")) {
             Serializer::read(json_context.at("enable_motor"), instance.enable_motor);
@@ -1023,22 +1307,30 @@ RenderSettingsInitInfo& Serializer::read(const Json& json_context, RenderSetting
     return instance;
 }
 template<>
-Json Serializer::write(const Rigidbody2dComponent& instance) {
+Json Serializer::write(const Rigidbody2DComponent& instance) {
     Json j = Json::object();
     j["type"] = Serializer::write(instance.type);
     j["gravity_scale"] = Serializer::write(instance.gravity_scale);
+    j["linear_drag"] = Serializer::write(instance.linear_drag);
+    j["angular_drag"] = Serializer::write(instance.angular_drag);
     j["fixed_rotation"] = Serializer::write(instance.fixed_rotation);
     return j;
 }
 
 template<>
-Rigidbody2dComponent& Serializer::read(const Json& json_context, Rigidbody2dComponent& instance) {
+Rigidbody2DComponent& Serializer::read(const Json& json_context, Rigidbody2DComponent& instance) {
     if (json_context.is_object()) {
         if (json_context.contains("type")) {
             Serializer::read(json_context.at("type"), instance.type);
         }
         if (json_context.contains("gravity_scale")) {
             Serializer::read(json_context.at("gravity_scale"), instance.gravity_scale);
+        }
+        if (json_context.contains("linear_drag")) {
+            Serializer::read(json_context.at("linear_drag"), instance.linear_drag);
+        }
+        if (json_context.contains("angular_drag")) {
+            Serializer::read(json_context.at("angular_drag"), instance.angular_drag);
         }
         if (json_context.contains("fixed_rotation")) {
             Serializer::read(json_context.at("fixed_rotation"), instance.fixed_rotation);

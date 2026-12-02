@@ -14,7 +14,7 @@ namespace dodoe {
 
     }
 
-    void Physics2dWorld::step(const float dt) {
+    void Physics2DWorld::step(const float dt) {
         m_accumulator += dt;
         m_last_step_count = 0;
         while (m_accumulator >= m_fixed_dt && m_last_step_count < m_max_sub_steps) {
@@ -30,34 +30,34 @@ namespace dodoe {
         m_debugger->flush();
     }
 
-    void Physics2dWorld::collectContactEvents() {
+    void Physics2DWorld::collectContactEvents() {
         const b2ContactEvents events = b2World_GetContactEvents(m_world_id);
 
         for (int i = 0; i < events.beginCount; ++i) {
             const b2ContactBeginTouchEvent& begin = events.beginEvents[i];
-            Contact2dEvent event;
+            Contact2DEvent event;
             event.shape_a = begin.shapeIdA;
             event.shape_b = begin.shapeIdB;
             if (begin.manifold.pointCount > 0) {
                 event.point = begin.manifold.points[0].point;
                 event.normal = begin.manifold.normal;
             }
-            event.phase = Contact2dPhase::Begin;
+            event.phase = Contact2DPhase::Begin;
             m_contact_events.push_back(event);
         }
 
         for (int i = 0; i < events.endCount; ++i) {
             const b2ContactEndTouchEvent& end = events.endEvents[i];
-            m_contact_events.push_back({ end.shapeIdA, end.shapeIdB, {}, {}, 0.0f, Contact2dPhase::End });
+            m_contact_events.push_back({ end.shapeIdA, end.shapeIdB, {}, {}, 0.0f, Contact2DPhase::End });
         }
 
         for (int i = 0; i < events.hitCount; ++i) {
             const b2ContactHitEvent& hit = events.hitEvents[i];
-            m_contact_events.push_back({ hit.shapeIdA, hit.shapeIdB, hit.point, hit.normal, hit.approachSpeed, Contact2dPhase::Hit });
+            m_contact_events.push_back({ hit.shapeIdA, hit.shapeIdB, hit.point, hit.normal, hit.approachSpeed, Contact2DPhase::Hit });
         }
     }
 
-    void Physics2dWorld::takeContactEvents(DynamicArray<Contact2dEvent>& out_events) {
+    void Physics2DWorld::takeContactEvents(DynamicArray<Contact2DEvent>& out_events) {
         out_events.clear();
         if (m_contact_events.empty()) {
             return;
@@ -65,8 +65,8 @@ namespace dodoe {
         out_events.swap(m_contact_events);
     }
 
-    void Physics2dWorld::raycast(const Vector2f& origin, const Vector2f& direction, const float max_distance,
-                                 const Query2dFilter& filter, DynamicArray<Raycast2dHit>& out_hits) const {
+    void Physics2DWorld::raycast(const Vector2f& origin, const Vector2f& direction, const float max_distance,
+                                 const Query2DFilter& filter, DynamicArray<Raycast2DHit>& out_hits) const {
         out_hits.clear();
 
         b2QueryFilter query_filter = b2DefaultQueryFilter();
@@ -74,15 +74,15 @@ namespace dodoe {
         query_filter.maskBits = filter.mask;
 
         const b2Vec2 translation{ direction.x * max_distance, direction.y * max_distance };
-        b2World_CastRay(m_world_id, { origin.x, origin.y }, translation, query_filter, &Physics2dWorld::OnRayCast, &out_hits);
+        b2World_CastRay(m_world_id, { origin.x, origin.y }, translation, query_filter, &Physics2DWorld::OnRayCast, &out_hits);
 
-        std::sort(out_hits.begin(), out_hits.end(), [](const Raycast2dHit& a, const Raycast2dHit& b) {
+        std::sort(out_hits.begin(), out_hits.end(), [](const Raycast2DHit& a, const Raycast2DHit& b) {
             return a.fraction < b.fraction;
         });
     }
 
-    void Physics2dWorld::overlapAABB(const Vector2f& center, const Vector2f& half_size,
-                                     const Query2dFilter& filter, DynamicArray<b2ShapeId>& out_shapes) const {
+    void Physics2DWorld::overlapAABB(const Vector2f& center, const Vector2f& half_size,
+                                     const Query2DFilter& filter, DynamicArray<b2ShapeId>& out_shapes) const {
         out_shapes.clear();
 
         b2QueryFilter query_filter = b2DefaultQueryFilter();
@@ -93,22 +93,22 @@ namespace dodoe {
             { center.x - half_size.x, center.y - half_size.y },
             { center.x + half_size.x, center.y + half_size.y }
         };
-        b2World_OverlapAABB(m_world_id, aabb, query_filter, &Physics2dWorld::OnOverlap, &out_shapes);
+        b2World_OverlapAABB(m_world_id, aabb, query_filter, &Physics2DWorld::OnOverlap, &out_shapes);
     }
 
-    float Physics2dWorld::OnRayCast(const b2ShapeId shape_id, const b2Vec2 point, const b2Vec2 normal, const float fraction, void* context) {
-        auto* hits = static_cast<DynamicArray<Raycast2dHit>*>(context);
+    float Physics2DWorld::OnRayCast(const b2ShapeId shape_id, const b2Vec2 point, const b2Vec2 normal, const float fraction, void* context) {
+        auto* hits = static_cast<DynamicArray<Raycast2DHit>*>(context);
         hits->push_back({ shape_id, { point.x, point.y }, { normal.x, normal.y }, fraction });
         return 1.0f;
     }
 
-    bool Physics2dWorld::OnOverlap(const b2ShapeId shape_id, void* context) {
+    bool Physics2DWorld::OnOverlap(const b2ShapeId shape_id, void* context) {
         auto* shapes = static_cast<DynamicArray<b2ShapeId>*>(context);
         shapes->push_back(shape_id);
         return true;
     }
 
-    bool Physics2dWorld::initialize(const Physics2dWorldCreateInfo& create_info) {
+    bool Physics2DWorld::initialize(const Physics2DWorldCreateInfo& create_info) {
         m_world_id = b2WorldId();
 
         if (B2_IS_NON_NULL(m_world_id)) {
@@ -127,15 +127,15 @@ namespace dodoe {
         m_debugger = PhysicsDebugger::Create({});
 
         m_debug_draw = b2DefaultDebugDraw();
-        m_debug_draw.DrawPolygonFcn = &Physics2dWorld::OnDrawPolygon;
-        m_debug_draw.DrawSolidPolygonFcn = &Physics2dWorld::OnDrawSolidPolygon;
-        m_debug_draw.DrawCircleFcn = &Physics2dWorld::OnDrawCircle;
-        m_debug_draw.DrawSolidCircleFcn = &Physics2dWorld::OnDrawSolidCircle;
-        m_debug_draw.DrawSolidCapsuleFcn = &Physics2dWorld::OnDrawSolidCapsule;
-        m_debug_draw.DrawSegmentFcn = &Physics2dWorld::OnDrawSegment;
-        m_debug_draw.DrawTransformFcn = &Physics2dWorld::OnDrawTransform;
-        m_debug_draw.DrawPointFcn = &Physics2dWorld::OnDrawPoint;
-        m_debug_draw.DrawStringFcn = &Physics2dWorld::OnDrawString;
+        m_debug_draw.DrawPolygonFcn = &Physics2DWorld::OnDrawPolygon;
+        m_debug_draw.DrawSolidPolygonFcn = &Physics2DWorld::OnDrawSolidPolygon;
+        m_debug_draw.DrawCircleFcn = &Physics2DWorld::OnDrawCircle;
+        m_debug_draw.DrawSolidCircleFcn = &Physics2DWorld::OnDrawSolidCircle;
+        m_debug_draw.DrawSolidCapsuleFcn = &Physics2DWorld::OnDrawSolidCapsule;
+        m_debug_draw.DrawSegmentFcn = &Physics2DWorld::OnDrawSegment;
+        m_debug_draw.DrawTransformFcn = &Physics2DWorld::OnDrawTransform;
+        m_debug_draw.DrawPointFcn = &Physics2DWorld::OnDrawPoint;
+        m_debug_draw.DrawStringFcn = &Physics2DWorld::OnDrawString;
         m_debug_draw.drawShapes = true;
         m_debug_draw.drawJoints = true;
         m_debug_draw.drawJointExtras = true;
@@ -147,7 +147,7 @@ namespace dodoe {
         return m_debugger != nullptr;
     }
 
-    void Physics2dWorld::shutdown() {
+    void Physics2DWorld::shutdown() {
         PhysicsDebugger::Destroy(m_debugger);
 
         if (B2_IS_NON_NULL(m_world_id)) {
@@ -158,7 +158,7 @@ namespace dodoe {
         m_debug_draw = b2DefaultDebugDraw();
     }
 
-    void Physics2dWorld::drawLine(const b2Vec2& start, const b2Vec2& end, const b2HexColor color) {
+    void Physics2DWorld::drawLine(const b2Vec2& start, const b2Vec2& end, const b2HexColor color) {
         if (!m_debugger) {
             return;
         }
@@ -168,8 +168,8 @@ namespace dodoe {
             ToRgba32(color));
     }
 
-    void Physics2dWorld::OnDrawPolygon(const b2Vec2* vertices, const int vertex_count, const b2HexColor color, void* context) {
-        auto* world = static_cast<Physics2dWorld*>(context);
+    void Physics2DWorld::OnDrawPolygon(const b2Vec2* vertices, const int vertex_count, const b2HexColor color, void* context) {
+        auto* world = static_cast<Physics2DWorld*>(context);
         if (!vertices || vertex_count < 2) {
             return;
         }
@@ -178,9 +178,9 @@ namespace dodoe {
         }
     }
 
-    void Physics2dWorld::OnDrawSolidPolygon(const b2Transform transform, const b2Vec2* vertices, const int vertex_count, const float radius, const b2HexColor color, void* context) {
+    void Physics2DWorld::OnDrawSolidPolygon(const b2Transform transform, const b2Vec2* vertices, const int vertex_count, const float radius, const b2HexColor color, void* context) {
         (void)radius;
-        auto* world = static_cast<Physics2dWorld*>(context);
+        auto* world = static_cast<Physics2DWorld*>(context);
         if (!vertices || vertex_count < 2) {
             return;
         }
@@ -195,8 +195,8 @@ namespace dodoe {
         }
     }
 
-    void Physics2dWorld::OnDrawCircle(const b2Vec2 center, const float radius, const b2HexColor color, void* context) {
-        auto* world = static_cast<Physics2dWorld*>(context);
+    void Physics2DWorld::OnDrawCircle(const b2Vec2 center, const float radius, const b2HexColor color, void* context) {
+        auto* world = static_cast<Physics2DWorld*>(context);
         if (radius <= 0.0f) {
             return;
         }
@@ -212,44 +212,44 @@ namespace dodoe {
         }
     }
 
-    void Physics2dWorld::OnDrawSolidCircle(const b2Transform transform, const float radius, const b2HexColor color, void* context) {
-        auto* world = static_cast<Physics2dWorld*>(context);
+    void Physics2DWorld::OnDrawSolidCircle(const b2Transform transform, const float radius, const b2HexColor color, void* context) {
+        auto* world = static_cast<Physics2DWorld*>(context);
         OnDrawCircle(transform.p, radius, color, context);
 
         const b2Vec2 axis_end = b2TransformPoint(transform, { radius, 0.0f });
         world->drawLine(transform.p, axis_end, color);
     }
 
-    void Physics2dWorld::OnDrawSolidCapsule(const b2Vec2 p1, const b2Vec2 p2, const float radius, const b2HexColor color, void* context) {
-        auto* world = static_cast<Physics2dWorld*>(context);
+    void Physics2DWorld::OnDrawSolidCapsule(const b2Vec2 p1, const b2Vec2 p2, const float radius, const b2HexColor color, void* context) {
+        auto* world = static_cast<Physics2DWorld*>(context);
         world->drawLine(p1, p2, color);
         OnDrawCircle(p1, radius, color, context);
         OnDrawCircle(p2, radius, color, context);
     }
 
-    void Physics2dWorld::OnDrawSegment(const b2Vec2 p1, const b2Vec2 p2, const b2HexColor color, void* context) {
-        auto* world = static_cast<Physics2dWorld*>(context);
+    void Physics2DWorld::OnDrawSegment(const b2Vec2 p1, const b2Vec2 p2, const b2HexColor color, void* context) {
+        auto* world = static_cast<Physics2DWorld*>(context);
         world->drawLine(p1, p2, color);
     }
 
-    void Physics2dWorld::OnDrawTransform(const b2Transform transform, void* context) {
-        auto* world = static_cast<Physics2dWorld*>(context);
+    void Physics2DWorld::OnDrawTransform(const b2Transform transform, void* context) {
+        auto* world = static_cast<Physics2DWorld*>(context);
         const b2Vec2 x_axis = b2TransformPoint(transform, { 0.5f, 0.0f });
         const b2Vec2 y_axis = b2TransformPoint(transform, { 0.0f, 0.5f });
         world->drawLine(transform.p, x_axis, b2_colorRed);
         world->drawLine(transform.p, y_axis, b2_colorGreen);
     }
 
-    void Physics2dWorld::OnDrawPoint(const b2Vec2 p, const float size, const b2HexColor color, void* context) {
+    void Physics2DWorld::OnDrawPoint(const b2Vec2 p, const float size, const b2HexColor color, void* context) {
         (void)size;
-        auto* world = static_cast<Physics2dWorld*>(context);
+        auto* world = static_cast<Physics2DWorld*>(context);
         if (!world->m_debugger) {
             return;
         }
         world->m_debugger->drawPoint(Vector3f(p.x, p.y, 0.0f), ToRgba32(color));
     }
 
-    void Physics2dWorld::OnDrawString(const b2Vec2 p, const char* s, const b2HexColor color, void* context) {
+    void Physics2DWorld::OnDrawString(const b2Vec2 p, const char* s, const b2HexColor color, void* context) {
         (void)p;
         (void)s;
         (void)color;

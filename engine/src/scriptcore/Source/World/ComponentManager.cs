@@ -29,10 +29,10 @@ internal static class ComponentManager
 
     public static string GetNativeTypeName(Type t)
     {
-        if (t == typeof(Rigidbody2dComponent)) return "Rigidbody2dComponent";
+        if (t == typeof(Rigidbody2DComponent)) return "Rigidbody2DComponent";
         if (t == typeof(AnimatorComponent)) return "AnimatorComponent";
-        if (t == typeof(BoxCollider2dComponent)) return "BoxCollider2dComponent";
-        if (t == typeof(CircleCollider2dComponent)) return "CircleCollider2dComponent";
+        if (t == typeof(BoxCollider2DComponent)) return "BoxCollider2DComponent";
+        if (t == typeof(CircleCollider2DComponent)) return "CircleCollider2DComponent";
         if (t == typeof(TransformComponent)) return "TransformComponent";
         if (t == typeof(SpriteRendererComponent)) return "SpriteRendererComponent";
         if (t == typeof(TagComponent)) return "TagComponent";

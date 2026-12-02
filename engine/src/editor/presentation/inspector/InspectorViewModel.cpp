@@ -38,10 +38,45 @@ const DynamicArray<ComponentTemplate>& ComponentTemplates()
             {{"radius", 1.0}, {"color", {1.0, 1.0, 1.0, 1.0}}, {"segments", 32}, {"thickness", 0.0}}},
         {"LineRendererComponent",
             {{"direction", {1.0, 0.0}}, {"length", 1.0}, {"thickness", 1.0}, {"color", {1.0, 1.0, 1.0, 1.0}}}},
-        {"Rigidbody2dComponent", {{"type", 0}, {"gravity_scale", 1.0}, {"fixed_rotation", false}}},
-        {"BoxCollider2dComponent",
-            {{"offset", {0.0, 0.0}}, {"size", {10.0, 10.0}}, {"is_sensor", false}, {"layer", 1},
+        {"Rigidbody2DComponent", {{"type", 0}, {"gravity_scale", 1.0}, {"linear_drag", 0.0}, {"angular_drag", 0.05}, {"fixed_rotation", false}}},
+        {"BoxCollider2DComponent",
+            {{"offset", {0.0, 0.0}}, {"size", {1.0, 1.0}}, {"is_sensor", false}, {"layer", 1},
              {"mask", 4294967295u}, {"density", 1.0}, {"friction", 0.5}, {"restitution", 0.0}}},
+        {"CapsuleCollider2DComponent",
+            {{"offset", {0.0, 0.0}}, {"size", {1.0, 1.0}}, {"radius", 0.5}, {"is_sensor", false}, {"layer", 1},
+             {"mask", 4294967295u}, {"density", 1.0}, {"friction", 0.5}, {"restitution", 0.0}}},
+        {"CircleCollider2DComponent",
+            {{"offset", {0.0, 0.0}}, {"radius", 1.0}, {"is_sensor", false}, {"layer", 1},
+             {"mask", 4294967295u}, {"density", 1.0}, {"friction", 0.5}, {"restitution", 0.0}}},
+        {"EdgeCollider2DComponent",
+            {{"offset", {0.0, 0.0}},
+             {"points", {{-1.0, 0.0}, {1.0, 0.0}}},
+             {"is_sensor", false}, {"layer", 1}, {"mask", 4294967295u},
+             {"friction", 0.5}, {"restitution", 0.0}}},
+        {"PolygonCollider2DComponent",
+            {{"offset", {0.0, 0.0}},
+             {"points", {{-1.0, -1.0}, {1.0, -1.0}, {1.0, 1.0}, {-1.0, 1.0}}},
+             {"is_sensor", false}, {"layer", 1}, {"mask", 4294967295u},
+             {"density", 1.0}, {"friction", 0.5}, {"restitution", 0.0}}},
+        {"DistanceJoint2DComponent",
+            {{"target_entity", 0}, {"local_anchor_a", {0.0, 0.0}}, {"local_anchor_b", {0.0, 0.0}},
+             {"length", 1.0}, {"frequency", 0.0}, {"damping_ratio", 0.0}}},
+        {"FixedJoint2DComponent",
+            {{"target_entity", 0}, {"local_anchor_a", {0.0, 0.0}}, {"local_anchor_b", {0.0, 0.0}},
+             {"frequency", 0.0}, {"damping_ratio", 0.0}}},
+        {"RevoluteJoint2DComponent",
+            {{"target_entity", 0}, {"local_anchor_a", {0.0, 0.0}}, {"local_anchor_b", {0.0, 0.0}},
+             {"enable_limit", false}, {"lower_angle", 0.0}, {"upper_angle", 0.0},
+             {"enable_motor", false}, {"motor_speed", 0.0}, {"max_motor_torque", 0.0}}},
+        {"SliderJoint2DComponent",
+            {{"target_entity", 0}, {"local_anchor_a", {0.0, 0.0}}, {"local_anchor_b", {0.0, 0.0}},
+             {"axis", {1.0, 0.0}}, {"enable_limit", false}, {"lower_translation", 0.0}, {"upper_translation", 0.0},
+             {"enable_motor", false}, {"motor_speed", 0.0}, {"max_motor_force", 0.0}}},
+        {"WheelJoint2DComponent",
+            {{"target_entity", 0}, {"local_anchor_a", {0.0, 0.0}}, {"local_anchor_b", {0.0, 0.0}},
+             {"axis", {0.0, 1.0}}, {"frequency", 4.0}, {"damping_ratio", 0.5},
+             {"enable_limit", false}, {"lower_translation", 0.0}, {"upper_translation", 0.0},
+             {"enable_motor", false}, {"motor_speed", 0.0}, {"max_motor_torque", 0.0}}},
         {"BoxColliderComponent",
             {{"offset", {0.0, 0.0, 0.0}}, {"rotation", {0.0, 0.0, 0.0}}, {"size", {1.0, 1.0, 1.0}},
              {"is_sensor", false}, {"layer", 1}, {"mask", 4294967295u}, {"density", 1.0},
@@ -78,14 +113,25 @@ InspectorViewModel::InspectorViewModel(DocumentController& documents,
         [this](const SelectionChangedEvent&) { endInteractiveEdit(); rebuild(); });
     m_assetSubscription = m_events.subscribe<AssetCatalogChangedEvent>(
         [this](const AssetCatalogChangedEvent&) {
+            m_assetCache.reset();
             if (m_selection.target() == EditorSelection::Target::Asset) rebuild();
         });
     m_scriptSubscription = m_events.subscribe<ScriptReloadStatusEvent>(
         [this](const ScriptReloadStatusEvent& event) {
-            if (event.state == "succeeded") rebuild();
+            if (event.state == "succeeded") {
+                m_fieldMetadataCache.clear();
+                m_customUICache.clear();
+                rebuild();
+            }
         });
     m_playSubscription = m_events.subscribe<PlayStateChangedEvent>(
         [this](const PlayStateChangedEvent&) { rebuild(); });
+    m_projectSubscription = m_events.subscribe<ProjectOpenedEvent>(
+        [this](const ProjectOpenedEvent&) {
+            m_assetCache.reset();
+            m_fieldMetadataCache.clear();
+            m_customUICache.clear();
+        });
     rebuild();
 }
 
@@ -274,11 +320,8 @@ void InspectorViewModel::rebuildAsset()
     if (uuid == 0) {
         return;
     }
-    DynamicArray<AssetBrowserEntry> entries;
-    if (!m_assets.listAssets(entries)) {
-        return;
-    }
-    for (const AssetBrowserEntry& entry : entries) {
+    const auto catalog = assetCatalog();
+    for (const AssetBrowserEntry& entry : *catalog) {
         if (entry.uuid != uuid) {
             continue;
         }
@@ -314,8 +357,6 @@ void InspectorViewModel::rebuildEntity()
     m_entity.valid = true;
     m_entity.uuid = uuid;
     m_entity.name = entity->name;
-
-    m_assets.listAssets(m_entity.assets);
 
     for (UInt64 selectedUuid : selection.selectedAll()) {
         if (selectedUuid != uuid && model.findEntity(selectedUuid)) {
@@ -358,16 +399,52 @@ void InspectorViewModel::rebuildEntity()
             model.typeName = component.typeName;
             model.value = component.value;
             model.managed = managed;
-            m_documents.inspectComponent(component.typeName, model.reflectedFields);
-            Json customUI;
-            if (m_documents.getCustomInspectorUI(component.typeName, customUI)) {
-                model.hasCustomUI = true;
+            const auto fieldIt = m_fieldMetadataCache.find(component.typeName);
+            if (fieldIt == m_fieldMetadataCache.end()) {
+                m_documents.inspectComponent(component.typeName, model.reflectedFields);
+                Json customUI;
+                const bool hasCustomUI =
+                    m_documents.getCustomInspectorUI(component.typeName, customUI);
+                m_fieldMetadataCache.emplace(component.typeName, model.reflectedFields);
+                m_customUICache.emplace(component.typeName, hasCustomUI);
+                model.hasCustomUI = hasCustomUI;
+            } else {
+                model.reflectedFields = fieldIt->second;
+                const auto uiIt = m_customUICache.find(component.typeName);
+                model.hasCustomUI = uiIt != m_customUICache.end() && uiIt->second;
             }
             target.push_back(std::move(model));
         }
     };
     buildComponents(entity->nativeComponents, false, m_entity.nativeComponents);
     buildComponents(entity->managedComponents, true, m_entity.managedComponents);
+
+    bool needsAssets = false;
+    const auto requiresAssets = [&needsAssets](const DynamicArray<InspectorComponentModel>& components) {
+        for (const InspectorComponentModel& component : components) {
+            if (component.hasCustomUI) continue;
+            for (const InspectorFieldMetadata& field : component.reflectedFields) {
+                if (field.kind == InspectorFieldKind::AssetHandle) {
+                    needsAssets = true;
+                    return;
+                }
+            }
+        }
+    };
+    requiresAssets(m_entity.nativeComponents);
+    if (!needsAssets) requiresAssets(m_entity.managedComponents);
+    m_entity.assets = needsAssets ? assetCatalog()
+                                  : std::shared_ptr<const DynamicArray<AssetBrowserEntry>>();
+}
+
+std::shared_ptr<const DynamicArray<AssetBrowserEntry>> InspectorViewModel::assetCatalog()
+{
+    if (!m_assetCache) {
+        auto catalog = std::make_shared<DynamicArray<AssetBrowserEntry>>();
+        m_assets.listAssets(*catalog);
+        m_assetCache = std::move(catalog);
+    }
+    return m_assetCache;
 }
 
 } // namespace cakery

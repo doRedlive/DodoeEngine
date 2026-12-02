@@ -7,10 +7,10 @@
 namespace dodoe {
 
 template<>
-Json Serializer::write(const Rigidbody2dComponent& instance);
+Json Serializer::write(const Rigidbody2DComponent& instance);
 
 template<>
-Rigidbody2dComponent& Serializer::read(const Json& json_context, Rigidbody2dComponent& instance);
+Rigidbody2DComponent& Serializer::read(const Json& json_context, Rigidbody2DComponent& instance);
 
 } // namespace dodoe
 

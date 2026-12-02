@@ -44,7 +44,7 @@ internal class CakeBehaviourSystem : CakeSystem
     {
         if (scene == null) return;
 
-        int count = NativeCalls.Physics2d_PollEventCount();
+        int count = NativeCalls.Physics2D_PollEventCount();
         if (count <= 0) return;
 
         _pending.Clear();
@@ -54,7 +54,7 @@ internal class CakeBehaviourSystem : CakeSystem
         {
             fixed (float* buf = _eventBuffer)
             {
-                if (NativeCalls.Physics2d_GetEvent(i, buf) == 0) continue;
+                if (NativeCalls.Physics2D_GetEvent(i, buf) == 0) continue;
             }
             uint ea = BitConverter.ToUInt32(BitConverter.GetBytes(_eventBuffer[0]), 0);
             uint eb = BitConverter.ToUInt32(BitConverter.GetBytes(_eventBuffer[1]), 0);
@@ -96,8 +96,8 @@ internal class CakeBehaviourSystem : CakeSystem
         NativeComponent otherCollider = null;
         if (other != null)
         {
-            otherCollider = other.GetComponent<BoxCollider2dComponent>();
-            if (otherCollider == null) otherCollider = other.GetComponent<CircleCollider2dComponent>();
+            otherCollider = other.GetComponent<BoxCollider2DComponent>();
+            if (otherCollider == null) otherCollider = other.GetComponent<CircleCollider2DComponent>();
         }
         var contact = new ContactPoint2D
         {
@@ -110,7 +110,7 @@ internal class CakeBehaviourSystem : CakeSystem
         {
             Collider = otherCollider,
             GameObject = other,
-            Rigidbody = other != null ? other.GetComponent<Rigidbody2dComponent>() : null,
+            Rigidbody = other != null ? other.GetComponent<Rigidbody2DComponent>() : null,
             Contacts = new[] { contact },
             ContactCount = 1,
             RelativeVelocity = ev.Normal * ev.RelativeSpeed
@@ -139,8 +139,8 @@ internal class CakeBehaviourSystem : CakeSystem
     private static void DispatchTrigger(GameObject self, GameObject other, int phase)
     {
         if (self == null || other == null) return;
-        NativeComponent otherCollider = other.GetComponent<BoxCollider2dComponent>();
-        if (otherCollider == null) otherCollider = other.GetComponent<CircleCollider2dComponent>();
+        NativeComponent otherCollider = other.GetComponent<BoxCollider2DComponent>();
+        if (otherCollider == null) otherCollider = other.GetComponent<CircleCollider2DComponent>();
         if (otherCollider == null) return;
         foreach (var c in self.GetComponents<CakeBehaviour>())
         {

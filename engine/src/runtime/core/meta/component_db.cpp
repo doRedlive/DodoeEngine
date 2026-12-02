@@ -41,10 +41,17 @@ namespace dodoe {
 
     const ComponentDB::Entry* ComponentDB::find(const String& name) const {
         const auto it = m_name2index.find(name);
-        if (it == m_name2index.end()) {
-            return nullptr;
+        if (it != m_name2index.end()) {
+            return &m_entries[it->second];
         }
-        return &m_entries[it->second];
+        const auto alias_it = m_name_aliases.find(name);
+        if (alias_it != m_name_aliases.end()) {
+            const auto canonical_it = m_name2index.find(alias_it->second);
+            if (canonical_it != m_name2index.end()) {
+                return &m_entries[canonical_it->second];
+            }
+        }
+        return nullptr;
     }
 
     const ComponentDB::Entry* ComponentDB::find(entt::id_type type) const {
@@ -101,8 +108,7 @@ namespace dodoe {
     }
 
     template <typename T>
-    void ComponentDB::registerComponent(const String& name, bool addable) {
-        Entry entry{};
+    void ComponentDB::registerComponent(const String& name, bool addable) {        Entry entry{};
         entry.type = entt::type_hash<T>::value();
         entry.name = name;
         entry.addable = addable;
@@ -170,6 +176,10 @@ namespace dodoe {
         }
     }
 
+    void ComponentDB::registerAlias(const String& legacy_name, const String& canonical_name) {
+        m_name_aliases[legacy_name] = canonical_name;
+    }
+
     void ComponentDB::registerBuiltinComponents() {
         registerComponent<IDComponent>("IDComponent", false);
         registerComponent<TagComponent>("TagComponent", false);
@@ -185,9 +195,12 @@ namespace dodoe {
         registerComponent<BoneAttachmentComponent>("BoneAttachmentComponent");
         registerComponent<CameraComponent>("CameraComponent");
         registerComponent<BoxColliderComponent>("BoxColliderComponent");
-        registerComponent<BoxCollider2dComponent>("BoxCollider2dComponent");
+        registerComponent<BoxCollider2DComponent>("BoxCollider2DComponent");
         registerComponent<CapsuleColliderComponent>("CapsuleColliderComponent");
-        registerComponent<CircleCollider2dComponent>("CircleCollider2dComponent");
+        registerComponent<CapsuleCollider2DComponent>("CapsuleCollider2DComponent");
+        registerComponent<CircleCollider2DComponent>("CircleCollider2DComponent");
+        registerComponent<EdgeCollider2DComponent>("EdgeCollider2DComponent");
+        registerComponent<PolygonCollider2DComponent>("PolygonCollider2DComponent");
         registerComponent<FoliageRendererComponent>("FoliageRendererComponent");
         registerComponent<PointLightComponent>("PointLightComponent");
         registerComponent<SpotLightComponent>("SpotLightComponent");
@@ -197,12 +210,24 @@ namespace dodoe {
         registerComponent<LineRendererComponent>("LineRendererComponent");
         registerComponent<MeshRendererComponent>("MeshRendererComponent");
         registerComponent<RectRendererComponent>("RectRendererComponent");
-        registerComponent<Rigidbody2dComponent>("Rigidbody2dComponent");
+        registerComponent<Rigidbody2DComponent>("Rigidbody2DComponent");
         registerComponent<RigidbodyComponent>("RigidbodyComponent");
         registerComponent<SphereColliderComponent>("SphereColliderComponent");
         registerComponent<SpriteRendererComponent>("SpriteRendererComponent");
         registerComponent<TilemapComponent>("TilemapComponent", false);
         registerComponent<TileLayerComponent>("TileLayerComponent");
+
+        registerAlias("Rigidbody2dComponent", "Rigidbody2DComponent");
+        registerAlias("BoxCollider2dComponent", "BoxCollider2DComponent");
+        registerAlias("CircleCollider2dComponent", "CircleCollider2DComponent");
+        registerAlias("DistanceJoint2dComponent", "DistanceJoint2DComponent");
+        registerAlias("RevoluteJoint2dComponent", "RevoluteJoint2DComponent");
+        registerAlias("CapsuleCollider2dComponent", "CapsuleCollider2DComponent");
+        registerAlias("EdgeCollider2dComponent", "EdgeCollider2DComponent");
+        registerAlias("PolygonCollider2dComponent", "PolygonCollider2DComponent");
+        registerAlias("FixedJoint2dComponent", "FixedJoint2DComponent");
+        registerAlias("SliderJoint2dComponent", "SliderJoint2DComponent");
+        registerAlias("WheelJoint2dComponent", "WheelJoint2DComponent");
     }
 
 } // dodoe

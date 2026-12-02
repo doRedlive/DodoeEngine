@@ -17,14 +17,14 @@ public struct Collision2D
     public ContactPoint2D[] Contacts;
     public int ContactCount;
     public Vector2f RelativeVelocity;
-    public Rigidbody2dComponent Rigidbody;
+    public Rigidbody2DComponent Rigidbody;
 }
 
 public struct RaycastHit2D
 {
     public GameObject GameObject;
     public NativeComponent Collider;
-    public Rigidbody2dComponent Rigidbody;
+    public Rigidbody2DComponent Rigidbody;
     public TransformComponent Transform;
     public Vector2f Point;
     public Vector2f Normal;
@@ -37,7 +37,7 @@ public struct OverlapHit2D
 {
     public GameObject GameObject;
     public NativeComponent Collider;
-    public Rigidbody2dComponent Rigidbody;
+    public Rigidbody2DComponent Rigidbody;
     public TransformComponent Transform;
 }
 

@@ -24,7 +24,7 @@ void FieldAttributeRegistry::registerDefaults() {
         {"CameraComponent", "fov", "Range", "1,179"},
         {"CameraComponent", "near_plane", "Range", "0.001,1000"},
         {"CameraComponent", "far_plane", "Range", "1,100000"},
-        {"Rigidbody2dComponent", "gravity_scale", "Range", "0,10"},
+        {"Rigidbody2DComponent", "gravity_scale", "Range", "0,10"},
         {"RigidbodyComponent", "gravity_scale", "Range", "0,10"},
     };
 }

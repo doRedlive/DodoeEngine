@@ -8,15 +8,15 @@
 
 namespace dodoe {
 
-    struct SetVelocity2dRequest {
+    struct SetVelocity2DRequest {
         Vector2f velocity{ 0.0f, 0.0f };
     };
 
-    struct ApplyForce2dRequest {
+    struct ApplyForce2DRequest {
         Vector2f force{ 0.0f, 0.0f };
     };
 
-    struct ApplyImpulse2dRequest {
+    struct ApplyImpulse2DRequest {
         Vector2f impulse{ 0.0f, 0.0f };
     };
 

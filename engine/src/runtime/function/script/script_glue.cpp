@@ -71,8 +71,13 @@ namespace dodoe {
 
         using NativeComponents = ComponentGroup<
             IDComponent, TagComponent, TransformComponent,
-            AnimatorComponent, CameraComponent, BoxCollider2dComponent,
-            MeshRendererComponent, Rigidbody2dComponent, SpriteRendererComponent,
+            AnimatorComponent, CameraComponent, BoxCollider2DComponent,
+            CapsuleCollider2DComponent, CircleCollider2DComponent,
+            EdgeCollider2DComponent, PolygonCollider2DComponent,
+            MeshRendererComponent, Rigidbody2DComponent, SpriteRendererComponent,
+            RectRendererComponent, LineRendererComponent, CircleRendererComponent,
+            DistanceJoint2DComponent, FixedJoint2DComponent,
+            RevoluteJoint2DComponent, SliderJoint2DComponent, WheelJoint2DComponent,
             AudioSourceComponent, AudioListenerComponent,
             TilemapComponent, TileLayerComponent
         >;
@@ -551,52 +556,52 @@ namespace dodoe {
             world->getCommandBuffer().removeManagedComponent(UUID(u), type);
         }
 
-        static void native_Rigidbody2dComponent_SetVelocity(uint64_t u, float x, float y) {
+        static void native_Rigidbody2DComponent_SetVelocity(uint64_t u, float x, float y) {
             Entity e = TryGetEntityByUuid(u);
             if (e.valid()) setVelocity2d(e, { x, y });
         }
 
-        static void native_Rigidbody2dComponent_ApplyForce(uint64_t u, float x, float y) {
+        static void native_Rigidbody2DComponent_ApplyForce(uint64_t u, float x, float y) {
             Entity e = TryGetEntityByUuid(u);
             if (e.valid()) applyForce2d(e, { x, y });
         }
 
-        static void native_Rigidbody2dComponent_ApplyImpulse(uint64_t u, float x, float y) {
+        static void native_Rigidbody2DComponent_ApplyImpulse(uint64_t u, float x, float y) {
             Entity e = TryGetEntityByUuid(u);
             if (e.valid()) applyImpulse2d(e, { x, y });
         }
 
-        static int native_Rigidbody2dComponent_type_get(uint64_t u) {
-            auto* c = TryGetComponent<Rigidbody2dComponent>(u);
+        static int native_Rigidbody2DComponent_type_get(uint64_t u) {
+            auto* c = TryGetComponent<Rigidbody2DComponent>(u);
             return c ? static_cast<int>(c->type) : 0;
         }
-        static void native_Rigidbody2dComponent_type_set(uint64_t u, int v) {
-            auto* c = TryGetComponent<Rigidbody2dComponent>(u);
-            if (c && v >= 0 && v <= 2) c->type = static_cast<Rigidbody2dComponent::BodyType>(v);
+        static void native_Rigidbody2DComponent_type_set(uint64_t u, int v) {
+            auto* c = TryGetComponent<Rigidbody2DComponent>(u);
+            if (c && v >= 0 && v <= 2) c->type = static_cast<Rigidbody2DComponent::BodyType>(v);
         }
-        static void native_Rigidbody2dComponent_position_get(uint64_t u, float* x, float* y) {
+        static void native_Rigidbody2DComponent_position_get(uint64_t u, float* x, float* y) {
             if (x) *x = 0; if (y) *y = 0;
             Entity e = TryGetEntityByUuid(u);
             if (!e.valid()) return;
             Scene* s = GetCurrentScene(); if (!s) return;
-            Physics2dRunSystem* ps = GetWorld()->findRuntimeSystem<Physics2dRunSystem>(); if (!ps) return;
+            Physics2DRunSystem* ps = GetWorld()->findRuntimeSystem<Physics2DRunSystem>(); if (!ps) return;
             Vector2f p = ps->getBodyPosition(s->registry(), e);
             if (x) *x = p.x;
             if (y) *y = p.y;
         }
-        static void native_Rigidbody2dComponent_move_position(uint64_t u, float x, float y) {
+        static void native_Rigidbody2DComponent_move_position(uint64_t u, float x, float y) {
             Entity e = TryGetEntityByUuid(u);
             if (!e.valid()) return;
             Scene* s = GetCurrentScene(); if (!s) return;
-            Physics2dRunSystem* ps = GetWorld()->findRuntimeSystem<Physics2dRunSystem>(); if (!ps) return;
+            Physics2DRunSystem* ps = GetWorld()->findRuntimeSystem<Physics2DRunSystem>(); if (!ps) return;
             ps->moveBodyPosition(s->registry(), e, { x, y });
         }
-        static void native_Rigidbody2dComponent_velocity_get(uint64_t u, float* x, float* y) {
+        static void native_Rigidbody2DComponent_velocity_get(uint64_t u, float* x, float* y) {
             if (x) *x = 0; if (y) *y = 0;
             Entity e = TryGetEntityByUuid(u);
             if (!e.valid()) return;
             Scene* s = GetCurrentScene(); if (!s) return;
-            Physics2dRunSystem* ps = GetWorld()->findRuntimeSystem<Physics2dRunSystem>(); if (!ps) return;
+            Physics2DRunSystem* ps = GetWorld()->findRuntimeSystem<Physics2DRunSystem>(); if (!ps) return;
             Vector2f v = ps->getBodyLinearVelocity(s->registry(), e);
             if (x) *x = v.x;
             if (y) *y = v.y;
@@ -612,17 +617,17 @@ namespace dodoe {
         static void native_spriterenderercomponent_visible_set(uint64_t u, bool v) {
         }
 
-        static thread_local DynamicArray<Collision2dEvent> s_collision_pending{};
+        static thread_local DynamicArray<Collision2DEvent> s_collision_pending{};
 
-        static int native_physics2d_poll_event_count() {
+        static int native_physics2D_poll_event_count() {
             Scene* s = GetCurrentScene(); if (!s) return 0;
-            Physics2dRunSystem* ps = GetWorld()->findRuntimeSystem<Physics2dRunSystem>(); if (!ps) return 0;
-            DynamicArray<Collision2dEvent> ev;
+            Physics2DRunSystem* ps = GetWorld()->findRuntimeSystem<Physics2DRunSystem>(); if (!ps) return 0;
+            DynamicArray<Collision2DEvent> ev;
             ps->takeCollisionEvents(s->registry(), ev);
             s_collision_pending = std::move(ev);
             return static_cast<int>(s_collision_pending.size());
         }
-        static int native_physics2d_get_event(int idx, void* outStruct) {
+        static int native_physics2D_get_event(int idx, void* outStruct) {
             auto* p = static_cast<float*>(outStruct);
             if (!p) return 0;
             if (idx < 0 || idx >= static_cast<int>(s_collision_pending.size())) return 0;
@@ -637,16 +642,16 @@ namespace dodoe {
             p[8] = static_cast<float>(static_cast<int>(e.phase));
             return 1;
         }
-        static int native_physics2d_raycast(float ox, float oy, float dx, float dy, float md,
+        static int native_physics2D_raycast(float ox, float oy, float dx, float dy, float md,
                                             uint32_t layer, uint32_t mask, float minFraction,
                                             void* outHits, int capacity) {
             Scene* s = GetCurrentScene(); if (!s) return 0;
-            Physics2dRunSystem* ps = GetWorld()->findRuntimeSystem<Physics2dRunSystem>(); if (!ps) return 0;
-            DynamicArray<RaycastHit2d> hits;
-            ps->raycast(s->registry(), { ox, oy }, { dx, dy }, md, Query2dFilter{ layer, mask }, hits);
+            Physics2DRunSystem* ps = GetWorld()->findRuntimeSystem<Physics2DRunSystem>(); if (!ps) return 0;
+            DynamicArray<RaycastHit2D> hits;
+            ps->raycast(s->registry(), { ox, oy }, { dx, dy }, md, Query2DFilter{ layer, mask }, hits);
             if (minFraction > 0.0f) {
                 auto pend = std::remove_if(hits.begin(), hits.end(),
-                    [=](const RaycastHit2d& h) { return h.fraction < minFraction; });
+                    [=](const RaycastHit2D& h) { return h.fraction < minFraction; });
                 hits.resize(static_cast<size_t>(pend - hits.begin()));
             }
             if (capacity <= 0 || !outHits) return static_cast<int>(hits.size());
@@ -665,15 +670,15 @@ namespace dodoe {
             }
             return n;
         }
-        static int native_physics2d_boxcast(float cx, float cy, float hx, float hy,
+        static int native_physics2D_boxcast(float cx, float cy, float hx, float hy,
                                             float angle, float dx, float dy, float md,
                                             uint32_t layer, uint32_t mask,
                                             void* outHits, int capacity) {
             Scene* s = GetCurrentScene(); if (!s) return 0;
-            Physics2dRunSystem* ps = GetWorld()->findRuntimeSystem<Physics2dRunSystem>(); if (!ps) return 0;
-            DynamicArray<RaycastHit2d> hits;
+            Physics2DRunSystem* ps = GetWorld()->findRuntimeSystem<Physics2DRunSystem>(); if (!ps) return 0;
+            DynamicArray<RaycastHit2D> hits;
             ps->boxCast(s->registry(), { cx, cy }, { hx, hy }, angle, { dx, dy }, md,
-                        Query2dFilter{ layer, mask }, hits);
+                        Query2DFilter{ layer, mask }, hits);
             if (capacity <= 0 || !outHits) return static_cast<int>(hits.size());
             auto* dst = static_cast<float*>(outHits);
             int stride = 8;
@@ -690,13 +695,13 @@ namespace dodoe {
             }
             return n;
         }
-        static int native_physics2d_overlap_aabb(float cx, float cy, float hx, float hy,
+        static int native_physics2D_overlap_aabb(float cx, float cy, float hx, float hy,
                                                  uint32_t layer, uint32_t mask,
                                                  void* outEntityIds, int capacity, int outStrideWords) {
             Scene* s = GetCurrentScene(); if (!s) return 0;
-            Physics2dRunSystem* ps = GetWorld()->findRuntimeSystem<Physics2dRunSystem>(); if (!ps) return 0;
+            Physics2DRunSystem* ps = GetWorld()->findRuntimeSystem<Physics2DRunSystem>(); if (!ps) return 0;
             DynamicArray<uint32_t> ents;
-            ps->overlapAABB(s->registry(), { cx, cy }, { hx, hy }, Query2dFilter{ layer, mask }, ents);
+            ps->overlapAABB(s->registry(), { cx, cy }, { hx, hy }, Query2DFilter{ layer, mask }, ents);
             if (capacity <= 0 || !outEntityIds) return static_cast<int>(ents.size());
             auto* dst = static_cast<uint32_t*>(outEntityIds);
             int stride = std::max<int>(1, outStrideWords);
@@ -704,17 +709,17 @@ namespace dodoe {
             for (int i = 0; i < n; ++i) dst[i * stride] = ents[static_cast<size_t>(i)];
             return n;
         }
-        static void native_physics2d_ignore_collision(uint64_t a, uint64_t b, bool ignore) {
+        static void native_physics2D_ignore_collision(uint64_t a, uint64_t b, bool ignore) {
             Entity ea = TryGetEntityByUuid(a), eb = TryGetEntityByUuid(b);
             if (!ea.valid() || !eb.valid()) return;
             Scene* s = GetCurrentScene(); if (!s) return;
-            Physics2dRunSystem* ps = GetWorld()->findRuntimeSystem<Physics2dRunSystem>(); if (!ps) return;
+            Physics2DRunSystem* ps = GetWorld()->findRuntimeSystem<Physics2DRunSystem>(); if (!ps) return;
             ps->ignoreCollision(s->registry(), ea, eb, ignore);
         }
-        static int native_physics2d_get_collider_contacts(uint64_t u, void* outEntityIds, int capacity, int outStrideWords) {
+        static int native_physics2D_get_collider_contacts(uint64_t u, void* outEntityIds, int capacity, int outStrideWords) {
             Entity e = TryGetEntityByUuid(u); if (!e.valid()) return 0;
             Scene* s = GetCurrentScene(); if (!s) return 0;
-            Physics2dRunSystem* ps = GetWorld()->findRuntimeSystem<Physics2dRunSystem>(); if (!ps) return 0;
+            Physics2DRunSystem* ps = GetWorld()->findRuntimeSystem<Physics2DRunSystem>(); if (!ps) return 0;
             DynamicArray<ui32> ents;
             ps->getColliderContacts(s->registry(), e, ents);
             auto* dst = static_cast<ui32*>(outEntityIds);
@@ -724,11 +729,11 @@ namespace dodoe {
             for (int i = 0; i < n; ++i) dst[i * stride] = ents[static_cast<size_t>(i)];
             return n;
         }
-        static int native_physics2d_collider_distance(uint64_t a, uint64_t b, void* outDist) {
+        static int native_physics2D_collider_distance(uint64_t a, uint64_t b, void* outDist) {
             Entity ea = TryGetEntityByUuid(a), eb = TryGetEntityByUuid(b);
             if (!ea.valid() || !eb.valid()) return 0;
             Scene* s = GetCurrentScene(); if (!s) return 0;
-            Physics2dRunSystem* ps = GetWorld()->findRuntimeSystem<Physics2dRunSystem>(); if (!ps) return 0;
+            Physics2DRunSystem* ps = GetWorld()->findRuntimeSystem<Physics2DRunSystem>(); if (!ps) return 0;
             float dist = 0.0f;
             bool ok = ps->colliderDistance(s->registry(), ea, eb, dist);
             if (outDist) *static_cast<float*>(outDist) = dist;
@@ -1464,25 +1469,25 @@ namespace dodoe {
     X(native_entity_enqueue_remove_component, void, (uint64_t e, const char* type), e, type) \
     X(native_entity_enqueue_add_managed, void, (uint64_t e, const char* type), e, type) \
     X(native_entity_enqueue_remove_managed, void, (uint64_t e, const char* type), e, type) \
-    X(native_Rigidbody2dComponent_SetVelocity, void, (uint64_t e, float x, float y), e, x, y) \
-    X(native_Rigidbody2dComponent_ApplyForce, void, (uint64_t e, float x, float y), e, x, y) \
-    X(native_Rigidbody2dComponent_ApplyImpulse, void, (uint64_t e, float x, float y), e, x, y) \
-    X(native_Rigidbody2dComponent_type_get, int, (uint64_t e), e) \
-    X(native_Rigidbody2dComponent_type_set, void, (uint64_t e, int v), e, v) \
-    X(native_Rigidbody2dComponent_position_get, void, (uint64_t e, float* x, float* y), e, x, y) \
-    X(native_Rigidbody2dComponent_move_position, void, (uint64_t e, float x, float y), e, x, y) \
-    X(native_Rigidbody2dComponent_velocity_get, void, (uint64_t e, float* x, float* y), e, x, y) \
+    X(native_Rigidbody2DComponent_SetVelocity, void, (uint64_t e, float x, float y), e, x, y) \
+    X(native_Rigidbody2DComponent_ApplyForce, void, (uint64_t e, float x, float y), e, x, y) \
+    X(native_Rigidbody2DComponent_ApplyImpulse, void, (uint64_t e, float x, float y), e, x, y) \
+    X(native_Rigidbody2DComponent_type_get, int, (uint64_t e), e) \
+    X(native_Rigidbody2DComponent_type_set, void, (uint64_t e, int v), e, v) \
+    X(native_Rigidbody2DComponent_position_get, void, (uint64_t e, float* x, float* y), e, x, y) \
+    X(native_Rigidbody2DComponent_move_position, void, (uint64_t e, float x, float y), e, x, y) \
+    X(native_Rigidbody2DComponent_velocity_get, void, (uint64_t e, float* x, float* y), e, x, y) \
     X(native_time_get_fixed_delta_time, float, (), ) \
     X(native_spriterenderercomponent_visible_get, bool, (uint64_t e), e) \
     X(native_spriterenderercomponent_visible_set, void, (uint64_t e, bool v), e, v) \
-    X(native_physics2d_poll_event_count, int, (), ) \
-    X(native_physics2d_get_event, int, (int idx, void* outStruct), idx, outStruct) \
-    X(native_physics2d_raycast, int, (float ox, float oy, float dx, float dy, float md, uint layer, uint mask, float minFrac, void* outHits, int cap), ox, oy, dx, dy, md, layer, mask, minFrac, outHits, cap) \
-    X(native_physics2d_boxcast, int, (float cx, float cy, float hx, float hy, float ang, float dx, float dy, float md, uint layer, uint mask, void* outHits, int cap), cx, cy, hx, hy, ang, dx, dy, md, layer, mask, outHits, cap) \
-    X(native_physics2d_overlap_aabb, int, (float cx, float cy, float hx, float hy, uint layer, uint mask, void* outIds, int cap, int stride), cx, cy, hx, hy, layer, mask, outIds, cap, stride) \
-    X(native_physics2d_ignore_collision, void, (uint64_t a, uint64_t b, bool ignore), a, b, ignore) \
-    X(native_physics2d_get_collider_contacts, int, (uint64_t e, void* outIds, int cap, int stride), e, outIds, cap, stride) \
-    X(native_physics2d_collider_distance, int, (uint64_t a, uint64_t b, void* outDist), a, b, outDist) \
+    X(native_physics2D_poll_event_count, int, (), ) \
+    X(native_physics2D_get_event, int, (int idx, void* outStruct), idx, outStruct) \
+    X(native_physics2D_raycast, int, (float ox, float oy, float dx, float dy, float md, uint layer, uint mask, float minFrac, void* outHits, int cap), ox, oy, dx, dy, md, layer, mask, minFrac, outHits, cap) \
+    X(native_physics2D_boxcast, int, (float cx, float cy, float hx, float hy, float ang, float dx, float dy, float md, uint layer, uint mask, void* outHits, int cap), cx, cy, hx, hy, ang, dx, dy, md, layer, mask, outHits, cap) \
+    X(native_physics2D_overlap_aabb, int, (float cx, float cy, float hx, float hy, uint layer, uint mask, void* outIds, int cap, int stride), cx, cy, hx, hy, layer, mask, outIds, cap, stride) \
+    X(native_physics2D_ignore_collision, void, (uint64_t a, uint64_t b, bool ignore), a, b, ignore) \
+    X(native_physics2D_get_collider_contacts, int, (uint64_t e, void* outIds, int cap, int stride), e, outIds, cap, stride) \
+    X(native_physics2D_collider_distance, int, (uint64_t a, uint64_t b, void* outDist), a, b, outDist) \
     X(native_RigidbodyComponent_SetVelocity, void, (uint64_t e, float x, float y, float z), e, x, y, z) \
     X(native_RigidbodyComponent_ApplyForce, void, (uint64_t e, float x, float y, float z), e, x, y, z) \
     X(native_RigidbodyComponent_ApplyImpulse, void, (uint64_t e, float x, float y, float z), e, x, y, z) \
@@ -1580,42 +1585,90 @@ X(native_AnimationDriveModeComponent_enabled_get, bool, (uint64_t e), e) \
     X(native_CircleRendererComponent_segments_set, void, (uint64_t e, uint v), e, v) \
     X(native_CircleRendererComponent_thickness_get, float, (uint64_t e), e) \
     X(native_CircleRendererComponent_thickness_set, void, (uint64_t e, float v), e, v) \
-    X(native_BoxCollider2dComponent_offset_get, void, (uint64_t e, float* x, float* y), e, x, y) \
-    X(native_BoxCollider2dComponent_offset_set, void, (uint64_t e, float x, float y), e, x, y) \
-    X(native_BoxCollider2dComponent_size_get, void, (uint64_t e, float* x, float* y), e, x, y) \
-    X(native_BoxCollider2dComponent_size_set, void, (uint64_t e, float x, float y), e, x, y) \
-    X(native_BoxCollider2dComponent_is_sensor_get, bool, (uint64_t e), e) \
-    X(native_BoxCollider2dComponent_is_sensor_set, void, (uint64_t e, bool v), e, v) \
-    X(native_BoxCollider2dComponent_layer_get, uint, (uint64_t e), e) \
-    X(native_BoxCollider2dComponent_layer_set, void, (uint64_t e, uint v), e, v) \
-    X(native_BoxCollider2dComponent_mask_get, uint, (uint64_t e), e) \
-    X(native_BoxCollider2dComponent_mask_set, void, (uint64_t e, uint v), e, v) \
-    X(native_BoxCollider2dComponent_density_get, float, (uint64_t e), e) \
-    X(native_BoxCollider2dComponent_density_set, void, (uint64_t e, float v), e, v) \
-    X(native_BoxCollider2dComponent_friction_get, float, (uint64_t e), e) \
-    X(native_BoxCollider2dComponent_friction_set, void, (uint64_t e, float v), e, v) \
-    X(native_BoxCollider2dComponent_restitution_get, float, (uint64_t e), e) \
-    X(native_BoxCollider2dComponent_restitution_set, void, (uint64_t e, float v), e, v) \
-    X(native_BoxCollider2dComponent_restitution_threshold_get, float, (uint64_t e), e) \
-    X(native_BoxCollider2dComponent_restitution_threshold_set, void, (uint64_t e, float v), e, v) \
-    X(native_CircleCollider2dComponent_offset_get, void, (uint64_t e, float* x, float* y), e, x, y) \
-    X(native_CircleCollider2dComponent_offset_set, void, (uint64_t e, float x, float y), e, x, y) \
-    X(native_CircleCollider2dComponent_radius_get, float, (uint64_t e), e) \
-    X(native_CircleCollider2dComponent_radius_set, void, (uint64_t e, float v), e, v) \
-    X(native_CircleCollider2dComponent_is_sensor_get, bool, (uint64_t e), e) \
-    X(native_CircleCollider2dComponent_is_sensor_set, void, (uint64_t e, bool v), e, v) \
-    X(native_CircleCollider2dComponent_layer_get, uint, (uint64_t e), e) \
-    X(native_CircleCollider2dComponent_layer_set, void, (uint64_t e, uint v), e, v) \
-    X(native_CircleCollider2dComponent_mask_get, uint, (uint64_t e), e) \
-    X(native_CircleCollider2dComponent_mask_set, void, (uint64_t e, uint v), e, v) \
-    X(native_CircleCollider2dComponent_density_get, float, (uint64_t e), e) \
-    X(native_CircleCollider2dComponent_density_set, void, (uint64_t e, float v), e, v) \
-    X(native_CircleCollider2dComponent_friction_get, float, (uint64_t e), e) \
-    X(native_CircleCollider2dComponent_friction_set, void, (uint64_t e, float v), e, v) \
-    X(native_CircleCollider2dComponent_restitution_get, float, (uint64_t e), e) \
-    X(native_CircleCollider2dComponent_restitution_set, void, (uint64_t e, float v), e, v) \
-    X(native_CircleCollider2dComponent_restitution_threshold_get, float, (uint64_t e), e) \
-    X(native_CircleCollider2dComponent_restitution_threshold_set, void, (uint64_t e, float v), e, v) \
+    X(native_BoxCollider2DComponent_offset_get, void, (uint64_t e, float* x, float* y), e, x, y) \
+    X(native_BoxCollider2DComponent_offset_set, void, (uint64_t e, float x, float y), e, x, y) \
+    X(native_BoxCollider2DComponent_size_get, void, (uint64_t e, float* x, float* y), e, x, y) \
+    X(native_BoxCollider2DComponent_size_set, void, (uint64_t e, float x, float y), e, x, y) \
+    X(native_BoxCollider2DComponent_is_sensor_get, bool, (uint64_t e), e) \
+    X(native_BoxCollider2DComponent_is_sensor_set, void, (uint64_t e, bool v), e, v) \
+    X(native_BoxCollider2DComponent_layer_get, uint, (uint64_t e), e) \
+    X(native_BoxCollider2DComponent_layer_set, void, (uint64_t e, uint v), e, v) \
+    X(native_BoxCollider2DComponent_mask_get, uint, (uint64_t e), e) \
+    X(native_BoxCollider2DComponent_mask_set, void, (uint64_t e, uint v), e, v) \
+    X(native_BoxCollider2DComponent_density_get, float, (uint64_t e), e) \
+    X(native_BoxCollider2DComponent_density_set, void, (uint64_t e, float v), e, v) \
+    X(native_BoxCollider2DComponent_friction_get, float, (uint64_t e), e) \
+    X(native_BoxCollider2DComponent_friction_set, void, (uint64_t e, float v), e, v) \
+    X(native_BoxCollider2DComponent_restitution_get, float, (uint64_t e), e) \
+    X(native_BoxCollider2DComponent_restitution_set, void, (uint64_t e, float v), e, v) \
+    X(native_BoxCollider2DComponent_restitution_threshold_get, float, (uint64_t e), e) \
+    X(native_BoxCollider2DComponent_restitution_threshold_set, void, (uint64_t e, float v), e, v) \
+    X(native_CircleCollider2DComponent_offset_get, void, (uint64_t e, float* x, float* y), e, x, y) \
+    X(native_CircleCollider2DComponent_offset_set, void, (uint64_t e, float x, float y), e, x, y) \
+    X(native_CircleCollider2DComponent_radius_get, float, (uint64_t e), e) \
+    X(native_CircleCollider2DComponent_radius_set, void, (uint64_t e, float v), e, v) \
+    X(native_CircleCollider2DComponent_is_sensor_get, bool, (uint64_t e), e) \
+    X(native_CircleCollider2DComponent_is_sensor_set, void, (uint64_t e, bool v), e, v) \
+    X(native_CircleCollider2DComponent_layer_get, uint, (uint64_t e), e) \
+    X(native_CircleCollider2DComponent_layer_set, void, (uint64_t e, uint v), e, v) \
+    X(native_CircleCollider2DComponent_mask_get, uint, (uint64_t e), e) \
+    X(native_CircleCollider2DComponent_mask_set, void, (uint64_t e, uint v), e, v) \
+    X(native_CircleCollider2DComponent_density_get, float, (uint64_t e), e) \
+    X(native_CircleCollider2DComponent_density_set, void, (uint64_t e, float v), e, v) \
+    X(native_CircleCollider2DComponent_friction_get, float, (uint64_t e), e) \
+    X(native_CircleCollider2DComponent_friction_set, void, (uint64_t e, float v), e, v) \
+    X(native_CircleCollider2DComponent_restitution_get, float, (uint64_t e), e) \
+    X(native_CircleCollider2DComponent_restitution_set, void, (uint64_t e, float v), e, v) \
+    X(native_CircleCollider2DComponent_restitution_threshold_get, float, (uint64_t e), e) \
+    X(native_CircleCollider2DComponent_restitution_threshold_set, void, (uint64_t e, float v), e, v) \
+    X(native_CapsuleCollider2DComponent_offset_get, void, (uint64_t e, float* x, float* y), e, x, y) \
+    X(native_CapsuleCollider2DComponent_offset_set, void, (uint64_t e, float x, float y), e, x, y) \
+    X(native_CapsuleCollider2DComponent_size_get, void, (uint64_t e, float* x, float* y), e, x, y) \
+    X(native_CapsuleCollider2DComponent_size_set, void, (uint64_t e, float x, float y), e, x, y) \
+    X(native_CapsuleCollider2DComponent_radius_get, float, (uint64_t e), e) \
+    X(native_CapsuleCollider2DComponent_radius_set, void, (uint64_t e, float v), e, v) \
+    X(native_CapsuleCollider2DComponent_is_sensor_get, bool, (uint64_t e), e) \
+    X(native_CapsuleCollider2DComponent_is_sensor_set, void, (uint64_t e, bool v), e, v) \
+    X(native_CapsuleCollider2DComponent_layer_get, uint, (uint64_t e), e) \
+    X(native_CapsuleCollider2DComponent_layer_set, void, (uint64_t e, uint v), e, v) \
+    X(native_CapsuleCollider2DComponent_mask_get, uint, (uint64_t e), e) \
+    X(native_CapsuleCollider2DComponent_mask_set, void, (uint64_t e, uint v), e, v) \
+    X(native_CapsuleCollider2DComponent_density_get, float, (uint64_t e), e) \
+    X(native_CapsuleCollider2DComponent_density_set, void, (uint64_t e, float v), e, v) \
+    X(native_CapsuleCollider2DComponent_friction_get, float, (uint64_t e), e) \
+    X(native_CapsuleCollider2DComponent_friction_set, void, (uint64_t e, float v), e, v) \
+    X(native_CapsuleCollider2DComponent_restitution_get, float, (uint64_t e), e) \
+    X(native_CapsuleCollider2DComponent_restitution_set, void, (uint64_t e, float v), e, v) \
+    X(native_CapsuleCollider2DComponent_restitution_threshold_get, float, (uint64_t e), e) \
+    X(native_CapsuleCollider2DComponent_restitution_threshold_set, void, (uint64_t e, float v), e, v) \
+    X(native_EdgeCollider2DComponent_offset_get, void, (uint64_t e, float* x, float* y), e, x, y) \
+    X(native_EdgeCollider2DComponent_offset_set, void, (uint64_t e, float x, float y), e, x, y) \
+    X(native_EdgeCollider2DComponent_is_sensor_get, bool, (uint64_t e), e) \
+    X(native_EdgeCollider2DComponent_is_sensor_set, void, (uint64_t e, bool v), e, v) \
+    X(native_EdgeCollider2DComponent_layer_get, uint, (uint64_t e), e) \
+    X(native_EdgeCollider2DComponent_layer_set, void, (uint64_t e, uint v), e, v) \
+    X(native_EdgeCollider2DComponent_mask_get, uint, (uint64_t e), e) \
+    X(native_EdgeCollider2DComponent_mask_set, void, (uint64_t e, uint v), e, v) \
+    X(native_EdgeCollider2DComponent_friction_get, float, (uint64_t e), e) \
+    X(native_EdgeCollider2DComponent_friction_set, void, (uint64_t e, float v), e, v) \
+    X(native_EdgeCollider2DComponent_restitution_get, float, (uint64_t e), e) \
+    X(native_EdgeCollider2DComponent_restitution_set, void, (uint64_t e, float v), e, v) \
+    X(native_PolygonCollider2DComponent_offset_get, void, (uint64_t e, float* x, float* y), e, x, y) \
+    X(native_PolygonCollider2DComponent_offset_set, void, (uint64_t e, float x, float y), e, x, y) \
+    X(native_PolygonCollider2DComponent_is_sensor_get, bool, (uint64_t e), e) \
+    X(native_PolygonCollider2DComponent_is_sensor_set, void, (uint64_t e, bool v), e, v) \
+    X(native_PolygonCollider2DComponent_layer_get, uint, (uint64_t e), e) \
+    X(native_PolygonCollider2DComponent_layer_set, void, (uint64_t e, uint v), e, v) \
+    X(native_PolygonCollider2DComponent_mask_get, uint, (uint64_t e), e) \
+    X(native_PolygonCollider2DComponent_mask_set, void, (uint64_t e, uint v), e, v) \
+    X(native_PolygonCollider2DComponent_density_get, float, (uint64_t e), e) \
+    X(native_PolygonCollider2DComponent_density_set, void, (uint64_t e, float v), e, v) \
+    X(native_PolygonCollider2DComponent_friction_get, float, (uint64_t e), e) \
+    X(native_PolygonCollider2DComponent_friction_set, void, (uint64_t e, float v), e, v) \
+    X(native_PolygonCollider2DComponent_restitution_get, float, (uint64_t e), e) \
+    X(native_PolygonCollider2DComponent_restitution_set, void, (uint64_t e, float v), e, v) \
+    X(native_PolygonCollider2DComponent_restitution_threshold_get, float, (uint64_t e), e) \
+    X(native_PolygonCollider2DComponent_restitution_threshold_set, void, (uint64_t e, float v), e, v) \
     X(native_FoliageRendererInstance_position_get, void, (uint64_t e, float* x, float* y, float* z), e, x, y, z) \
     X(native_FoliageRendererInstance_position_set, void, (uint64_t e, float x, float y, float z), e, x, y, z) \
     X(native_FoliageRendererInstance_rotation_get, void, (uint64_t e, float* x, float* y, float* z), e, x, y, z) \
@@ -1640,36 +1693,90 @@ X(native_AnimationDriveModeComponent_enabled_get, bool, (uint64_t e), e) \
     X(native_HierarchyComponent_parent_uuid_set, void, (uint64_t e, uint64_t v), e, v) \
     X(native_HierarchyComponent_child_count_get, int, (uint64_t e), e) \
     X(native_HierarchyComponent_child_count_set, void, (uint64_t e, int v), e, v) \
-    X(native_DistanceJoint2dComponent_target_entity_get, uint64_t, (uint64_t e), e) \
-    X(native_DistanceJoint2dComponent_target_entity_set, void, (uint64_t e, uint64_t v), e, v) \
-    X(native_DistanceJoint2dComponent_local_anchor_a_get, void, (uint64_t e, float* x, float* y), e, x, y) \
-    X(native_DistanceJoint2dComponent_local_anchor_a_set, void, (uint64_t e, float x, float y), e, x, y) \
-    X(native_DistanceJoint2dComponent_local_anchor_b_get, void, (uint64_t e, float* x, float* y), e, x, y) \
-    X(native_DistanceJoint2dComponent_local_anchor_b_set, void, (uint64_t e, float x, float y), e, x, y) \
-    X(native_DistanceJoint2dComponent_length_get, float, (uint64_t e), e) \
-    X(native_DistanceJoint2dComponent_length_set, void, (uint64_t e, float v), e, v) \
-    X(native_DistanceJoint2dComponent_frequency_get, float, (uint64_t e), e) \
-    X(native_DistanceJoint2dComponent_frequency_set, void, (uint64_t e, float v), e, v) \
-    X(native_DistanceJoint2dComponent_damping_ratio_get, float, (uint64_t e), e) \
-    X(native_DistanceJoint2dComponent_damping_ratio_set, void, (uint64_t e, float v), e, v) \
-    X(native_RevoluteJoint2dComponent_target_entity_get, uint64_t, (uint64_t e), e) \
-    X(native_RevoluteJoint2dComponent_target_entity_set, void, (uint64_t e, uint64_t v), e, v) \
-    X(native_RevoluteJoint2dComponent_local_anchor_a_get, void, (uint64_t e, float* x, float* y), e, x, y) \
-    X(native_RevoluteJoint2dComponent_local_anchor_a_set, void, (uint64_t e, float x, float y), e, x, y) \
-    X(native_RevoluteJoint2dComponent_local_anchor_b_get, void, (uint64_t e, float* x, float* y), e, x, y) \
-    X(native_RevoluteJoint2dComponent_local_anchor_b_set, void, (uint64_t e, float x, float y), e, x, y) \
-    X(native_RevoluteJoint2dComponent_enable_limit_get, bool, (uint64_t e), e) \
-    X(native_RevoluteJoint2dComponent_enable_limit_set, void, (uint64_t e, bool v), e, v) \
-    X(native_RevoluteJoint2dComponent_lower_angle_get, float, (uint64_t e), e) \
-    X(native_RevoluteJoint2dComponent_lower_angle_set, void, (uint64_t e, float v), e, v) \
-    X(native_RevoluteJoint2dComponent_upper_angle_get, float, (uint64_t e), e) \
-    X(native_RevoluteJoint2dComponent_upper_angle_set, void, (uint64_t e, float v), e, v) \
-    X(native_RevoluteJoint2dComponent_enable_motor_get, bool, (uint64_t e), e) \
-    X(native_RevoluteJoint2dComponent_enable_motor_set, void, (uint64_t e, bool v), e, v) \
-    X(native_RevoluteJoint2dComponent_motor_speed_get, float, (uint64_t e), e) \
-    X(native_RevoluteJoint2dComponent_motor_speed_set, void, (uint64_t e, float v), e, v) \
-    X(native_RevoluteJoint2dComponent_max_motor_torque_get, float, (uint64_t e), e) \
-    X(native_RevoluteJoint2dComponent_max_motor_torque_set, void, (uint64_t e, float v), e, v) \
+    X(native_DistanceJoint2DComponent_target_entity_get, uint64_t, (uint64_t e), e) \
+    X(native_DistanceJoint2DComponent_target_entity_set, void, (uint64_t e, uint64_t v), e, v) \
+    X(native_DistanceJoint2DComponent_local_anchor_a_get, void, (uint64_t e, float* x, float* y), e, x, y) \
+    X(native_DistanceJoint2DComponent_local_anchor_a_set, void, (uint64_t e, float x, float y), e, x, y) \
+    X(native_DistanceJoint2DComponent_local_anchor_b_get, void, (uint64_t e, float* x, float* y), e, x, y) \
+    X(native_DistanceJoint2DComponent_local_anchor_b_set, void, (uint64_t e, float x, float y), e, x, y) \
+    X(native_DistanceJoint2DComponent_length_get, float, (uint64_t e), e) \
+    X(native_DistanceJoint2DComponent_length_set, void, (uint64_t e, float v), e, v) \
+    X(native_DistanceJoint2DComponent_frequency_get, float, (uint64_t e), e) \
+    X(native_DistanceJoint2DComponent_frequency_set, void, (uint64_t e, float v), e, v) \
+    X(native_DistanceJoint2DComponent_damping_ratio_get, float, (uint64_t e), e) \
+    X(native_DistanceJoint2DComponent_damping_ratio_set, void, (uint64_t e, float v), e, v) \
+    X(native_FixedJoint2DComponent_target_entity_get, uint64_t, (uint64_t e), e) \
+    X(native_FixedJoint2DComponent_target_entity_set, void, (uint64_t e, uint64_t v), e, v) \
+    X(native_FixedJoint2DComponent_local_anchor_a_get, void, (uint64_t e, float* x, float* y), e, x, y) \
+    X(native_FixedJoint2DComponent_local_anchor_a_set, void, (uint64_t e, float x, float y), e, x, y) \
+    X(native_FixedJoint2DComponent_local_anchor_b_get, void, (uint64_t e, float* x, float* y), e, x, y) \
+    X(native_FixedJoint2DComponent_local_anchor_b_set, void, (uint64_t e, float x, float y), e, x, y) \
+    X(native_FixedJoint2DComponent_frequency_get, float, (uint64_t e), e) \
+    X(native_FixedJoint2DComponent_frequency_set, void, (uint64_t e, float v), e, v) \
+    X(native_FixedJoint2DComponent_damping_ratio_get, float, (uint64_t e), e) \
+    X(native_FixedJoint2DComponent_damping_ratio_set, void, (uint64_t e, float v), e, v) \
+    X(native_RevoluteJoint2DComponent_target_entity_get, uint64_t, (uint64_t e), e) \
+    X(native_RevoluteJoint2DComponent_target_entity_set, void, (uint64_t e, uint64_t v), e, v) \
+    X(native_RevoluteJoint2DComponent_local_anchor_a_get, void, (uint64_t e, float* x, float* y), e, x, y) \
+    X(native_RevoluteJoint2DComponent_local_anchor_a_set, void, (uint64_t e, float x, float y), e, x, y) \
+    X(native_RevoluteJoint2DComponent_local_anchor_b_get, void, (uint64_t e, float* x, float* y), e, x, y) \
+    X(native_RevoluteJoint2DComponent_local_anchor_b_set, void, (uint64_t e, float x, float y), e, x, y) \
+    X(native_RevoluteJoint2DComponent_enable_limit_get, bool, (uint64_t e), e) \
+    X(native_RevoluteJoint2DComponent_enable_limit_set, void, (uint64_t e, bool v), e, v) \
+    X(native_RevoluteJoint2DComponent_lower_angle_get, float, (uint64_t e), e) \
+    X(native_RevoluteJoint2DComponent_lower_angle_set, void, (uint64_t e, float v), e, v) \
+    X(native_RevoluteJoint2DComponent_upper_angle_get, float, (uint64_t e), e) \
+    X(native_RevoluteJoint2DComponent_upper_angle_set, void, (uint64_t e, float v), e, v) \
+    X(native_RevoluteJoint2DComponent_enable_motor_get, bool, (uint64_t e), e) \
+    X(native_RevoluteJoint2DComponent_enable_motor_set, void, (uint64_t e, bool v), e, v) \
+    X(native_RevoluteJoint2DComponent_motor_speed_get, float, (uint64_t e), e) \
+    X(native_RevoluteJoint2DComponent_motor_speed_set, void, (uint64_t e, float v), e, v) \
+    X(native_RevoluteJoint2DComponent_max_motor_torque_get, float, (uint64_t e), e) \
+    X(native_RevoluteJoint2DComponent_max_motor_torque_set, void, (uint64_t e, float v), e, v) \
+    X(native_SliderJoint2DComponent_target_entity_get, uint64_t, (uint64_t e), e) \
+    X(native_SliderJoint2DComponent_target_entity_set, void, (uint64_t e, uint64_t v), e, v) \
+    X(native_SliderJoint2DComponent_local_anchor_a_get, void, (uint64_t e, float* x, float* y), e, x, y) \
+    X(native_SliderJoint2DComponent_local_anchor_a_set, void, (uint64_t e, float x, float y), e, x, y) \
+    X(native_SliderJoint2DComponent_local_anchor_b_get, void, (uint64_t e, float* x, float* y), e, x, y) \
+    X(native_SliderJoint2DComponent_local_anchor_b_set, void, (uint64_t e, float x, float y), e, x, y) \
+    X(native_SliderJoint2DComponent_axis_get, void, (uint64_t e, float* x, float* y), e, x, y) \
+    X(native_SliderJoint2DComponent_axis_set, void, (uint64_t e, float x, float y), e, x, y) \
+    X(native_SliderJoint2DComponent_enable_limit_get, bool, (uint64_t e), e) \
+    X(native_SliderJoint2DComponent_enable_limit_set, void, (uint64_t e, bool v), e, v) \
+    X(native_SliderJoint2DComponent_lower_translation_get, float, (uint64_t e), e) \
+    X(native_SliderJoint2DComponent_lower_translation_set, void, (uint64_t e, float v), e, v) \
+    X(native_SliderJoint2DComponent_upper_translation_get, float, (uint64_t e), e) \
+    X(native_SliderJoint2DComponent_upper_translation_set, void, (uint64_t e, float v), e, v) \
+    X(native_SliderJoint2DComponent_enable_motor_get, bool, (uint64_t e), e) \
+    X(native_SliderJoint2DComponent_enable_motor_set, void, (uint64_t e, bool v), e, v) \
+    X(native_SliderJoint2DComponent_motor_speed_get, float, (uint64_t e), e) \
+    X(native_SliderJoint2DComponent_motor_speed_set, void, (uint64_t e, float v), e, v) \
+    X(native_SliderJoint2DComponent_max_motor_force_get, float, (uint64_t e), e) \
+    X(native_SliderJoint2DComponent_max_motor_force_set, void, (uint64_t e, float v), e, v) \
+    X(native_WheelJoint2DComponent_target_entity_get, uint64_t, (uint64_t e), e) \
+    X(native_WheelJoint2DComponent_target_entity_set, void, (uint64_t e, uint64_t v), e, v) \
+    X(native_WheelJoint2DComponent_local_anchor_a_get, void, (uint64_t e, float* x, float* y), e, x, y) \
+    X(native_WheelJoint2DComponent_local_anchor_a_set, void, (uint64_t e, float x, float y), e, x, y) \
+    X(native_WheelJoint2DComponent_local_anchor_b_get, void, (uint64_t e, float* x, float* y), e, x, y) \
+    X(native_WheelJoint2DComponent_local_anchor_b_set, void, (uint64_t e, float x, float y), e, x, y) \
+    X(native_WheelJoint2DComponent_axis_get, void, (uint64_t e, float* x, float* y), e, x, y) \
+    X(native_WheelJoint2DComponent_axis_set, void, (uint64_t e, float x, float y), e, x, y) \
+    X(native_WheelJoint2DComponent_frequency_get, float, (uint64_t e), e) \
+    X(native_WheelJoint2DComponent_frequency_set, void, (uint64_t e, float v), e, v) \
+    X(native_WheelJoint2DComponent_damping_ratio_get, float, (uint64_t e), e) \
+    X(native_WheelJoint2DComponent_damping_ratio_set, void, (uint64_t e, float v), e, v) \
+    X(native_WheelJoint2DComponent_enable_limit_get, bool, (uint64_t e), e) \
+    X(native_WheelJoint2DComponent_enable_limit_set, void, (uint64_t e, bool v), e, v) \
+    X(native_WheelJoint2DComponent_lower_translation_get, float, (uint64_t e), e) \
+    X(native_WheelJoint2DComponent_lower_translation_set, void, (uint64_t e, float v), e, v) \
+    X(native_WheelJoint2DComponent_upper_translation_get, float, (uint64_t e), e) \
+    X(native_WheelJoint2DComponent_upper_translation_set, void, (uint64_t e, float v), e, v) \
+    X(native_WheelJoint2DComponent_enable_motor_get, bool, (uint64_t e), e) \
+    X(native_WheelJoint2DComponent_enable_motor_set, void, (uint64_t e, bool v), e, v) \
+    X(native_WheelJoint2DComponent_motor_speed_get, float, (uint64_t e), e) \
+    X(native_WheelJoint2DComponent_motor_speed_set, void, (uint64_t e, float v), e, v) \
+    X(native_WheelJoint2DComponent_max_motor_torque_get, float, (uint64_t e), e) \
+    X(native_WheelJoint2DComponent_max_motor_torque_set, void, (uint64_t e, float v), e, v) \
     X(native_DirectionalLightComponent_color_get, void, (uint64_t e, float* r, float* g, float* b, float* a), e, r, g, b, a) \
     X(native_DirectionalLightComponent_color_set, void, (uint64_t e, float r, float g, float b, float a), e, r, g, b, a) \
     X(native_DirectionalLightComponent_intensity_get, float, (uint64_t e), e) \
@@ -1726,10 +1833,14 @@ X(native_AnimationDriveModeComponent_enabled_get, bool, (uint64_t e), e) \
     X(native_RectRendererComponent_color_set, void, (uint64_t e, float r, float g, float b, float a), e, r, g, b, a) \
     X(native_RectRendererComponent_thickness_get, float, (uint64_t e), e) \
     X(native_RectRendererComponent_thickness_set, void, (uint64_t e, float v), e, v) \
-    X(native_Rigidbody2dComponent_gravity_scale_get, float, (uint64_t e), e) \
-    X(native_Rigidbody2dComponent_gravity_scale_set, void, (uint64_t e, float v), e, v) \
-    X(native_Rigidbody2dComponent_fixed_rotation_get, bool, (uint64_t e), e) \
-    X(native_Rigidbody2dComponent_fixed_rotation_set, void, (uint64_t e, bool v), e, v) \
+    X(native_Rigidbody2DComponent_gravity_scale_get, float, (uint64_t e), e) \
+    X(native_Rigidbody2DComponent_gravity_scale_set, void, (uint64_t e, float v), e, v) \
+    X(native_Rigidbody2DComponent_linear_drag_get, float, (uint64_t e), e) \
+    X(native_Rigidbody2DComponent_linear_drag_set, void, (uint64_t e, float v), e, v) \
+    X(native_Rigidbody2DComponent_angular_drag_get, float, (uint64_t e), e) \
+    X(native_Rigidbody2DComponent_angular_drag_set, void, (uint64_t e, float v), e, v) \
+    X(native_Rigidbody2DComponent_fixed_rotation_get, bool, (uint64_t e), e) \
+    X(native_Rigidbody2DComponent_fixed_rotation_set, void, (uint64_t e, bool v), e, v) \
     X(native_RigidbodyComponent_gravity_scale_get, float, (uint64_t e), e) \
     X(native_RigidbodyComponent_gravity_scale_set, void, (uint64_t e, float v), e, v) \
     X(native_RigidbodyComponent_linear_damping_get, float, (uint64_t e), e) \

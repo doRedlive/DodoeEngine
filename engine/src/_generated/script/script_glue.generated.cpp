@@ -359,148 +359,340 @@ static void native_CircleRendererComponent_thickness_set(uint64_t uuid, float v)
     if (auto* c = TryGetComponent<CircleRendererComponent>(uuid)) c->thickness = v; else if (TryBufferComponentWrite([uuid, v] { native_CircleRendererComponent_thickness_set(uuid, v); })) {}
 }
 
-static void native_BoxCollider2dComponent_offset_get(uint64_t uuid, float* x, float* y) {
-    if (x) *x = 0; if (y) *y = 0; if (auto* c = TryGetComponent<BoxCollider2dComponent>(uuid)) { auto v = c->offset; if (x) *x = v.x; if (y) *y = v.y; }
+static void native_BoxCollider2DComponent_offset_get(uint64_t uuid, float* x, float* y) {
+    if (x) *x = 0; if (y) *y = 0; if (auto* c = TryGetComponent<BoxCollider2DComponent>(uuid)) { auto v = c->offset; if (x) *x = v.x; if (y) *y = v.y; }
 }
 
-static void native_BoxCollider2dComponent_offset_set(uint64_t uuid, float x, float y) {
-    if (auto* c = TryGetComponent<BoxCollider2dComponent>(uuid)) c->offset = {x, y}; else if (TryBufferComponentWrite([uuid, x, y] { native_BoxCollider2dComponent_offset_set(uuid, x, y); })) {}
+static void native_BoxCollider2DComponent_offset_set(uint64_t uuid, float x, float y) {
+    if (auto* c = TryGetComponent<BoxCollider2DComponent>(uuid)) c->offset = {x, y}; else if (TryBufferComponentWrite([uuid, x, y] { native_BoxCollider2DComponent_offset_set(uuid, x, y); })) {}
 }
 
-static void native_BoxCollider2dComponent_size_get(uint64_t uuid, float* x, float* y) {
-    if (x) *x = 0; if (y) *y = 0; if (auto* c = TryGetComponent<BoxCollider2dComponent>(uuid)) { auto v = c->size; if (x) *x = v.x; if (y) *y = v.y; }
+static void native_BoxCollider2DComponent_size_get(uint64_t uuid, float* x, float* y) {
+    if (x) *x = 0; if (y) *y = 0; if (auto* c = TryGetComponent<BoxCollider2DComponent>(uuid)) { auto v = c->size; if (x) *x = v.x; if (y) *y = v.y; }
 }
 
-static void native_BoxCollider2dComponent_size_set(uint64_t uuid, float x, float y) {
-    if (auto* c = TryGetComponent<BoxCollider2dComponent>(uuid)) c->size = {x, y}; else if (TryBufferComponentWrite([uuid, x, y] { native_BoxCollider2dComponent_size_set(uuid, x, y); })) {}
+static void native_BoxCollider2DComponent_size_set(uint64_t uuid, float x, float y) {
+    if (auto* c = TryGetComponent<BoxCollider2DComponent>(uuid)) c->size = {x, y}; else if (TryBufferComponentWrite([uuid, x, y] { native_BoxCollider2DComponent_size_set(uuid, x, y); })) {}
 }
 
-static bool native_BoxCollider2dComponent_is_sensor_get(uint64_t uuid) {
-    if (auto* c = TryGetComponent<BoxCollider2dComponent>(uuid)) return c->is_sensor; return {};
+static bool native_BoxCollider2DComponent_is_sensor_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<BoxCollider2DComponent>(uuid)) return c->is_sensor; return {};
 }
 
-static void native_BoxCollider2dComponent_is_sensor_set(uint64_t uuid, bool v) {
-    if (auto* c = TryGetComponent<BoxCollider2dComponent>(uuid)) c->is_sensor = v; else if (TryBufferComponentWrite([uuid, v] { native_BoxCollider2dComponent_is_sensor_set(uuid, v); })) {}
+static void native_BoxCollider2DComponent_is_sensor_set(uint64_t uuid, bool v) {
+    if (auto* c = TryGetComponent<BoxCollider2DComponent>(uuid)) c->is_sensor = v; else if (TryBufferComponentWrite([uuid, v] { native_BoxCollider2DComponent_is_sensor_set(uuid, v); })) {}
 }
 
-static uint native_BoxCollider2dComponent_layer_get(uint64_t uuid) {
-    if (auto* c = TryGetComponent<BoxCollider2dComponent>(uuid)) return c->layer; return {};
+static uint native_BoxCollider2DComponent_layer_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<BoxCollider2DComponent>(uuid)) return c->layer; return {};
 }
 
-static void native_BoxCollider2dComponent_layer_set(uint64_t uuid, uint v) {
-    if (auto* c = TryGetComponent<BoxCollider2dComponent>(uuid)) c->layer = v; else if (TryBufferComponentWrite([uuid, v] { native_BoxCollider2dComponent_layer_set(uuid, v); })) {}
+static void native_BoxCollider2DComponent_layer_set(uint64_t uuid, uint v) {
+    if (auto* c = TryGetComponent<BoxCollider2DComponent>(uuid)) c->layer = v; else if (TryBufferComponentWrite([uuid, v] { native_BoxCollider2DComponent_layer_set(uuid, v); })) {}
 }
 
-static uint native_BoxCollider2dComponent_mask_get(uint64_t uuid) {
-    if (auto* c = TryGetComponent<BoxCollider2dComponent>(uuid)) return c->mask; return {};
+static uint native_BoxCollider2DComponent_mask_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<BoxCollider2DComponent>(uuid)) return c->mask; return {};
 }
 
-static void native_BoxCollider2dComponent_mask_set(uint64_t uuid, uint v) {
-    if (auto* c = TryGetComponent<BoxCollider2dComponent>(uuid)) c->mask = v; else if (TryBufferComponentWrite([uuid, v] { native_BoxCollider2dComponent_mask_set(uuid, v); })) {}
+static void native_BoxCollider2DComponent_mask_set(uint64_t uuid, uint v) {
+    if (auto* c = TryGetComponent<BoxCollider2DComponent>(uuid)) c->mask = v; else if (TryBufferComponentWrite([uuid, v] { native_BoxCollider2DComponent_mask_set(uuid, v); })) {}
 }
 
-static float native_BoxCollider2dComponent_density_get(uint64_t uuid) {
-    if (auto* c = TryGetComponent<BoxCollider2dComponent>(uuid)) return c->density; return {};
+static float native_BoxCollider2DComponent_density_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<BoxCollider2DComponent>(uuid)) return c->density; return {};
 }
 
-static void native_BoxCollider2dComponent_density_set(uint64_t uuid, float v) {
-    if (auto* c = TryGetComponent<BoxCollider2dComponent>(uuid)) c->density = v; else if (TryBufferComponentWrite([uuid, v] { native_BoxCollider2dComponent_density_set(uuid, v); })) {}
+static void native_BoxCollider2DComponent_density_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<BoxCollider2DComponent>(uuid)) c->density = v; else if (TryBufferComponentWrite([uuid, v] { native_BoxCollider2DComponent_density_set(uuid, v); })) {}
 }
 
-static float native_BoxCollider2dComponent_friction_get(uint64_t uuid) {
-    if (auto* c = TryGetComponent<BoxCollider2dComponent>(uuid)) return c->friction; return {};
+static float native_BoxCollider2DComponent_friction_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<BoxCollider2DComponent>(uuid)) return c->friction; return {};
 }
 
-static void native_BoxCollider2dComponent_friction_set(uint64_t uuid, float v) {
-    if (auto* c = TryGetComponent<BoxCollider2dComponent>(uuid)) c->friction = v; else if (TryBufferComponentWrite([uuid, v] { native_BoxCollider2dComponent_friction_set(uuid, v); })) {}
+static void native_BoxCollider2DComponent_friction_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<BoxCollider2DComponent>(uuid)) c->friction = v; else if (TryBufferComponentWrite([uuid, v] { native_BoxCollider2DComponent_friction_set(uuid, v); })) {}
 }
 
-static float native_BoxCollider2dComponent_restitution_get(uint64_t uuid) {
-    if (auto* c = TryGetComponent<BoxCollider2dComponent>(uuid)) return c->restitution; return {};
+static float native_BoxCollider2DComponent_restitution_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<BoxCollider2DComponent>(uuid)) return c->restitution; return {};
 }
 
-static void native_BoxCollider2dComponent_restitution_set(uint64_t uuid, float v) {
-    if (auto* c = TryGetComponent<BoxCollider2dComponent>(uuid)) c->restitution = v; else if (TryBufferComponentWrite([uuid, v] { native_BoxCollider2dComponent_restitution_set(uuid, v); })) {}
+static void native_BoxCollider2DComponent_restitution_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<BoxCollider2DComponent>(uuid)) c->restitution = v; else if (TryBufferComponentWrite([uuid, v] { native_BoxCollider2DComponent_restitution_set(uuid, v); })) {}
 }
 
-static float native_BoxCollider2dComponent_restitution_threshold_get(uint64_t uuid) {
-    if (auto* c = TryGetComponent<BoxCollider2dComponent>(uuid)) return c->restitution_threshold; return {};
+static float native_BoxCollider2DComponent_restitution_threshold_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<BoxCollider2DComponent>(uuid)) return c->restitution_threshold; return {};
 }
 
-static void native_BoxCollider2dComponent_restitution_threshold_set(uint64_t uuid, float v) {
-    if (auto* c = TryGetComponent<BoxCollider2dComponent>(uuid)) c->restitution_threshold = v; else if (TryBufferComponentWrite([uuid, v] { native_BoxCollider2dComponent_restitution_threshold_set(uuid, v); })) {}
+static void native_BoxCollider2DComponent_restitution_threshold_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<BoxCollider2DComponent>(uuid)) c->restitution_threshold = v; else if (TryBufferComponentWrite([uuid, v] { native_BoxCollider2DComponent_restitution_threshold_set(uuid, v); })) {}
 }
 
-static void native_CircleCollider2dComponent_offset_get(uint64_t uuid, float* x, float* y) {
-    if (x) *x = 0; if (y) *y = 0; if (auto* c = TryGetComponent<CircleCollider2dComponent>(uuid)) { auto v = c->offset; if (x) *x = v.x; if (y) *y = v.y; }
+static void native_CircleCollider2DComponent_offset_get(uint64_t uuid, float* x, float* y) {
+    if (x) *x = 0; if (y) *y = 0; if (auto* c = TryGetComponent<CircleCollider2DComponent>(uuid)) { auto v = c->offset; if (x) *x = v.x; if (y) *y = v.y; }
 }
 
-static void native_CircleCollider2dComponent_offset_set(uint64_t uuid, float x, float y) {
-    if (auto* c = TryGetComponent<CircleCollider2dComponent>(uuid)) c->offset = {x, y}; else if (TryBufferComponentWrite([uuid, x, y] { native_CircleCollider2dComponent_offset_set(uuid, x, y); })) {}
+static void native_CircleCollider2DComponent_offset_set(uint64_t uuid, float x, float y) {
+    if (auto* c = TryGetComponent<CircleCollider2DComponent>(uuid)) c->offset = {x, y}; else if (TryBufferComponentWrite([uuid, x, y] { native_CircleCollider2DComponent_offset_set(uuid, x, y); })) {}
 }
 
-static float native_CircleCollider2dComponent_radius_get(uint64_t uuid) {
-    if (auto* c = TryGetComponent<CircleCollider2dComponent>(uuid)) return c->radius; return {};
+static float native_CircleCollider2DComponent_radius_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<CircleCollider2DComponent>(uuid)) return c->radius; return {};
 }
 
-static void native_CircleCollider2dComponent_radius_set(uint64_t uuid, float v) {
-    if (auto* c = TryGetComponent<CircleCollider2dComponent>(uuid)) c->radius = v; else if (TryBufferComponentWrite([uuid, v] { native_CircleCollider2dComponent_radius_set(uuid, v); })) {}
+static void native_CircleCollider2DComponent_radius_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<CircleCollider2DComponent>(uuid)) c->radius = v; else if (TryBufferComponentWrite([uuid, v] { native_CircleCollider2DComponent_radius_set(uuid, v); })) {}
 }
 
-static bool native_CircleCollider2dComponent_is_sensor_get(uint64_t uuid) {
-    if (auto* c = TryGetComponent<CircleCollider2dComponent>(uuid)) return c->is_sensor; return {};
+static bool native_CircleCollider2DComponent_is_sensor_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<CircleCollider2DComponent>(uuid)) return c->is_sensor; return {};
 }
 
-static void native_CircleCollider2dComponent_is_sensor_set(uint64_t uuid, bool v) {
-    if (auto* c = TryGetComponent<CircleCollider2dComponent>(uuid)) c->is_sensor = v; else if (TryBufferComponentWrite([uuid, v] { native_CircleCollider2dComponent_is_sensor_set(uuid, v); })) {}
+static void native_CircleCollider2DComponent_is_sensor_set(uint64_t uuid, bool v) {
+    if (auto* c = TryGetComponent<CircleCollider2DComponent>(uuid)) c->is_sensor = v; else if (TryBufferComponentWrite([uuid, v] { native_CircleCollider2DComponent_is_sensor_set(uuid, v); })) {}
 }
 
-static uint native_CircleCollider2dComponent_layer_get(uint64_t uuid) {
-    if (auto* c = TryGetComponent<CircleCollider2dComponent>(uuid)) return c->layer; return {};
+static uint native_CircleCollider2DComponent_layer_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<CircleCollider2DComponent>(uuid)) return c->layer; return {};
 }
 
-static void native_CircleCollider2dComponent_layer_set(uint64_t uuid, uint v) {
-    if (auto* c = TryGetComponent<CircleCollider2dComponent>(uuid)) c->layer = v; else if (TryBufferComponentWrite([uuid, v] { native_CircleCollider2dComponent_layer_set(uuid, v); })) {}
+static void native_CircleCollider2DComponent_layer_set(uint64_t uuid, uint v) {
+    if (auto* c = TryGetComponent<CircleCollider2DComponent>(uuid)) c->layer = v; else if (TryBufferComponentWrite([uuid, v] { native_CircleCollider2DComponent_layer_set(uuid, v); })) {}
 }
 
-static uint native_CircleCollider2dComponent_mask_get(uint64_t uuid) {
-    if (auto* c = TryGetComponent<CircleCollider2dComponent>(uuid)) return c->mask; return {};
+static uint native_CircleCollider2DComponent_mask_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<CircleCollider2DComponent>(uuid)) return c->mask; return {};
 }
 
-static void native_CircleCollider2dComponent_mask_set(uint64_t uuid, uint v) {
-    if (auto* c = TryGetComponent<CircleCollider2dComponent>(uuid)) c->mask = v; else if (TryBufferComponentWrite([uuid, v] { native_CircleCollider2dComponent_mask_set(uuid, v); })) {}
+static void native_CircleCollider2DComponent_mask_set(uint64_t uuid, uint v) {
+    if (auto* c = TryGetComponent<CircleCollider2DComponent>(uuid)) c->mask = v; else if (TryBufferComponentWrite([uuid, v] { native_CircleCollider2DComponent_mask_set(uuid, v); })) {}
 }
 
-static float native_CircleCollider2dComponent_density_get(uint64_t uuid) {
-    if (auto* c = TryGetComponent<CircleCollider2dComponent>(uuid)) return c->density; return {};
+static float native_CircleCollider2DComponent_density_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<CircleCollider2DComponent>(uuid)) return c->density; return {};
 }
 
-static void native_CircleCollider2dComponent_density_set(uint64_t uuid, float v) {
-    if (auto* c = TryGetComponent<CircleCollider2dComponent>(uuid)) c->density = v; else if (TryBufferComponentWrite([uuid, v] { native_CircleCollider2dComponent_density_set(uuid, v); })) {}
+static void native_CircleCollider2DComponent_density_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<CircleCollider2DComponent>(uuid)) c->density = v; else if (TryBufferComponentWrite([uuid, v] { native_CircleCollider2DComponent_density_set(uuid, v); })) {}
 }
 
-static float native_CircleCollider2dComponent_friction_get(uint64_t uuid) {
-    if (auto* c = TryGetComponent<CircleCollider2dComponent>(uuid)) return c->friction; return {};
+static float native_CircleCollider2DComponent_friction_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<CircleCollider2DComponent>(uuid)) return c->friction; return {};
 }
 
-static void native_CircleCollider2dComponent_friction_set(uint64_t uuid, float v) {
-    if (auto* c = TryGetComponent<CircleCollider2dComponent>(uuid)) c->friction = v; else if (TryBufferComponentWrite([uuid, v] { native_CircleCollider2dComponent_friction_set(uuid, v); })) {}
+static void native_CircleCollider2DComponent_friction_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<CircleCollider2DComponent>(uuid)) c->friction = v; else if (TryBufferComponentWrite([uuid, v] { native_CircleCollider2DComponent_friction_set(uuid, v); })) {}
 }
 
-static float native_CircleCollider2dComponent_restitution_get(uint64_t uuid) {
-    if (auto* c = TryGetComponent<CircleCollider2dComponent>(uuid)) return c->restitution; return {};
+static float native_CircleCollider2DComponent_restitution_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<CircleCollider2DComponent>(uuid)) return c->restitution; return {};
 }
 
-static void native_CircleCollider2dComponent_restitution_set(uint64_t uuid, float v) {
-    if (auto* c = TryGetComponent<CircleCollider2dComponent>(uuid)) c->restitution = v; else if (TryBufferComponentWrite([uuid, v] { native_CircleCollider2dComponent_restitution_set(uuid, v); })) {}
+static void native_CircleCollider2DComponent_restitution_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<CircleCollider2DComponent>(uuid)) c->restitution = v; else if (TryBufferComponentWrite([uuid, v] { native_CircleCollider2DComponent_restitution_set(uuid, v); })) {}
 }
 
-static float native_CircleCollider2dComponent_restitution_threshold_get(uint64_t uuid) {
-    if (auto* c = TryGetComponent<CircleCollider2dComponent>(uuid)) return c->restitution_threshold; return {};
+static float native_CircleCollider2DComponent_restitution_threshold_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<CircleCollider2DComponent>(uuid)) return c->restitution_threshold; return {};
 }
 
-static void native_CircleCollider2dComponent_restitution_threshold_set(uint64_t uuid, float v) {
-    if (auto* c = TryGetComponent<CircleCollider2dComponent>(uuid)) c->restitution_threshold = v; else if (TryBufferComponentWrite([uuid, v] { native_CircleCollider2dComponent_restitution_threshold_set(uuid, v); })) {}
+static void native_CircleCollider2DComponent_restitution_threshold_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<CircleCollider2DComponent>(uuid)) c->restitution_threshold = v; else if (TryBufferComponentWrite([uuid, v] { native_CircleCollider2DComponent_restitution_threshold_set(uuid, v); })) {}
+}
+
+static void native_CapsuleCollider2DComponent_offset_get(uint64_t uuid, float* x, float* y) {
+    if (x) *x = 0; if (y) *y = 0; if (auto* c = TryGetComponent<CapsuleCollider2DComponent>(uuid)) { auto v = c->offset; if (x) *x = v.x; if (y) *y = v.y; }
+}
+
+static void native_CapsuleCollider2DComponent_offset_set(uint64_t uuid, float x, float y) {
+    if (auto* c = TryGetComponent<CapsuleCollider2DComponent>(uuid)) c->offset = {x, y}; else if (TryBufferComponentWrite([uuid, x, y] { native_CapsuleCollider2DComponent_offset_set(uuid, x, y); })) {}
+}
+
+static void native_CapsuleCollider2DComponent_size_get(uint64_t uuid, float* x, float* y) {
+    if (x) *x = 0; if (y) *y = 0; if (auto* c = TryGetComponent<CapsuleCollider2DComponent>(uuid)) { auto v = c->size; if (x) *x = v.x; if (y) *y = v.y; }
+}
+
+static void native_CapsuleCollider2DComponent_size_set(uint64_t uuid, float x, float y) {
+    if (auto* c = TryGetComponent<CapsuleCollider2DComponent>(uuid)) c->size = {x, y}; else if (TryBufferComponentWrite([uuid, x, y] { native_CapsuleCollider2DComponent_size_set(uuid, x, y); })) {}
+}
+
+static float native_CapsuleCollider2DComponent_radius_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<CapsuleCollider2DComponent>(uuid)) return c->radius; return {};
+}
+
+static void native_CapsuleCollider2DComponent_radius_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<CapsuleCollider2DComponent>(uuid)) c->radius = v; else if (TryBufferComponentWrite([uuid, v] { native_CapsuleCollider2DComponent_radius_set(uuid, v); })) {}
+}
+
+static bool native_CapsuleCollider2DComponent_is_sensor_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<CapsuleCollider2DComponent>(uuid)) return c->is_sensor; return {};
+}
+
+static void native_CapsuleCollider2DComponent_is_sensor_set(uint64_t uuid, bool v) {
+    if (auto* c = TryGetComponent<CapsuleCollider2DComponent>(uuid)) c->is_sensor = v; else if (TryBufferComponentWrite([uuid, v] { native_CapsuleCollider2DComponent_is_sensor_set(uuid, v); })) {}
+}
+
+static uint native_CapsuleCollider2DComponent_layer_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<CapsuleCollider2DComponent>(uuid)) return c->layer; return {};
+}
+
+static void native_CapsuleCollider2DComponent_layer_set(uint64_t uuid, uint v) {
+    if (auto* c = TryGetComponent<CapsuleCollider2DComponent>(uuid)) c->layer = v; else if (TryBufferComponentWrite([uuid, v] { native_CapsuleCollider2DComponent_layer_set(uuid, v); })) {}
+}
+
+static uint native_CapsuleCollider2DComponent_mask_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<CapsuleCollider2DComponent>(uuid)) return c->mask; return {};
+}
+
+static void native_CapsuleCollider2DComponent_mask_set(uint64_t uuid, uint v) {
+    if (auto* c = TryGetComponent<CapsuleCollider2DComponent>(uuid)) c->mask = v; else if (TryBufferComponentWrite([uuid, v] { native_CapsuleCollider2DComponent_mask_set(uuid, v); })) {}
+}
+
+static float native_CapsuleCollider2DComponent_density_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<CapsuleCollider2DComponent>(uuid)) return c->density; return {};
+}
+
+static void native_CapsuleCollider2DComponent_density_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<CapsuleCollider2DComponent>(uuid)) c->density = v; else if (TryBufferComponentWrite([uuid, v] { native_CapsuleCollider2DComponent_density_set(uuid, v); })) {}
+}
+
+static float native_CapsuleCollider2DComponent_friction_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<CapsuleCollider2DComponent>(uuid)) return c->friction; return {};
+}
+
+static void native_CapsuleCollider2DComponent_friction_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<CapsuleCollider2DComponent>(uuid)) c->friction = v; else if (TryBufferComponentWrite([uuid, v] { native_CapsuleCollider2DComponent_friction_set(uuid, v); })) {}
+}
+
+static float native_CapsuleCollider2DComponent_restitution_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<CapsuleCollider2DComponent>(uuid)) return c->restitution; return {};
+}
+
+static void native_CapsuleCollider2DComponent_restitution_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<CapsuleCollider2DComponent>(uuid)) c->restitution = v; else if (TryBufferComponentWrite([uuid, v] { native_CapsuleCollider2DComponent_restitution_set(uuid, v); })) {}
+}
+
+static float native_CapsuleCollider2DComponent_restitution_threshold_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<CapsuleCollider2DComponent>(uuid)) return c->restitution_threshold; return {};
+}
+
+static void native_CapsuleCollider2DComponent_restitution_threshold_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<CapsuleCollider2DComponent>(uuid)) c->restitution_threshold = v; else if (TryBufferComponentWrite([uuid, v] { native_CapsuleCollider2DComponent_restitution_threshold_set(uuid, v); })) {}
+}
+
+static void native_EdgeCollider2DComponent_offset_get(uint64_t uuid, float* x, float* y) {
+    if (x) *x = 0; if (y) *y = 0; if (auto* c = TryGetComponent<EdgeCollider2DComponent>(uuid)) { auto v = c->offset; if (x) *x = v.x; if (y) *y = v.y; }
+}
+
+static void native_EdgeCollider2DComponent_offset_set(uint64_t uuid, float x, float y) {
+    if (auto* c = TryGetComponent<EdgeCollider2DComponent>(uuid)) c->offset = {x, y}; else if (TryBufferComponentWrite([uuid, x, y] { native_EdgeCollider2DComponent_offset_set(uuid, x, y); })) {}
+}
+
+static bool native_EdgeCollider2DComponent_is_sensor_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<EdgeCollider2DComponent>(uuid)) return c->is_sensor; return {};
+}
+
+static void native_EdgeCollider2DComponent_is_sensor_set(uint64_t uuid, bool v) {
+    if (auto* c = TryGetComponent<EdgeCollider2DComponent>(uuid)) c->is_sensor = v; else if (TryBufferComponentWrite([uuid, v] { native_EdgeCollider2DComponent_is_sensor_set(uuid, v); })) {}
+}
+
+static uint native_EdgeCollider2DComponent_layer_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<EdgeCollider2DComponent>(uuid)) return c->layer; return {};
+}
+
+static void native_EdgeCollider2DComponent_layer_set(uint64_t uuid, uint v) {
+    if (auto* c = TryGetComponent<EdgeCollider2DComponent>(uuid)) c->layer = v; else if (TryBufferComponentWrite([uuid, v] { native_EdgeCollider2DComponent_layer_set(uuid, v); })) {}
+}
+
+static uint native_EdgeCollider2DComponent_mask_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<EdgeCollider2DComponent>(uuid)) return c->mask; return {};
+}
+
+static void native_EdgeCollider2DComponent_mask_set(uint64_t uuid, uint v) {
+    if (auto* c = TryGetComponent<EdgeCollider2DComponent>(uuid)) c->mask = v; else if (TryBufferComponentWrite([uuid, v] { native_EdgeCollider2DComponent_mask_set(uuid, v); })) {}
+}
+
+static float native_EdgeCollider2DComponent_friction_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<EdgeCollider2DComponent>(uuid)) return c->friction; return {};
+}
+
+static void native_EdgeCollider2DComponent_friction_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<EdgeCollider2DComponent>(uuid)) c->friction = v; else if (TryBufferComponentWrite([uuid, v] { native_EdgeCollider2DComponent_friction_set(uuid, v); })) {}
+}
+
+static float native_EdgeCollider2DComponent_restitution_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<EdgeCollider2DComponent>(uuid)) return c->restitution; return {};
+}
+
+static void native_EdgeCollider2DComponent_restitution_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<EdgeCollider2DComponent>(uuid)) c->restitution = v; else if (TryBufferComponentWrite([uuid, v] { native_EdgeCollider2DComponent_restitution_set(uuid, v); })) {}
+}
+
+static void native_PolygonCollider2DComponent_offset_get(uint64_t uuid, float* x, float* y) {
+    if (x) *x = 0; if (y) *y = 0; if (auto* c = TryGetComponent<PolygonCollider2DComponent>(uuid)) { auto v = c->offset; if (x) *x = v.x; if (y) *y = v.y; }
+}
+
+static void native_PolygonCollider2DComponent_offset_set(uint64_t uuid, float x, float y) {
+    if (auto* c = TryGetComponent<PolygonCollider2DComponent>(uuid)) c->offset = {x, y}; else if (TryBufferComponentWrite([uuid, x, y] { native_PolygonCollider2DComponent_offset_set(uuid, x, y); })) {}
+}
+
+static bool native_PolygonCollider2DComponent_is_sensor_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<PolygonCollider2DComponent>(uuid)) return c->is_sensor; return {};
+}
+
+static void native_PolygonCollider2DComponent_is_sensor_set(uint64_t uuid, bool v) {
+    if (auto* c = TryGetComponent<PolygonCollider2DComponent>(uuid)) c->is_sensor = v; else if (TryBufferComponentWrite([uuid, v] { native_PolygonCollider2DComponent_is_sensor_set(uuid, v); })) {}
+}
+
+static uint native_PolygonCollider2DComponent_layer_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<PolygonCollider2DComponent>(uuid)) return c->layer; return {};
+}
+
+static void native_PolygonCollider2DComponent_layer_set(uint64_t uuid, uint v) {
+    if (auto* c = TryGetComponent<PolygonCollider2DComponent>(uuid)) c->layer = v; else if (TryBufferComponentWrite([uuid, v] { native_PolygonCollider2DComponent_layer_set(uuid, v); })) {}
+}
+
+static uint native_PolygonCollider2DComponent_mask_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<PolygonCollider2DComponent>(uuid)) return c->mask; return {};
+}
+
+static void native_PolygonCollider2DComponent_mask_set(uint64_t uuid, uint v) {
+    if (auto* c = TryGetComponent<PolygonCollider2DComponent>(uuid)) c->mask = v; else if (TryBufferComponentWrite([uuid, v] { native_PolygonCollider2DComponent_mask_set(uuid, v); })) {}
+}
+
+static float native_PolygonCollider2DComponent_density_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<PolygonCollider2DComponent>(uuid)) return c->density; return {};
+}
+
+static void native_PolygonCollider2DComponent_density_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<PolygonCollider2DComponent>(uuid)) c->density = v; else if (TryBufferComponentWrite([uuid, v] { native_PolygonCollider2DComponent_density_set(uuid, v); })) {}
+}
+
+static float native_PolygonCollider2DComponent_friction_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<PolygonCollider2DComponent>(uuid)) return c->friction; return {};
+}
+
+static void native_PolygonCollider2DComponent_friction_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<PolygonCollider2DComponent>(uuid)) c->friction = v; else if (TryBufferComponentWrite([uuid, v] { native_PolygonCollider2DComponent_friction_set(uuid, v); })) {}
+}
+
+static float native_PolygonCollider2DComponent_restitution_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<PolygonCollider2DComponent>(uuid)) return c->restitution; return {};
+}
+
+static void native_PolygonCollider2DComponent_restitution_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<PolygonCollider2DComponent>(uuid)) c->restitution = v; else if (TryBufferComponentWrite([uuid, v] { native_PolygonCollider2DComponent_restitution_set(uuid, v); })) {}
+}
+
+static float native_PolygonCollider2DComponent_restitution_threshold_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<PolygonCollider2DComponent>(uuid)) return c->restitution_threshold; return {};
+}
+
+static void native_PolygonCollider2DComponent_restitution_threshold_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<PolygonCollider2DComponent>(uuid)) c->restitution_threshold = v; else if (TryBufferComponentWrite([uuid, v] { native_PolygonCollider2DComponent_restitution_threshold_set(uuid, v); })) {}
 }
 
 static void native_FoliageRendererInstance_position_get(uint64_t uuid, float* x, float* y, float* z) {
@@ -613,124 +805,340 @@ static void native_HierarchyComponent_child_count_set(uint64_t uuid, int v) {
     if (auto* c = TryGetComponent<HierarchyComponent>(uuid)) c->child_count = v; else if (TryBufferComponentWrite([uuid, v] { native_HierarchyComponent_child_count_set(uuid, v); })) {}
 }
 
-static uint64_t native_DistanceJoint2dComponent_target_entity_get(uint64_t uuid) {
-    if (auto* c = TryGetComponent<DistanceJoint2dComponent>(uuid)) return (uint64_t)c->target_entity; return 0;
+static uint64_t native_DistanceJoint2DComponent_target_entity_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<DistanceJoint2DComponent>(uuid)) return (uint64_t)c->target_entity; return 0;
 }
 
-static void native_DistanceJoint2dComponent_target_entity_set(uint64_t uuid, uint64_t v) {
-    if (auto* c = TryGetComponent<DistanceJoint2dComponent>(uuid)) c->target_entity = UUID(v); else if (TryBufferComponentWrite([uuid, v] { native_DistanceJoint2dComponent_target_entity_set(uuid, v); })) {}
+static void native_DistanceJoint2DComponent_target_entity_set(uint64_t uuid, uint64_t v) {
+    if (auto* c = TryGetComponent<DistanceJoint2DComponent>(uuid)) c->target_entity = UUID(v); else if (TryBufferComponentWrite([uuid, v] { native_DistanceJoint2DComponent_target_entity_set(uuid, v); })) {}
 }
 
-static void native_DistanceJoint2dComponent_local_anchor_a_get(uint64_t uuid, float* x, float* y) {
-    if (x) *x = 0; if (y) *y = 0; if (auto* c = TryGetComponent<DistanceJoint2dComponent>(uuid)) { auto v = c->local_anchor_a; if (x) *x = v.x; if (y) *y = v.y; }
+static void native_DistanceJoint2DComponent_local_anchor_a_get(uint64_t uuid, float* x, float* y) {
+    if (x) *x = 0; if (y) *y = 0; if (auto* c = TryGetComponent<DistanceJoint2DComponent>(uuid)) { auto v = c->local_anchor_a; if (x) *x = v.x; if (y) *y = v.y; }
 }
 
-static void native_DistanceJoint2dComponent_local_anchor_a_set(uint64_t uuid, float x, float y) {
-    if (auto* c = TryGetComponent<DistanceJoint2dComponent>(uuid)) c->local_anchor_a = {x, y}; else if (TryBufferComponentWrite([uuid, x, y] { native_DistanceJoint2dComponent_local_anchor_a_set(uuid, x, y); })) {}
+static void native_DistanceJoint2DComponent_local_anchor_a_set(uint64_t uuid, float x, float y) {
+    if (auto* c = TryGetComponent<DistanceJoint2DComponent>(uuid)) c->local_anchor_a = {x, y}; else if (TryBufferComponentWrite([uuid, x, y] { native_DistanceJoint2DComponent_local_anchor_a_set(uuid, x, y); })) {}
 }
 
-static void native_DistanceJoint2dComponent_local_anchor_b_get(uint64_t uuid, float* x, float* y) {
-    if (x) *x = 0; if (y) *y = 0; if (auto* c = TryGetComponent<DistanceJoint2dComponent>(uuid)) { auto v = c->local_anchor_b; if (x) *x = v.x; if (y) *y = v.y; }
+static void native_DistanceJoint2DComponent_local_anchor_b_get(uint64_t uuid, float* x, float* y) {
+    if (x) *x = 0; if (y) *y = 0; if (auto* c = TryGetComponent<DistanceJoint2DComponent>(uuid)) { auto v = c->local_anchor_b; if (x) *x = v.x; if (y) *y = v.y; }
 }
 
-static void native_DistanceJoint2dComponent_local_anchor_b_set(uint64_t uuid, float x, float y) {
-    if (auto* c = TryGetComponent<DistanceJoint2dComponent>(uuid)) c->local_anchor_b = {x, y}; else if (TryBufferComponentWrite([uuid, x, y] { native_DistanceJoint2dComponent_local_anchor_b_set(uuid, x, y); })) {}
+static void native_DistanceJoint2DComponent_local_anchor_b_set(uint64_t uuid, float x, float y) {
+    if (auto* c = TryGetComponent<DistanceJoint2DComponent>(uuid)) c->local_anchor_b = {x, y}; else if (TryBufferComponentWrite([uuid, x, y] { native_DistanceJoint2DComponent_local_anchor_b_set(uuid, x, y); })) {}
 }
 
-static float native_DistanceJoint2dComponent_length_get(uint64_t uuid) {
-    if (auto* c = TryGetComponent<DistanceJoint2dComponent>(uuid)) return c->length; return {};
+static float native_DistanceJoint2DComponent_length_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<DistanceJoint2DComponent>(uuid)) return c->length; return {};
 }
 
-static void native_DistanceJoint2dComponent_length_set(uint64_t uuid, float v) {
-    if (auto* c = TryGetComponent<DistanceJoint2dComponent>(uuid)) c->length = v; else if (TryBufferComponentWrite([uuid, v] { native_DistanceJoint2dComponent_length_set(uuid, v); })) {}
+static void native_DistanceJoint2DComponent_length_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<DistanceJoint2DComponent>(uuid)) c->length = v; else if (TryBufferComponentWrite([uuid, v] { native_DistanceJoint2DComponent_length_set(uuid, v); })) {}
 }
 
-static float native_DistanceJoint2dComponent_frequency_get(uint64_t uuid) {
-    if (auto* c = TryGetComponent<DistanceJoint2dComponent>(uuid)) return c->frequency; return {};
+static float native_DistanceJoint2DComponent_frequency_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<DistanceJoint2DComponent>(uuid)) return c->frequency; return {};
 }
 
-static void native_DistanceJoint2dComponent_frequency_set(uint64_t uuid, float v) {
-    if (auto* c = TryGetComponent<DistanceJoint2dComponent>(uuid)) c->frequency = v; else if (TryBufferComponentWrite([uuid, v] { native_DistanceJoint2dComponent_frequency_set(uuid, v); })) {}
+static void native_DistanceJoint2DComponent_frequency_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<DistanceJoint2DComponent>(uuid)) c->frequency = v; else if (TryBufferComponentWrite([uuid, v] { native_DistanceJoint2DComponent_frequency_set(uuid, v); })) {}
 }
 
-static float native_DistanceJoint2dComponent_damping_ratio_get(uint64_t uuid) {
-    if (auto* c = TryGetComponent<DistanceJoint2dComponent>(uuid)) return c->damping_ratio; return {};
+static float native_DistanceJoint2DComponent_damping_ratio_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<DistanceJoint2DComponent>(uuid)) return c->damping_ratio; return {};
 }
 
-static void native_DistanceJoint2dComponent_damping_ratio_set(uint64_t uuid, float v) {
-    if (auto* c = TryGetComponent<DistanceJoint2dComponent>(uuid)) c->damping_ratio = v; else if (TryBufferComponentWrite([uuid, v] { native_DistanceJoint2dComponent_damping_ratio_set(uuid, v); })) {}
+static void native_DistanceJoint2DComponent_damping_ratio_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<DistanceJoint2DComponent>(uuid)) c->damping_ratio = v; else if (TryBufferComponentWrite([uuid, v] { native_DistanceJoint2DComponent_damping_ratio_set(uuid, v); })) {}
 }
 
-static uint64_t native_RevoluteJoint2dComponent_target_entity_get(uint64_t uuid) {
-    if (auto* c = TryGetComponent<RevoluteJoint2dComponent>(uuid)) return (uint64_t)c->target_entity; return 0;
+static uint64_t native_FixedJoint2DComponent_target_entity_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<FixedJoint2DComponent>(uuid)) return (uint64_t)c->target_entity; return 0;
 }
 
-static void native_RevoluteJoint2dComponent_target_entity_set(uint64_t uuid, uint64_t v) {
-    if (auto* c = TryGetComponent<RevoluteJoint2dComponent>(uuid)) c->target_entity = UUID(v); else if (TryBufferComponentWrite([uuid, v] { native_RevoluteJoint2dComponent_target_entity_set(uuid, v); })) {}
+static void native_FixedJoint2DComponent_target_entity_set(uint64_t uuid, uint64_t v) {
+    if (auto* c = TryGetComponent<FixedJoint2DComponent>(uuid)) c->target_entity = UUID(v); else if (TryBufferComponentWrite([uuid, v] { native_FixedJoint2DComponent_target_entity_set(uuid, v); })) {}
 }
 
-static void native_RevoluteJoint2dComponent_local_anchor_a_get(uint64_t uuid, float* x, float* y) {
-    if (x) *x = 0; if (y) *y = 0; if (auto* c = TryGetComponent<RevoluteJoint2dComponent>(uuid)) { auto v = c->local_anchor_a; if (x) *x = v.x; if (y) *y = v.y; }
+static void native_FixedJoint2DComponent_local_anchor_a_get(uint64_t uuid, float* x, float* y) {
+    if (x) *x = 0; if (y) *y = 0; if (auto* c = TryGetComponent<FixedJoint2DComponent>(uuid)) { auto v = c->local_anchor_a; if (x) *x = v.x; if (y) *y = v.y; }
 }
 
-static void native_RevoluteJoint2dComponent_local_anchor_a_set(uint64_t uuid, float x, float y) {
-    if (auto* c = TryGetComponent<RevoluteJoint2dComponent>(uuid)) c->local_anchor_a = {x, y}; else if (TryBufferComponentWrite([uuid, x, y] { native_RevoluteJoint2dComponent_local_anchor_a_set(uuid, x, y); })) {}
+static void native_FixedJoint2DComponent_local_anchor_a_set(uint64_t uuid, float x, float y) {
+    if (auto* c = TryGetComponent<FixedJoint2DComponent>(uuid)) c->local_anchor_a = {x, y}; else if (TryBufferComponentWrite([uuid, x, y] { native_FixedJoint2DComponent_local_anchor_a_set(uuid, x, y); })) {}
 }
 
-static void native_RevoluteJoint2dComponent_local_anchor_b_get(uint64_t uuid, float* x, float* y) {
-    if (x) *x = 0; if (y) *y = 0; if (auto* c = TryGetComponent<RevoluteJoint2dComponent>(uuid)) { auto v = c->local_anchor_b; if (x) *x = v.x; if (y) *y = v.y; }
+static void native_FixedJoint2DComponent_local_anchor_b_get(uint64_t uuid, float* x, float* y) {
+    if (x) *x = 0; if (y) *y = 0; if (auto* c = TryGetComponent<FixedJoint2DComponent>(uuid)) { auto v = c->local_anchor_b; if (x) *x = v.x; if (y) *y = v.y; }
 }
 
-static void native_RevoluteJoint2dComponent_local_anchor_b_set(uint64_t uuid, float x, float y) {
-    if (auto* c = TryGetComponent<RevoluteJoint2dComponent>(uuid)) c->local_anchor_b = {x, y}; else if (TryBufferComponentWrite([uuid, x, y] { native_RevoluteJoint2dComponent_local_anchor_b_set(uuid, x, y); })) {}
+static void native_FixedJoint2DComponent_local_anchor_b_set(uint64_t uuid, float x, float y) {
+    if (auto* c = TryGetComponent<FixedJoint2DComponent>(uuid)) c->local_anchor_b = {x, y}; else if (TryBufferComponentWrite([uuid, x, y] { native_FixedJoint2DComponent_local_anchor_b_set(uuid, x, y); })) {}
 }
 
-static bool native_RevoluteJoint2dComponent_enable_limit_get(uint64_t uuid) {
-    if (auto* c = TryGetComponent<RevoluteJoint2dComponent>(uuid)) return c->enable_limit; return {};
+static float native_FixedJoint2DComponent_frequency_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<FixedJoint2DComponent>(uuid)) return c->frequency; return {};
 }
 
-static void native_RevoluteJoint2dComponent_enable_limit_set(uint64_t uuid, bool v) {
-    if (auto* c = TryGetComponent<RevoluteJoint2dComponent>(uuid)) c->enable_limit = v; else if (TryBufferComponentWrite([uuid, v] { native_RevoluteJoint2dComponent_enable_limit_set(uuid, v); })) {}
+static void native_FixedJoint2DComponent_frequency_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<FixedJoint2DComponent>(uuid)) c->frequency = v; else if (TryBufferComponentWrite([uuid, v] { native_FixedJoint2DComponent_frequency_set(uuid, v); })) {}
 }
 
-static float native_RevoluteJoint2dComponent_lower_angle_get(uint64_t uuid) {
-    if (auto* c = TryGetComponent<RevoluteJoint2dComponent>(uuid)) return c->lower_angle; return {};
+static float native_FixedJoint2DComponent_damping_ratio_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<FixedJoint2DComponent>(uuid)) return c->damping_ratio; return {};
 }
 
-static void native_RevoluteJoint2dComponent_lower_angle_set(uint64_t uuid, float v) {
-    if (auto* c = TryGetComponent<RevoluteJoint2dComponent>(uuid)) c->lower_angle = v; else if (TryBufferComponentWrite([uuid, v] { native_RevoluteJoint2dComponent_lower_angle_set(uuid, v); })) {}
+static void native_FixedJoint2DComponent_damping_ratio_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<FixedJoint2DComponent>(uuid)) c->damping_ratio = v; else if (TryBufferComponentWrite([uuid, v] { native_FixedJoint2DComponent_damping_ratio_set(uuid, v); })) {}
 }
 
-static float native_RevoluteJoint2dComponent_upper_angle_get(uint64_t uuid) {
-    if (auto* c = TryGetComponent<RevoluteJoint2dComponent>(uuid)) return c->upper_angle; return {};
+static uint64_t native_RevoluteJoint2DComponent_target_entity_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<RevoluteJoint2DComponent>(uuid)) return (uint64_t)c->target_entity; return 0;
 }
 
-static void native_RevoluteJoint2dComponent_upper_angle_set(uint64_t uuid, float v) {
-    if (auto* c = TryGetComponent<RevoluteJoint2dComponent>(uuid)) c->upper_angle = v; else if (TryBufferComponentWrite([uuid, v] { native_RevoluteJoint2dComponent_upper_angle_set(uuid, v); })) {}
+static void native_RevoluteJoint2DComponent_target_entity_set(uint64_t uuid, uint64_t v) {
+    if (auto* c = TryGetComponent<RevoluteJoint2DComponent>(uuid)) c->target_entity = UUID(v); else if (TryBufferComponentWrite([uuid, v] { native_RevoluteJoint2DComponent_target_entity_set(uuid, v); })) {}
 }
 
-static bool native_RevoluteJoint2dComponent_enable_motor_get(uint64_t uuid) {
-    if (auto* c = TryGetComponent<RevoluteJoint2dComponent>(uuid)) return c->enable_motor; return {};
+static void native_RevoluteJoint2DComponent_local_anchor_a_get(uint64_t uuid, float* x, float* y) {
+    if (x) *x = 0; if (y) *y = 0; if (auto* c = TryGetComponent<RevoluteJoint2DComponent>(uuid)) { auto v = c->local_anchor_a; if (x) *x = v.x; if (y) *y = v.y; }
 }
 
-static void native_RevoluteJoint2dComponent_enable_motor_set(uint64_t uuid, bool v) {
-    if (auto* c = TryGetComponent<RevoluteJoint2dComponent>(uuid)) c->enable_motor = v; else if (TryBufferComponentWrite([uuid, v] { native_RevoluteJoint2dComponent_enable_motor_set(uuid, v); })) {}
+static void native_RevoluteJoint2DComponent_local_anchor_a_set(uint64_t uuid, float x, float y) {
+    if (auto* c = TryGetComponent<RevoluteJoint2DComponent>(uuid)) c->local_anchor_a = {x, y}; else if (TryBufferComponentWrite([uuid, x, y] { native_RevoluteJoint2DComponent_local_anchor_a_set(uuid, x, y); })) {}
 }
 
-static float native_RevoluteJoint2dComponent_motor_speed_get(uint64_t uuid) {
-    if (auto* c = TryGetComponent<RevoluteJoint2dComponent>(uuid)) return c->motor_speed; return {};
+static void native_RevoluteJoint2DComponent_local_anchor_b_get(uint64_t uuid, float* x, float* y) {
+    if (x) *x = 0; if (y) *y = 0; if (auto* c = TryGetComponent<RevoluteJoint2DComponent>(uuid)) { auto v = c->local_anchor_b; if (x) *x = v.x; if (y) *y = v.y; }
 }
 
-static void native_RevoluteJoint2dComponent_motor_speed_set(uint64_t uuid, float v) {
-    if (auto* c = TryGetComponent<RevoluteJoint2dComponent>(uuid)) c->motor_speed = v; else if (TryBufferComponentWrite([uuid, v] { native_RevoluteJoint2dComponent_motor_speed_set(uuid, v); })) {}
+static void native_RevoluteJoint2DComponent_local_anchor_b_set(uint64_t uuid, float x, float y) {
+    if (auto* c = TryGetComponent<RevoluteJoint2DComponent>(uuid)) c->local_anchor_b = {x, y}; else if (TryBufferComponentWrite([uuid, x, y] { native_RevoluteJoint2DComponent_local_anchor_b_set(uuid, x, y); })) {}
 }
 
-static float native_RevoluteJoint2dComponent_max_motor_torque_get(uint64_t uuid) {
-    if (auto* c = TryGetComponent<RevoluteJoint2dComponent>(uuid)) return c->max_motor_torque; return {};
+static bool native_RevoluteJoint2DComponent_enable_limit_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<RevoluteJoint2DComponent>(uuid)) return c->enable_limit; return {};
 }
 
-static void native_RevoluteJoint2dComponent_max_motor_torque_set(uint64_t uuid, float v) {
-    if (auto* c = TryGetComponent<RevoluteJoint2dComponent>(uuid)) c->max_motor_torque = v; else if (TryBufferComponentWrite([uuid, v] { native_RevoluteJoint2dComponent_max_motor_torque_set(uuid, v); })) {}
+static void native_RevoluteJoint2DComponent_enable_limit_set(uint64_t uuid, bool v) {
+    if (auto* c = TryGetComponent<RevoluteJoint2DComponent>(uuid)) c->enable_limit = v; else if (TryBufferComponentWrite([uuid, v] { native_RevoluteJoint2DComponent_enable_limit_set(uuid, v); })) {}
+}
+
+static float native_RevoluteJoint2DComponent_lower_angle_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<RevoluteJoint2DComponent>(uuid)) return c->lower_angle; return {};
+}
+
+static void native_RevoluteJoint2DComponent_lower_angle_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<RevoluteJoint2DComponent>(uuid)) c->lower_angle = v; else if (TryBufferComponentWrite([uuid, v] { native_RevoluteJoint2DComponent_lower_angle_set(uuid, v); })) {}
+}
+
+static float native_RevoluteJoint2DComponent_upper_angle_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<RevoluteJoint2DComponent>(uuid)) return c->upper_angle; return {};
+}
+
+static void native_RevoluteJoint2DComponent_upper_angle_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<RevoluteJoint2DComponent>(uuid)) c->upper_angle = v; else if (TryBufferComponentWrite([uuid, v] { native_RevoluteJoint2DComponent_upper_angle_set(uuid, v); })) {}
+}
+
+static bool native_RevoluteJoint2DComponent_enable_motor_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<RevoluteJoint2DComponent>(uuid)) return c->enable_motor; return {};
+}
+
+static void native_RevoluteJoint2DComponent_enable_motor_set(uint64_t uuid, bool v) {
+    if (auto* c = TryGetComponent<RevoluteJoint2DComponent>(uuid)) c->enable_motor = v; else if (TryBufferComponentWrite([uuid, v] { native_RevoluteJoint2DComponent_enable_motor_set(uuid, v); })) {}
+}
+
+static float native_RevoluteJoint2DComponent_motor_speed_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<RevoluteJoint2DComponent>(uuid)) return c->motor_speed; return {};
+}
+
+static void native_RevoluteJoint2DComponent_motor_speed_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<RevoluteJoint2DComponent>(uuid)) c->motor_speed = v; else if (TryBufferComponentWrite([uuid, v] { native_RevoluteJoint2DComponent_motor_speed_set(uuid, v); })) {}
+}
+
+static float native_RevoluteJoint2DComponent_max_motor_torque_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<RevoluteJoint2DComponent>(uuid)) return c->max_motor_torque; return {};
+}
+
+static void native_RevoluteJoint2DComponent_max_motor_torque_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<RevoluteJoint2DComponent>(uuid)) c->max_motor_torque = v; else if (TryBufferComponentWrite([uuid, v] { native_RevoluteJoint2DComponent_max_motor_torque_set(uuid, v); })) {}
+}
+
+static uint64_t native_SliderJoint2DComponent_target_entity_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<SliderJoint2DComponent>(uuid)) return (uint64_t)c->target_entity; return 0;
+}
+
+static void native_SliderJoint2DComponent_target_entity_set(uint64_t uuid, uint64_t v) {
+    if (auto* c = TryGetComponent<SliderJoint2DComponent>(uuid)) c->target_entity = UUID(v); else if (TryBufferComponentWrite([uuid, v] { native_SliderJoint2DComponent_target_entity_set(uuid, v); })) {}
+}
+
+static void native_SliderJoint2DComponent_local_anchor_a_get(uint64_t uuid, float* x, float* y) {
+    if (x) *x = 0; if (y) *y = 0; if (auto* c = TryGetComponent<SliderJoint2DComponent>(uuid)) { auto v = c->local_anchor_a; if (x) *x = v.x; if (y) *y = v.y; }
+}
+
+static void native_SliderJoint2DComponent_local_anchor_a_set(uint64_t uuid, float x, float y) {
+    if (auto* c = TryGetComponent<SliderJoint2DComponent>(uuid)) c->local_anchor_a = {x, y}; else if (TryBufferComponentWrite([uuid, x, y] { native_SliderJoint2DComponent_local_anchor_a_set(uuid, x, y); })) {}
+}
+
+static void native_SliderJoint2DComponent_local_anchor_b_get(uint64_t uuid, float* x, float* y) {
+    if (x) *x = 0; if (y) *y = 0; if (auto* c = TryGetComponent<SliderJoint2DComponent>(uuid)) { auto v = c->local_anchor_b; if (x) *x = v.x; if (y) *y = v.y; }
+}
+
+static void native_SliderJoint2DComponent_local_anchor_b_set(uint64_t uuid, float x, float y) {
+    if (auto* c = TryGetComponent<SliderJoint2DComponent>(uuid)) c->local_anchor_b = {x, y}; else if (TryBufferComponentWrite([uuid, x, y] { native_SliderJoint2DComponent_local_anchor_b_set(uuid, x, y); })) {}
+}
+
+static void native_SliderJoint2DComponent_axis_get(uint64_t uuid, float* x, float* y) {
+    if (x) *x = 0; if (y) *y = 0; if (auto* c = TryGetComponent<SliderJoint2DComponent>(uuid)) { auto v = c->axis; if (x) *x = v.x; if (y) *y = v.y; }
+}
+
+static void native_SliderJoint2DComponent_axis_set(uint64_t uuid, float x, float y) {
+    if (auto* c = TryGetComponent<SliderJoint2DComponent>(uuid)) c->axis = {x, y}; else if (TryBufferComponentWrite([uuid, x, y] { native_SliderJoint2DComponent_axis_set(uuid, x, y); })) {}
+}
+
+static bool native_SliderJoint2DComponent_enable_limit_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<SliderJoint2DComponent>(uuid)) return c->enable_limit; return {};
+}
+
+static void native_SliderJoint2DComponent_enable_limit_set(uint64_t uuid, bool v) {
+    if (auto* c = TryGetComponent<SliderJoint2DComponent>(uuid)) c->enable_limit = v; else if (TryBufferComponentWrite([uuid, v] { native_SliderJoint2DComponent_enable_limit_set(uuid, v); })) {}
+}
+
+static float native_SliderJoint2DComponent_lower_translation_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<SliderJoint2DComponent>(uuid)) return c->lower_translation; return {};
+}
+
+static void native_SliderJoint2DComponent_lower_translation_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<SliderJoint2DComponent>(uuid)) c->lower_translation = v; else if (TryBufferComponentWrite([uuid, v] { native_SliderJoint2DComponent_lower_translation_set(uuid, v); })) {}
+}
+
+static float native_SliderJoint2DComponent_upper_translation_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<SliderJoint2DComponent>(uuid)) return c->upper_translation; return {};
+}
+
+static void native_SliderJoint2DComponent_upper_translation_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<SliderJoint2DComponent>(uuid)) c->upper_translation = v; else if (TryBufferComponentWrite([uuid, v] { native_SliderJoint2DComponent_upper_translation_set(uuid, v); })) {}
+}
+
+static bool native_SliderJoint2DComponent_enable_motor_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<SliderJoint2DComponent>(uuid)) return c->enable_motor; return {};
+}
+
+static void native_SliderJoint2DComponent_enable_motor_set(uint64_t uuid, bool v) {
+    if (auto* c = TryGetComponent<SliderJoint2DComponent>(uuid)) c->enable_motor = v; else if (TryBufferComponentWrite([uuid, v] { native_SliderJoint2DComponent_enable_motor_set(uuid, v); })) {}
+}
+
+static float native_SliderJoint2DComponent_motor_speed_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<SliderJoint2DComponent>(uuid)) return c->motor_speed; return {};
+}
+
+static void native_SliderJoint2DComponent_motor_speed_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<SliderJoint2DComponent>(uuid)) c->motor_speed = v; else if (TryBufferComponentWrite([uuid, v] { native_SliderJoint2DComponent_motor_speed_set(uuid, v); })) {}
+}
+
+static float native_SliderJoint2DComponent_max_motor_force_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<SliderJoint2DComponent>(uuid)) return c->max_motor_force; return {};
+}
+
+static void native_SliderJoint2DComponent_max_motor_force_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<SliderJoint2DComponent>(uuid)) c->max_motor_force = v; else if (TryBufferComponentWrite([uuid, v] { native_SliderJoint2DComponent_max_motor_force_set(uuid, v); })) {}
+}
+
+static uint64_t native_WheelJoint2DComponent_target_entity_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<WheelJoint2DComponent>(uuid)) return (uint64_t)c->target_entity; return 0;
+}
+
+static void native_WheelJoint2DComponent_target_entity_set(uint64_t uuid, uint64_t v) {
+    if (auto* c = TryGetComponent<WheelJoint2DComponent>(uuid)) c->target_entity = UUID(v); else if (TryBufferComponentWrite([uuid, v] { native_WheelJoint2DComponent_target_entity_set(uuid, v); })) {}
+}
+
+static void native_WheelJoint2DComponent_local_anchor_a_get(uint64_t uuid, float* x, float* y) {
+    if (x) *x = 0; if (y) *y = 0; if (auto* c = TryGetComponent<WheelJoint2DComponent>(uuid)) { auto v = c->local_anchor_a; if (x) *x = v.x; if (y) *y = v.y; }
+}
+
+static void native_WheelJoint2DComponent_local_anchor_a_set(uint64_t uuid, float x, float y) {
+    if (auto* c = TryGetComponent<WheelJoint2DComponent>(uuid)) c->local_anchor_a = {x, y}; else if (TryBufferComponentWrite([uuid, x, y] { native_WheelJoint2DComponent_local_anchor_a_set(uuid, x, y); })) {}
+}
+
+static void native_WheelJoint2DComponent_local_anchor_b_get(uint64_t uuid, float* x, float* y) {
+    if (x) *x = 0; if (y) *y = 0; if (auto* c = TryGetComponent<WheelJoint2DComponent>(uuid)) { auto v = c->local_anchor_b; if (x) *x = v.x; if (y) *y = v.y; }
+}
+
+static void native_WheelJoint2DComponent_local_anchor_b_set(uint64_t uuid, float x, float y) {
+    if (auto* c = TryGetComponent<WheelJoint2DComponent>(uuid)) c->local_anchor_b = {x, y}; else if (TryBufferComponentWrite([uuid, x, y] { native_WheelJoint2DComponent_local_anchor_b_set(uuid, x, y); })) {}
+}
+
+static void native_WheelJoint2DComponent_axis_get(uint64_t uuid, float* x, float* y) {
+    if (x) *x = 0; if (y) *y = 0; if (auto* c = TryGetComponent<WheelJoint2DComponent>(uuid)) { auto v = c->axis; if (x) *x = v.x; if (y) *y = v.y; }
+}
+
+static void native_WheelJoint2DComponent_axis_set(uint64_t uuid, float x, float y) {
+    if (auto* c = TryGetComponent<WheelJoint2DComponent>(uuid)) c->axis = {x, y}; else if (TryBufferComponentWrite([uuid, x, y] { native_WheelJoint2DComponent_axis_set(uuid, x, y); })) {}
+}
+
+static float native_WheelJoint2DComponent_frequency_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<WheelJoint2DComponent>(uuid)) return c->frequency; return {};
+}
+
+static void native_WheelJoint2DComponent_frequency_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<WheelJoint2DComponent>(uuid)) c->frequency = v; else if (TryBufferComponentWrite([uuid, v] { native_WheelJoint2DComponent_frequency_set(uuid, v); })) {}
+}
+
+static float native_WheelJoint2DComponent_damping_ratio_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<WheelJoint2DComponent>(uuid)) return c->damping_ratio; return {};
+}
+
+static void native_WheelJoint2DComponent_damping_ratio_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<WheelJoint2DComponent>(uuid)) c->damping_ratio = v; else if (TryBufferComponentWrite([uuid, v] { native_WheelJoint2DComponent_damping_ratio_set(uuid, v); })) {}
+}
+
+static bool native_WheelJoint2DComponent_enable_limit_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<WheelJoint2DComponent>(uuid)) return c->enable_limit; return {};
+}
+
+static void native_WheelJoint2DComponent_enable_limit_set(uint64_t uuid, bool v) {
+    if (auto* c = TryGetComponent<WheelJoint2DComponent>(uuid)) c->enable_limit = v; else if (TryBufferComponentWrite([uuid, v] { native_WheelJoint2DComponent_enable_limit_set(uuid, v); })) {}
+}
+
+static float native_WheelJoint2DComponent_lower_translation_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<WheelJoint2DComponent>(uuid)) return c->lower_translation; return {};
+}
+
+static void native_WheelJoint2DComponent_lower_translation_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<WheelJoint2DComponent>(uuid)) c->lower_translation = v; else if (TryBufferComponentWrite([uuid, v] { native_WheelJoint2DComponent_lower_translation_set(uuid, v); })) {}
+}
+
+static float native_WheelJoint2DComponent_upper_translation_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<WheelJoint2DComponent>(uuid)) return c->upper_translation; return {};
+}
+
+static void native_WheelJoint2DComponent_upper_translation_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<WheelJoint2DComponent>(uuid)) c->upper_translation = v; else if (TryBufferComponentWrite([uuid, v] { native_WheelJoint2DComponent_upper_translation_set(uuid, v); })) {}
+}
+
+static bool native_WheelJoint2DComponent_enable_motor_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<WheelJoint2DComponent>(uuid)) return c->enable_motor; return {};
+}
+
+static void native_WheelJoint2DComponent_enable_motor_set(uint64_t uuid, bool v) {
+    if (auto* c = TryGetComponent<WheelJoint2DComponent>(uuid)) c->enable_motor = v; else if (TryBufferComponentWrite([uuid, v] { native_WheelJoint2DComponent_enable_motor_set(uuid, v); })) {}
+}
+
+static float native_WheelJoint2DComponent_motor_speed_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<WheelJoint2DComponent>(uuid)) return c->motor_speed; return {};
+}
+
+static void native_WheelJoint2DComponent_motor_speed_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<WheelJoint2DComponent>(uuid)) c->motor_speed = v; else if (TryBufferComponentWrite([uuid, v] { native_WheelJoint2DComponent_motor_speed_set(uuid, v); })) {}
+}
+
+static float native_WheelJoint2DComponent_max_motor_torque_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<WheelJoint2DComponent>(uuid)) return c->max_motor_torque; return {};
+}
+
+static void native_WheelJoint2DComponent_max_motor_torque_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<WheelJoint2DComponent>(uuid)) c->max_motor_torque = v; else if (TryBufferComponentWrite([uuid, v] { native_WheelJoint2DComponent_max_motor_torque_set(uuid, v); })) {}
 }
 
 static void native_DirectionalLightComponent_color_get(uint64_t uuid, float* r, float* g, float* b, float* a) {
@@ -982,20 +1390,36 @@ static void native_RectRendererComponent_thickness_set(uint64_t uuid, float v) {
     if (auto* c = TryGetComponent<RectRendererComponent>(uuid)) c->thickness = v; else if (TryBufferComponentWrite([uuid, v] { native_RectRendererComponent_thickness_set(uuid, v); })) {}
 }
 
-static float native_Rigidbody2dComponent_gravity_scale_get(uint64_t uuid) {
-    if (auto* c = TryGetComponent<Rigidbody2dComponent>(uuid)) return c->gravity_scale; return {};
+static float native_Rigidbody2DComponent_gravity_scale_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<Rigidbody2DComponent>(uuid)) return c->gravity_scale; return {};
 }
 
-static void native_Rigidbody2dComponent_gravity_scale_set(uint64_t uuid, float v) {
-    if (auto* c = TryGetComponent<Rigidbody2dComponent>(uuid)) c->gravity_scale = v; else if (TryBufferComponentWrite([uuid, v] { native_Rigidbody2dComponent_gravity_scale_set(uuid, v); })) {}
+static void native_Rigidbody2DComponent_gravity_scale_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<Rigidbody2DComponent>(uuid)) c->gravity_scale = v; else if (TryBufferComponentWrite([uuid, v] { native_Rigidbody2DComponent_gravity_scale_set(uuid, v); })) {}
 }
 
-static bool native_Rigidbody2dComponent_fixed_rotation_get(uint64_t uuid) {
-    if (auto* c = TryGetComponent<Rigidbody2dComponent>(uuid)) return c->fixed_rotation; return {};
+static float native_Rigidbody2DComponent_linear_drag_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<Rigidbody2DComponent>(uuid)) return c->linear_drag; return {};
 }
 
-static void native_Rigidbody2dComponent_fixed_rotation_set(uint64_t uuid, bool v) {
-    if (auto* c = TryGetComponent<Rigidbody2dComponent>(uuid)) c->fixed_rotation = v; else if (TryBufferComponentWrite([uuid, v] { native_Rigidbody2dComponent_fixed_rotation_set(uuid, v); })) {}
+static void native_Rigidbody2DComponent_linear_drag_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<Rigidbody2DComponent>(uuid)) c->linear_drag = v; else if (TryBufferComponentWrite([uuid, v] { native_Rigidbody2DComponent_linear_drag_set(uuid, v); })) {}
+}
+
+static float native_Rigidbody2DComponent_angular_drag_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<Rigidbody2DComponent>(uuid)) return c->angular_drag; return {};
+}
+
+static void native_Rigidbody2DComponent_angular_drag_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<Rigidbody2DComponent>(uuid)) c->angular_drag = v; else if (TryBufferComponentWrite([uuid, v] { native_Rigidbody2DComponent_angular_drag_set(uuid, v); })) {}
+}
+
+static bool native_Rigidbody2DComponent_fixed_rotation_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<Rigidbody2DComponent>(uuid)) return c->fixed_rotation; return {};
+}
+
+static void native_Rigidbody2DComponent_fixed_rotation_set(uint64_t uuid, bool v) {
+    if (auto* c = TryGetComponent<Rigidbody2DComponent>(uuid)) c->fixed_rotation = v; else if (TryBufferComponentWrite([uuid, v] { native_Rigidbody2DComponent_fixed_rotation_set(uuid, v); })) {}
 }
 
 static float native_RigidbodyComponent_gravity_scale_get(uint64_t uuid) {
