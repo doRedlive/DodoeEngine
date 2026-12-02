@@ -10,7 +10,7 @@
 #include "InspectorWidgets.h"
 #include "ui/shell/FramelessChrome.h"
 
-#include "runtime/core/project/tag_manager.h"
+#include "runtime/function/tag/tag_manager.h"
 
 #include <QCheckBox>
 #include <QColor>
@@ -805,7 +805,7 @@ void EditorJsonWidget::buildField(QFormLayout* form, const String& key, const St
             combo->setObjectName(QStringLiteral("inspectorTagField"));
             combo->setEditable(true);
             const QString current = ToQString(value.get<String>());
-            for (const dodoe::String& tag : dodoe::TagManager::Self().Tags()) {
+            for (const dodoe::String& tag : dodoe::TagManager::Self().getTags()) {
                 combo->addItem(ToQString(tag));
             }
             if (combo->findText(current) < 0) combo->addItem(current);

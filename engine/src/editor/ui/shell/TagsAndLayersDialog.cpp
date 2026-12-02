@@ -2,8 +2,8 @@
 
 #include "TagsAndLayersDialog.h"
 
-#include "runtime/core/project/tag_manager.h"
 #include "runtime/core/log/log_system.h"
+#include "runtime/function/tag/tag_manager.h"
 #include "ui/common/QtStringInterop.h"
 
 #include <QDialogButtonBox>
@@ -20,7 +20,7 @@ namespace cakery {
 
     namespace {
         QString layerDisplayName(std::size_t index) {
-            const dodoe::String& name = dodoe::TagManager::Self().LayerName(index);
+            const dodoe::String& name = dodoe::TagManager::Self().getLayerName(index);
             return name.empty() ? QObject::tr("Layer %1").arg(static_cast<int>(index)) : ToQString(name);
         }
     }
@@ -42,7 +42,7 @@ namespace cakery {
         auto* tagsLayout = new QHBoxLayout(tagsRow);
         tagsLayout->setContentsMargins(0, 0, 0, 0);
         m_tagList = new QListWidget(tagsRow);
-        for (const dodoe::String& tag : tag_manager.Tags()) {
+        for (const dodoe::String& tag : tag_manager.getTags()) {
             m_tagList->addItem(ToQString(tag));
         }
         tagsLayout->addWidget(m_tagList, 1);
@@ -111,16 +111,16 @@ namespace cakery {
         auto& tag_manager = dodoe::TagManager::Self();
 
         for (std::size_t i = 0; i < dodoe::TagManager::LayerCount; ++i) {
-            tag_manager.SetLayerName(i, ToDodoeString(m_nameEdits[i]->text().trimmed()));
+            tag_manager.setLayerName(i, ToDodoeString(m_nameEdits[i]->text().trimmed()));
         }
 
         dodoe::DynamicArray<dodoe::String> tags{};
         for (int i = 0; i < m_tagList->count(); ++i) {
             tags.push_back(ToDodoeString(m_tagList->item(i)->text()));
         }
-        tag_manager.SetTags(std::move(tags));
+        tag_manager.setTags(std::move(tags));
 
-        if (!tag_manager.Save()) {
+        if (!tag_manager.save()) {
             DO_ERROR("TagsAndLayersDialog: failed to save project settings");
         }
         QDialog::accept();

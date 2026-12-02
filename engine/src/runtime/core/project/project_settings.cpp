@@ -15,7 +15,7 @@ namespace dodoe {
         m_document = Json::object();
     }
 
-    void ProjectSettings::Load(const FsPath& project_directory) {
+    void ProjectSettings::load(const FsPath& project_directory) {
         m_file_path = project_directory / "ProjectSettings" / "ProjectSettings.json";
         m_document = Json::object();
 
@@ -39,7 +39,7 @@ namespace dodoe {
         }
     }
 
-    bool ProjectSettings::Save() {
+    bool ProjectSettings::save() {
         if (m_file_path.empty()) {
             DO_ERROR("ProjectSettings::Save called before Load");
             return false;
@@ -57,7 +57,7 @@ namespace dodoe {
         return true;
     }
 
-    Json& ProjectSettings::Section(const String& name) {
+    Json& ProjectSettings::getSection(const String& name) {
         Json& section = m_document[name];
         if (!section.is_object()) {
             section = Json::object();

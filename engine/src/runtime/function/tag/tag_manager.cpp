@@ -2,9 +2,8 @@
 
 #include "tag_manager.h"
 
-#include "project_settings.h"
+#include "runtime/core/project/project_settings.h"
 
-#include <algorithm>
 
 namespace dodoe {
 
@@ -24,7 +23,7 @@ namespace dodoe {
     }
 
     TagManager::TagManager() {
-        for (std::size_t i = 0; i < LayerCount; ++i) {
+        for (Size_t i = 0; i < LayerCount; ++i) {
             m_layers[i] = (i < kDefaultLayers.size()) ? String{kDefaultLayers[i]} : String{};
         }
         for (const char* tag : kDefaultTags) {
@@ -32,8 +31,8 @@ namespace dodoe {
         }
     }
 
-    void TagManager::Load() {
-        for (std::size_t i = 0; i < LayerCount; ++i) {
+    void TagManager::load() {
+        for (Size_t i = 0; i < LayerCount; ++i) {
             m_layers[i] = (i < kDefaultLayers.size()) ? String{kDefaultLayers[i]} : String{};
         }
         m_tags.clear();
@@ -41,7 +40,7 @@ namespace dodoe {
             m_tags.push_back(String{tag});
         }
 
-        const Json& section = ProjectSettings::Self().Section("TagManager");
+        const Json& section = ProjectSettings::Self().getSection("TagManager");
 
         if (section.contains("layers") && section["layers"].is_array()) {
             const auto& layers = section["layers"];
@@ -63,8 +62,8 @@ namespace dodoe {
         }
     }
 
-    bool TagManager::Save() {
-        Json& section = ProjectSettings::Self().Section("TagManager");
+    bool TagManager::save() {
+        Json& section = ProjectSettings::Self().getSection("TagManager");
 
         Json layers = Json::array();
         for (const auto& layer : m_layers) {
@@ -78,17 +77,17 @@ namespace dodoe {
         }
         section["tags"] = tags;
 
-        return ProjectSettings::Self().Save();
+        return ProjectSettings::Self().save();
     }
 
-    void TagManager::SetLayerName(std::size_t index, const String& name) {
+    void TagManager::setLayerName(Size_t index, const String& name) {
         if (index >= LayerCount) {
             return;
         }
         m_layers[index] = name;
     }
 
-    void TagManager::SetTags(DynamicArray<String> tags) {
+    void TagManager::setTags(DynamicArray<String> tags) {
         m_tags = std::move(tags);
     }
 
