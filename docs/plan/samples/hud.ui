@@ -1,0 +1,211 @@
+{
+  "$schema": "dodoe.ui/1",
+  "version": 1,
+  "name": "HUD",
+  "canvas": {
+    "mode": "ScreenSpaceOverlay",
+    "referenceResolution": [1920, 1080],
+    "scaleMode": "ScaleWithScreenSize",
+    "matchWidthOrHeight": 0.5,
+    "sortingOrder": 100,
+    "pixelPerfect": false,
+    "safeArea": true
+  },
+  "theme": "Assets/UI/Themes/dark.uitheme",
+  "styles": [
+    "Assets/UI/Styles/common.uis",
+    "Assets/UI/Styles/hud.uis"
+  ],
+  "fonts": {
+    "default": "Assets/UI/Fonts/NotoSansSC.ttf"
+  },
+  "viewModel": "Game.UI.HudViewModel",
+  "localization": {
+    "table": "Assets/UI/Localization/hud.csv",
+    "defaultLanguage": "zh_CN"
+  },
+  "templates": {
+    "IconButton": {
+      "type": "Button",
+      "classes": ["icon-button"],
+      "layout": {
+        "width": 48,
+        "height": 48
+      }
+    }
+  },
+  "root": {
+    "type": "Panel",
+    "id": "hud",
+    "name": "HUD Root",
+    "classes": ["hud-root"],
+    "layout": {
+      "anchor": [0, 0, 1, 1]
+    },
+    "children": [
+      {
+        "type": "Panel",
+        "id": "playerCard",
+        "name": "Player Card",
+        "classes": ["card"],
+        "layout": {
+          "position": "absolute",
+          "left": 24,
+          "top": 24,
+          "width": 300
+        },
+        "children": [
+          {
+            "type": "Image",
+            "id": "avatar",
+            "name": "Avatar",
+            "classes": ["avatar"],
+            "layout": {
+              "width": 64,
+              "height": 64
+            },
+            "props": {
+              "texture": "Assets/UI/Art/avatar_player.png",
+              "preserveAspect": true
+            }
+          },
+          {
+            "type": "Panel",
+            "id": "playerInfo",
+            "layout": {
+              "flexGrow": 1,
+              "flexDirection": "column",
+              "gap": 6,
+              "padding": [0, 2, 0, 2]
+            },
+            "children": [
+              {
+                "type": "Label",
+                "id": "playerName",
+                "name": "Player Name",
+                "props": {
+                  "text": { "loc": "hud.player_name" },
+                  "fontSize": 20
+                }
+              },
+              {
+                "type": "ProgressBar",
+                "id": "hpBar",
+                "name": "Health Bar",
+                "classes": ["stat-bar", "hp"],
+                "layout": {
+                  "height": 12
+                },
+                "props": {
+                  "min": 0,
+                  "max": 100,
+                  "value": 100
+                },
+                "bindings": {
+                  "value": "Health",
+                  "max": "MaxHealth"
+                }
+              },
+              {
+                "type": "Label",
+                "id": "hpText",
+                "name": "Health Text",
+                "classes": ["caption"],
+                "props": {
+                  "text": "100 / 100",
+                  "fontSize": 14
+                },
+                "bindings": {
+                  "text": "HealthText"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "Button",
+        "id": "pauseButton",
+        "name": "Pause",
+        "template": "IconButton",
+        "layout": {
+          "position": "absolute",
+          "right": 24,
+          "top": 24
+        },
+        "props": {
+          "icon": "Assets/UI/Icons/pause.png",
+          "text": { "loc": "hud.pause" }
+        },
+        "bindings": {
+          "visible": "CanPause"
+        },
+        "events": {
+          "click": "OnPauseClicked"
+        }
+      },
+      {
+        "type": "Panel",
+        "id": "ammoPanel",
+        "name": "Ammo",
+        "classes": ["card", "ammo-panel"],
+        "layout": {
+          "position": "absolute",
+          "right": 24,
+          "bottom": 24,
+          "flexDirection": "row",
+          "alignItems": "center",
+          "gap": 8
+        },
+        "children": [
+          {
+            "type": "Image",
+            "id": "ammoIcon",
+            "layout": {
+              "width": 28,
+              "height": 28
+            },
+            "props": {
+              "texture": "Assets/UI/Icons/ammo.png",
+              "preserveAspect": true
+            }
+          },
+          {
+            "type": "Label",
+            "id": "ammoText",
+            "name": "Ammo Text",
+            "props": {
+              "text": "30 / 120",
+              "fontSize": 22
+            },
+            "bindings": {
+              "text": "AmmoText"
+            }
+          }
+        ]
+      },
+      {
+        "type": "Label",
+        "id": "interactPrompt",
+        "name": "Interact Prompt",
+        "classes": ["prompt"],
+        "layout": {
+          "position": "absolute",
+          "left": 0,
+          "right": 0,
+          "bottom": 160,
+          "height": 40,
+          "justifyContent": "center",
+          "alignItems": "center"
+        },
+        "props": {
+          "text": { "loc": "hud.interact" },
+          "fontSize": 18
+        },
+        "bindings": {
+          "visible": "ShowInteractPrompt"
+        }
+      }
+    ]
+  }
+}

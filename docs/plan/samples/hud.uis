@@ -1,0 +1,99 @@
+.hud-root {
+  background-color: transparent;
+  pointer-events: none;
+}
+
+.card {
+  background-color: #21222c;
+  border-width: 1px;
+  border-color: #3a3d4d;
+  border-radius: 8px;
+  padding: 12px;
+  flex-direction: row;
+  gap: 12px;
+  pointer-events: auto;
+}
+
+.avatar {
+  border-radius: 6px;
+  background-color: #191a21;
+}
+
+Label {
+  color: #f8f8f2;
+  font-family: default;
+  font-size: 16px;
+  white-space: normal;
+}
+
+Label.caption {
+  color: #a0a4b8;
+  font-size: 14px;
+}
+
+ProgressBar {
+  background-color: #191a21;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+ProgressBar > .fill {
+  background-color: #4fbf8b;
+  border-radius: 6px;
+}
+
+.stat-bar.hp > .fill {
+  background-color: #4fbf8b;
+}
+
+.stat-bar.mana > .fill {
+  background-color: #6aa7f0;
+}
+
+.icon-button {
+  background-color: #2d2f3a;
+  border-radius: 8px;
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-button:hover {
+  background-color: #3b3e4d;
+}
+
+.icon-button:pressed {
+  background-color: #24252e;
+  transform: scale(0.96);
+}
+
+.icon-button:disabled {
+  opacity: 0.4;
+}
+
+#pauseButton {
+  width: 48px;
+  height: 48px;
+}
+
+.ammo-panel {
+  padding: 8px 12px;
+  gap: 8px;
+}
+
+#ammoText {
+  font-size: 22px;
+  font-weight: 700;
+  color: #f0c36a;
+}
+
+.prompt {
+  color: #c4ccd8;
+  background-color: #191a21cc;
+  border-radius: 6px;
+  padding: 6px 16px;
+}
+
+.prompt:disabled {
+  opacity: 0;
+}
