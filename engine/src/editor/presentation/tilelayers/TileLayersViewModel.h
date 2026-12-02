@@ -38,6 +38,7 @@ public:
 private:
     EditorSession& m_session;
     TileLayersSnapshot m_snapshot;
+    Json m_queryState;
     ScopedConnection m_selectionSubscription;
     ScopedConnection m_documentSubscription;
     ScopedConnection m_tileModeSubscription;

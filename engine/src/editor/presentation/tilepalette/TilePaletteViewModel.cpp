@@ -100,12 +100,14 @@ FsPath TilePaletteViewModel::resolveImagePath(const String& url) const
 
 void TilePaletteViewModel::refresh()
 {
-    Json state;
-    if (m_session.queryTilemapState(String(), state)) {
-        m_state = std::move(state);
-    } else {
-        m_state = Json();
+    Json next;
+    if (!m_session.queryTilemapState(String(), next)) {
+        next = Json();
     }
+    if (next == m_state) {
+        return;
+    }
+    m_state = std::move(next);
     notifyChanged();
 }
 

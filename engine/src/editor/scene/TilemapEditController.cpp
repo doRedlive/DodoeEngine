@@ -415,7 +415,11 @@ void TilemapEditController::emitEditMode(bool active)
         m_paint->setActiveTilemap(UUID(0));
         m_paint->setActiveLayer(UUID(0));
         m_paint->clearHover();
+        if (!m_editModeActive) {
+            return;
+        }
     }
+    m_editModeActive = active;
     publish(BackendEventMessage{"tilemap_edit_mode", active ? "1" : "0"});
 }
 

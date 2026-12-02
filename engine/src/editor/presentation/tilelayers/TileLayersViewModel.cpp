@@ -22,15 +22,24 @@ TileLayersViewModel::TileLayersViewModel(EditorSession& session)
 
 void TileLayersViewModel::refresh()
 {
-    TileLayersSnapshot next;
     Json state;
-    next.valid = m_session.queryTilemapState(String(), state);
+    const bool valid = m_session.queryTilemapState(String(), state);
+    if (!valid) {
+        state = Json();
+    }
+    if (state == m_queryState) {
+        return;
+    }
+    m_queryState = std::move(state);
+
+    TileLayersSnapshot next;
+    next.valid = valid;
     if (next.valid) {
-        next.activeLayer = state.contains("active_layer")
-            ? state["active_layer"].get<UInt64>()
+        next.activeLayer = m_queryState.contains("active_layer")
+            ? m_queryState["active_layer"].get<UInt64>()
             : 0;
-        if (state.contains("layers") && state["layers"].is_array()) {
-            for (const auto& entry : state["layers"]) {
+        if (m_queryState.contains("layers") && m_queryState["layers"].is_array()) {
+            for (const auto& entry : m_queryState["layers"]) {
                 TileLayerRow row;
                 row.uuid = entry.value("uuid", UInt64(0));
                 row.name = entry.value("name", String());

@@ -79,6 +79,7 @@ private:
     std::function<dodoe::Scene*()> m_sceneProvider;
     std::function<void(const BackendEventMessage&)> m_publisher;
     EditorCamera* m_camera = nullptr;
+    bool m_editModeActive = false;
 };
 
 } // namespace cakery

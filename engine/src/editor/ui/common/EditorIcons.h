@@ -17,9 +17,14 @@ namespace cakery {
 
 inline QIcon editorIcon(const QString& fileName)
 {
+    static QHash<QString, QIcon> cache;
+    const auto cached = cache.constFind(fileName);
+    if (cached != cache.constEnd()) return cached.value();
     const QString path = QDir(QApplication::applicationDirPath())
         .filePath(QStringLiteral("resources/pictures/Icons/") + fileName);
-    return QIcon(path);
+    const QIcon icon(path);
+    cache.insert(fileName, icon);
+    return icon;
 }
 
 inline QString editorThemeName()
