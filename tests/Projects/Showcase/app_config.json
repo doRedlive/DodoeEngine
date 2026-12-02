@@ -8,7 +8,7 @@
         "api": 3,
         "culling_path": 0,
         "enable_async_compute": false,
-        "enable_baseline_renderer": false,
+        "enable_baseline_renderer": true,
         "enable_bindless": false,
         "enable_gpu_driven": false,
         "enable_single_thread": true,

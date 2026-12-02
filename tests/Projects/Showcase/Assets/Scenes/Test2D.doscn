@@ -13,7 +13,7 @@
                     "m_type_name": "TagComponent"
                 },
                 {
-                    "m_component": "{\"position\":[11.236024856567383,6.402263641357422,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
+                    "m_component": "{\"position\":[12.757164001464844,1.2937297821044922,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
                     "m_type_name": "TransformComponent"
                 },
                 {
@@ -41,7 +41,7 @@
                     "m_type_name": "TagComponent"
                 },
                 {
-                    "m_component": "{\"position\":[0.0,0.0,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
+                    "m_component": "{\"position\":[-0.8445525169372559,-3.8352770805358887,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
                     "m_type_name": "TransformComponent"
                 },
                 {
@@ -77,7 +77,7 @@
                     "m_type_name": "ActiveComponent"
                 },
                 {
-                    "m_component": "{\"aspect_ratio\":1.7777777777777777,\"background\":[0.6980392336845398,0.686274528503418,1.0,1.0],\"far_plane\":1000.0,\"fov\":60.0,\"near_plane\":0.01,\"type\":2,\"zoom\":1.0}",
+                    "m_component": "{\"aspect_ratio\":1.7777777777777777,\"background\":[0.239215686917305,0.239215686917305,0.239215686917305,1.0],\"far_plane\":1000.0,\"fov\":60.0,\"near_plane\":0.01,\"type\":2,\"zoom\":1.0}",
                     "m_type_name": "CameraComponent"
                 }
             ],
@@ -97,7 +97,7 @@
                     "m_type_name": "TagComponent"
                 },
                 {
-                    "m_component": "{\"position\":[-11.438154,0.0,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
+                    "m_component": "{\"position\":[-17.313343048095703,-12.580559730529785,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
                     "m_type_name": "TransformComponent"
                 },
                 {
@@ -133,7 +133,7 @@
                     "m_type_name": "TagComponent"
                 },
                 {
-                    "m_component": "{\"position\":[-11.698112487792969,0.693220853805542,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
+                    "m_component": "{\"position\":[-15.600971221923828,5.792743682861328,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
                     "m_type_name": "TransformComponent"
                 },
                 {
@@ -161,7 +161,7 @@
                     "m_type_name": "TagComponent"
                 },
                 {
-                    "m_component": "{\"position\":[-18.615062713623047,-3.600459098815918,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
+                    "m_component": "{\"position\":[-18.650188446044922,-0.2313232421875,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
                     "m_type_name": "TransformComponent"
                 },
                 {
