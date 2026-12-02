@@ -17,6 +17,7 @@
 
 #include "FramelessChrome.h"
 #include "SceneSurface.h"
+#include "TagsAndLayersDialog.h"
 
 #include "presentation/shell/ShellViewModel.h"
 #include "ui/shell/EditorLayoutController.h"
@@ -327,7 +328,11 @@ void EditorWindow::createMenus()
     connect(m_runtimeMenuActions[2], &QAction::triggered, this, &EditorWindow::stopPlayWithPrompt);
 
     m_settingsMenu = m_menuBar->addMenu(tr("Settings"));
-
+    auto* tagsAndLayers = m_settingsMenu->addAction(tr("Tags and Layers..."));
+    connect(tagsAndLayers, &QAction::triggered, this, [this]() {
+        TagsAndLayersDialog dialog(this);
+        dialog.exec();
+    });
     createToolsMenu();
 }
 

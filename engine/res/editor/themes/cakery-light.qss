@@ -4,6 +4,9 @@ QMainWindow, #editorTitleBar, QMenuBar, QToolBar { background: #eaf1f8; color: #
 ads--CFloatingDockContainer { background: #eaf1f8; border-color: #c5d4e4; }
 ads--CFloatingDockContainer ads--CDockContainerWidget { background: #f4f7fb; }
 QDialog#unsavedChangesDialog, QMessageBox { background: #ffffff; border-color: #b9cbe0; }
+QColorDialog#editorColorDialog { background: #ffffff; color: #263447; border: 1px solid #b9cbe0; border-radius: 8px; }
+QColorDialog#editorColorDialog QLabel { background: transparent; color: #263447; }
+QColorDialog#editorColorDialog #editorTitleBar { background: #eaf1f8; border-bottom: 1px solid #c5d4e4; }
 QDialog#unsavedChangesDialog QWidget#unsavedChangesBody { background: #ffffff; }
 QDialog#unsavedChangesDialog QLabel#unsavedChangesMessage, QMessageBox QLabel { color: #263447; }
 QDialog#unsavedChangesDialog #editorTitleBar { background: #eaf1f8; border-bottom-color: #c5d4e4; }
@@ -38,6 +41,9 @@ QToolButton#inspectorAssetReference, QLabel#inspectorAssetPreview, QListWidget#p
 QToolButton#inspectorAssetReference:hover { border-color: #5b9bd5; } QListWidget#projectAssetGrid::item:selected { background: #cfe4f7; }
 QToolButton#inspectorAssetReferenceClear, QFrame#inspectorAssetPicker QLineEdit, QFrame#inspectorAssetPicker QListWidget { background: #ffffff; border-color: #c5d4e4; }
 QFrame#inspectorAssetPicker QListWidget::item:selected { background: #cfe4f7; }
+QFrame#inspectorComponentPicker { background: #ffffff; border-color: #b9cbe0; }
+QFrame#inspectorComponentPicker QLineEdit, QFrame#inspectorComponentPicker QListWidget { background: #ffffff; border-color: #c5d4e4; }
+QFrame#inspectorComponentPicker QListWidget::item:selected { background: #cfe4f7; }
 QScrollBar:vertical, QScrollBar:horizontal { background: #f4f7fb; } QScrollBar::handle:vertical, QScrollBar::handle:horizontal { background: #9fb9d2; border-color: #f4f7fb; }
 #editorToolbar QToolButton#runtimeToolButton[runtimeCommand="play"], QToolBar#sceneToolbar QToolButton[sceneTool="translate"] { color: #20854a; }
 #editorToolbar QToolButton#runtimeToolButton[runtimeCommand="pause"], QToolBar#sceneToolbar QToolButton[sceneTool="rotate"] { color: #a06b00; }

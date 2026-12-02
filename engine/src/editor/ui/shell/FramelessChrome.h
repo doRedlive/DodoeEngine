@@ -53,5 +53,6 @@ void selectEditorColor(const QColor& initial, QWidget* owner, const QString& tit
                        std::function<void(const QColor&)> onSelected, bool showAlpha = false);
 ads::CFloatingDockContainer* floatingWindowAncestor(QObject* object);
 void applyWindowsFrameAttributes(QWidget* widget);
+void applyRoundedCorners(QWidget* widget, int radius);
 
 } // namespace cakery

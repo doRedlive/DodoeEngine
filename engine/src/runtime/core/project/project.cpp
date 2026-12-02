@@ -5,6 +5,8 @@
 #include "project.h"
 
 #include "project_serializer.h"
+#include "project_settings.h"
+#include "tag_manager.h"
 #include "runtime/platform/platform_tool.h"
 
 namespace dodoe {
@@ -21,6 +23,8 @@ namespace dodoe {
 			project->m_project_directory = path.parent_path();
 			project->m_config.project_path = path.lexically_normal();
 			m_active_project = project;
+			ProjectSettings::Self().Load(project->m_project_directory);
+			TagManager::Self().Load();
 			return m_active_project;
 		}
 

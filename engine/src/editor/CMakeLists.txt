@@ -195,6 +195,8 @@ set(EDITOR_UI_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/shell/ProjectManagerWindow.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/shell/ProjectManagerDialogs.h
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/shell/ProjectManagerDialogs.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/ui/shell/TagsAndLayersDialog.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/ui/shell/TagsAndLayersDialog.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/inspector/EditorJsonWidget.h
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/inspector/EditorJsonWidget.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/inspector/EditorRemoteWidget.h

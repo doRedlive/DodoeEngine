@@ -357,10 +357,22 @@ QFrame#inspectorAssetPicker[editorWorkspace="true"] QListWidget { background: #2
 QFrame#inspectorAssetPicker[editorWorkspace="true"] QListWidget::item { background: transparent; color: #f8f8f2; border: 1px solid transparent; border-radius: 4px; padding: 4px; margin: 0; }
 QFrame#inspectorAssetPicker[editorWorkspace="true"] QListWidget::item:hover { background: #343746; border-color: #44475a; }
 QFrame#inspectorAssetPicker[editorWorkspace="true"] QListWidget::item:selected { background: #44475a; border-color: #bd93f9; }
+QFrame#inspectorComponentPicker[editorWorkspace="true"] {
+    background: #21222c; color: #f8f8f2; border: 1px solid #6272a4; border-radius: 8px;
+}
+QFrame#inspectorComponentPicker[editorWorkspace="true"] QLineEdit {
+    background: #282a36; color: #f8f8f2; border: 1px solid #44475a; border-radius: 4px; min-height: 28px; padding: 2px 8px;
+}
+QFrame#inspectorComponentPicker[editorWorkspace="true"] QLineEdit:focus { border-color: #bd93f9; }
+QFrame#inspectorComponentPicker[editorWorkspace="true"] QListWidget { background: #21222c; border: 0; padding: 4px; }
+QFrame#inspectorComponentPicker[editorWorkspace="true"] QListWidget::item { background: transparent; color: #f8f8f2; border: 1px solid transparent; border-radius: 4px; padding: 4px; margin: 0; }
+QFrame#inspectorComponentPicker[editorWorkspace="true"] QListWidget::item:hover { background: #343746; border-color: #44475a; }
+QFrame#inspectorComponentPicker[editorWorkspace="true"] QListWidget::item:selected { background: #44475a; border-color: #bd93f9; }
 QWidget[editorWorkspace="true"] QDialog,
 QWidget[editorWorkspace="true"] QDialog#unsavedChangesDialog,
 QWidget[editorWorkspace="true"] QMessageBox,
 QColorDialog#editorColorDialog[editorWorkspace="true"] { background: #21222c; color: #f8f8f2; border: 1px solid #44475a; }
+QColorDialog#editorColorDialog[editorWorkspace="true"] { border-radius: 8px; }
 QWidget[editorWorkspace="true"] QDialog#unsavedChangesDialog QWidget#unsavedChangesBody { background: #21222c; }
 QWidget[editorWorkspace="true"] QDialog#unsavedChangesDialog QLabel#unsavedChangesMessage,
 QWidget[editorWorkspace="true"] QMessageBox QLabel { color: #f8f8f2; }

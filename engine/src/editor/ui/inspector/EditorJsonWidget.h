@@ -7,6 +7,7 @@
 #include "core/bridge/EditorTypes.h"
 
 
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -20,7 +21,7 @@ public:
     explicit EditorJsonWidget(const Json& value, QWidget* parent = nullptr);
     EditorJsonWidget(const Json& value,
                      DynamicArray<InspectorFieldMetadata> fields,
-                     DynamicArray<AssetBrowserEntry> assets,
+                     std::shared_ptr<const DynamicArray<AssetBrowserEntry>> assets,
                      QWidget* parent = nullptr);
 
     void setValue(const Json& value);
@@ -48,11 +49,12 @@ private:
     QWidget* buildAssetReferenceField(const String& path, const Json& value,
                                       const InspectorFieldMetadata& metadata);
     Json& valueAt(const String& path);
+    const DynamicArray<AssetBrowserEntry>& assets() const;
 
     Json m_value;
     bool m_interactiveEdit = false;
     DynamicArray<InspectorFieldMetadata> m_fields;
-    DynamicArray<AssetBrowserEntry> m_assets;
+    std::shared_ptr<const DynamicArray<AssetBrowserEntry>> m_assets;
 };
 
 } // namespace cakery

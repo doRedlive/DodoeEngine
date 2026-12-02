@@ -20,6 +20,7 @@
 
 #include <QAbstractButton>
 #include <QColorDialog>
+#include <QEvent>
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QIcon>
@@ -27,8 +28,10 @@
 #include <QDialogButtonBox>
 #include <QLineEdit>
 #include <QMouseEvent>
+#include <QPainterPath>
 #include <QPixmap>
 #include <QPushButton>
+#include <QRegion>
 #include <QStyle>
 #include <QToolButton>
 #include <QVBoxLayout>
@@ -37,6 +40,58 @@
 #include <vector>
 
 namespace cakery {
+
+namespace {
+
+class RoundedCornerMask final : public QObject {
+public:
+    RoundedCornerMask(QWidget* target, int radius)
+        : QObject(target), m_target(target), m_radius(radius)
+    {
+        m_target->installEventFilter(this);
+        updateMask();
+    }
+
+protected:
+    bool eventFilter(QObject* watched, QEvent* event) override
+    {
+        if (watched == m_target
+            && (event->type() == QEvent::Resize || event->type() == QEvent::Show)) {
+            updateMask();
+        }
+        return QObject::eventFilter(watched, event);
+    }
+
+private:
+    void updateMask()
+    {
+        if (!m_target) {
+            return;
+        }
+        const QSize size = m_target->size();
+        if (size.width() <= 0 || size.height() <= 0 || size == m_lastSize) {
+            return;
+        }
+        m_lastSize = size;
+        QPainterPath path;
+        path.addRoundedRect(QRectF(m_target->rect()), m_radius, m_radius);
+        m_target->setMask(QRegion(path.toFillPolygon().toPolygon()));
+    }
+
+    QWidget* m_target = nullptr;
+    int m_radius = 0;
+    QSize m_lastSize;
+};
+
+} // namespace
+
+void applyRoundedCorners(QWidget* widget, int radius)
+{
+    if (!widget || radius <= 0) {
+        return;
+    }
+    new RoundedCornerMask(widget, radius);
+}
 
 FloatingWindowTitleBar::FloatingWindowTitleBar(QWidget* window, bool allowMaximize)
     : QWidget(window), m_window(window), m_allowMaximize(allowMaximize)
@@ -281,6 +336,7 @@ void selectEditorColor(const QColor& initial, QWidget* owner, const QString& tit
     dialog->setObjectName(QStringLiteral("editorColorDialog"));
     dialog->setWindowFlags(Qt::Dialog | Qt::FramelessWindowHint);
     dialog->setAttribute(Qt::WA_StyledBackground, true);
+    applyRoundedCorners(dialog, 8);
     dialog->ensurePolished();
     dialog->layout()->setMenuBar(new FloatingWindowTitleBar(dialog, false));
     QObject::connect(dialog, &QColorDialog::colorSelected, owner, std::move(onSelected));

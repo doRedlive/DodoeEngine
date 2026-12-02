@@ -6,8 +6,11 @@
 
 #include "EditorJsonWidget.h"
 
+#include "EditorLayers.h"
 #include "InspectorWidgets.h"
 #include "ui/shell/FramelessChrome.h"
+
+#include "runtime/core/project/tag_manager.h"
 
 #include <QCheckBox>
 #include <QColor>
@@ -22,6 +25,7 @@
 #include <QGridLayout>
 #include <QGroupBox>
 #include <QHBoxLayout>
+#include <QHash>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -86,6 +90,27 @@ bool IsAssetImage(const QString& path)
 
 std::mutex gThumbnailMutex;
 UnorderedMap<QString, QImage> gThumbnailCache;
+
+QPixmap CachedAssetIcon(const QString& path, int size)
+{
+    if (path.isEmpty()) {
+        return {};
+    }
+    static QHash<QString, QPixmap> cache;
+    const QString key = path + QLatin1Char('#') + QString::number(size);
+    const auto it = cache.constFind(key);
+    if (it != cache.constEnd()) {
+        return it.value();
+    }
+    QPixmap pixmap;
+    const QImage image(path);
+    if (!image.isNull()) {
+        pixmap = QPixmap::fromImage(
+            image.scaled(QSize(size, size), Qt::KeepAspectRatio, Qt::SmoothTransformation));
+    }
+    cache.insert(key, pixmap);
+    return pixmap;
+}
 
 QString AssetReferenceTargetType(const String& typeName)
 {
@@ -506,7 +531,7 @@ EditorJsonWidget::EditorJsonWidget(const Json& value, QWidget* parent)
 
 EditorJsonWidget::EditorJsonWidget(const Json& value,
                                    DynamicArray<InspectorFieldMetadata> fields,
-                                   DynamicArray<AssetBrowserEntry> assets,
+                                   std::shared_ptr<const DynamicArray<AssetBrowserEntry>> assets,
                                    QWidget* parent)
     : QWidget(parent), m_value(value), m_fields(std::move(fields)), m_assets(std::move(assets))
 {
@@ -525,6 +550,12 @@ void EditorJsonWidget::setValue(const Json& value) {
 }
 
 EditorJsonWidget::~EditorJsonWidget() { endInteractiveEdit(); }
+
+const DynamicArray<AssetBrowserEntry>& EditorJsonWidget::assets() const
+{
+    static const DynamicArray<AssetBrowserEntry> empty;
+    return m_assets ? *m_assets : empty;
+}
 
 void EditorJsonWidget::beginInteractiveEdit() {
     if (m_interactiveEdit) return;
@@ -774,10 +805,9 @@ void EditorJsonWidget::buildField(QFormLayout* form, const String& key, const St
             combo->setObjectName(QStringLiteral("inspectorTagField"));
             combo->setEditable(true);
             const QString current = ToQString(value.get<String>());
-            const QStringList standardTags = {QStringLiteral("Untagged"), QStringLiteral("Player"),
-                                              QStringLiteral("PrimaryCamera"), QStringLiteral("Enemy"),
-                                              QStringLiteral("GameController")};
-            combo->addItems(standardTags);
+            for (const dodoe::String& tag : dodoe::TagManager::Self().Tags()) {
+                combo->addItem(ToQString(tag));
+            }
             if (combo->findText(current) < 0) combo->addItem(current);
             combo->setCurrentText(current);
             if (metadata && metadata->readOnly) combo->setEnabled(false);
@@ -877,7 +907,7 @@ QWidget* EditorJsonWidget::buildAssetReferenceField(const String& path,
     }
 
     const AssetBrowserEntry* selected = nullptr;
-    for (const auto& asset : m_assets) {
+    for (const auto& asset : assets()) {
         if ((guid != 0 && asset.uuid == guid) ||
             (!storedPath.isEmpty() && ToQString(asset.path).endsWith(storedPath))) {
             selected = &asset;
@@ -902,13 +932,8 @@ QWidget* EditorJsonWidget::buildAssetReferenceField(const String& path,
         field->setText(ToQString(asset->name));
         field->setToolTip(QStringLiteral("%1\n%2").arg(ToQString(asset->path),
                                                           ToQString(asset->type)));
-        QImage image(ToQString(asset->path));
-        if (!image.isNull()) {
-            field->setIcon(QIcon(QPixmap::fromImage(image.scaled(
-                QSize(24, 24), Qt::KeepAspectRatio, Qt::SmoothTransformation))));
-        } else {
-            field->setIcon(QIcon());
-        }
+        const QPixmap pixmap = CachedAssetIcon(ToQString(asset->path), 24);
+        field->setIcon(pixmap.isNull() ? QIcon() : QIcon(pixmap));
     };
     setPresentation(selected, hasStoredReference);
 
@@ -920,7 +945,7 @@ QWidget* EditorJsonWidget::buildAssetReferenceField(const String& path,
             return;
         }
         const AssetBrowserEntry* asset = nullptr;
-        for (const auto& candidate : owner->m_assets) {
+        for (const auto& candidate : owner->assets()) {
             if (candidate.uuid == assetId) {
                 asset = &candidate;
                 break;
@@ -941,7 +966,7 @@ QWidget* EditorJsonWidget::buildAssetReferenceField(const String& path,
     };
     connect(clear, &QToolButton::clicked, this, [assign]() { assign(0, QString()); });
     connect(field, &QToolButton::clicked, this, [this, field, targetType, assign]() {
-        auto* picker = new AssetPickerPopup(m_assets, targetType, assign);
+        auto* picker = new AssetPickerPopup(assets(), targetType, assign);
         QPoint position = field->mapToGlobal(QPoint(0, field->height()));
         if (const auto* screen = field->screen()) {
             const QRect available = screen->availableGeometry().adjusted(8, 8, -8, -8);
@@ -1084,9 +1109,18 @@ QWidget* EditorJsonWidget::buildLayerField(const String& key, const String& path
         auto* combo = new ScrubComboBox();
         combo->setObjectName(QStringLiteral("inspectorLayerField"));
         for (int i = 0; i < 32; ++i) {
-            combo->addItem(QStringLiteral("Layer %1").arg(i), i);
+            combo->addItem(editorLayerName(i), UInt32(1u) << i);
         }
-        combo->setCurrentIndex(qBound(0, static_cast<int>(current), 31));
+        int selectedIndex = -1;
+        for (int i = 0; i < 32; ++i) {
+            if ((current & (1u << i)) != 0u) {
+                selectedIndex = i;
+                break;
+            }
+        }
+        if (selectedIndex >= 0) {
+            combo->setCurrentIndex(selectedIndex);
+        }
         connect(combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
                 [this, path, combo](int index) {
                     if (index >= 0) {
@@ -1120,12 +1154,12 @@ QWidget* EditorJsonWidget::buildLayerField(const String& key, const String& path
                     selectedLayer = i;
                 }
             }
-            button->setText(selected == 1 ? QObject::tr("Layer %1").arg(selectedLayer)
+            button->setText(selected == 1 ? editorLayerName(selectedLayer)
                                           : QObject::tr("Mixed..."));
         }
     };
     for (int i = 0; i < 32; ++i) {
-        QAction* action = menu->addAction(QObject::tr("Layer %1").arg(i));
+        QAction* action = menu->addAction(editorLayerName(i));
         action->setCheckable(true);
         action->setChecked((current & (1u << i)) != 0);
         actions->push_back(action);

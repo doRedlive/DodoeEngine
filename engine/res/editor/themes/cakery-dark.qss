@@ -497,6 +497,39 @@ QFrame#inspectorAssetPicker QListWidget::item:selected {
     background: #4e3d69;
 }
 
+QFrame#inspectorComponentPicker {
+    background: #252525;
+    border: 1px solid #3a3a3a;
+    border-radius: 8px;
+}
+
+QFrame#inspectorComponentPicker QLineEdit {
+    background: #1f1f1f;
+    border: 1px solid #151515;
+    border-radius: 4px;
+    min-height: 26px;
+}
+
+QFrame#inspectorComponentPicker QListWidget {
+    background: #202020;
+    border: none;
+    padding: 2px;
+}
+
+QFrame#inspectorComponentPicker QListWidget::item {
+    border: 1px solid transparent;
+    border-radius: 4px;
+    padding: 4px;
+}
+
+QFrame#inspectorComponentPicker QListWidget::item:hover {
+    background: #323232;
+}
+
+QFrame#inspectorComponentPicker QListWidget::item:selected {
+    background: #4e3d69;
+}
+
 QLabel#inspectorAssetName {
     color: #e5e5e5;
     font-size: 15px;
