@@ -251,7 +251,7 @@ namespace dodoe {
         DO_PROFILE_SCOPE_CATEGORY("ShaderLibrary::reset", "shutdown");
         DO_INFO("ShaderLibrary: releasing {} shader(s) and {} reflection(s)",
             m_shaders.size(), m_reflections.size());
-        ClearStaticBindingLayoutCaches();
+        ClearStaticBindingResourceCaches();
         m_shaders.clear();
         m_reflections.clear();
     }

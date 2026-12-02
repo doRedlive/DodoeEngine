@@ -7,7 +7,7 @@
 #include "runtime/function/graphics/gfx.h"
 #include "runtime/function/graphics/draw_command_list.h"
 #include "runtime/function/render/shader/shader_reflection.h"
-#include "runtime/function/render/render_service/binding_set_cache.h"
+#include "runtime/function/render/render_service/binding_resource_cache.h"
 
 namespace dodoe {
 
@@ -207,24 +207,24 @@ namespace dodoe {
     };
 
     namespace detail {
-        inline std::recursive_mutex& BindingLayoutCacheMutex() {
+        inline std::recursive_mutex& BindingResourceCacheMutex() {
             static std::recursive_mutex mutex;
             return mutex;
         }
-        inline DynamicArray<DynamicArray<GfxBindingLayoutHandle>*>& GetBindingLayoutCaches() {
+        inline DynamicArray<DynamicArray<GfxBindingLayoutHandle>*>& GetBindingResourceCaches() {
             static DynamicArray<DynamicArray<GfxBindingLayoutHandle>*> caches;
             return caches;
         }
     }
 
-    inline void RegisterStaticBindingLayoutCache(DynamicArray<GfxBindingLayoutHandle>* cache) {
-        std::lock_guard<std::recursive_mutex> lock(detail::BindingLayoutCacheMutex());
-        detail::GetBindingLayoutCaches().push_back(cache);
+    inline void RegisterStaticBindingResourceCache(DynamicArray<GfxBindingLayoutHandle>* cache) {
+        std::lock_guard<std::recursive_mutex> lock(detail::BindingResourceCacheMutex());
+        detail::GetBindingResourceCaches().push_back(cache);
     }
 
-    inline void ClearStaticBindingLayoutCaches() {
-        std::lock_guard<std::recursive_mutex> lock(detail::BindingLayoutCacheMutex());
-        for (auto* cache : detail::GetBindingLayoutCaches()) {
+    inline void ClearStaticBindingResourceCaches() {
+        std::lock_guard<std::recursive_mutex> lock(detail::BindingResourceCacheMutex());
+        for (auto* cache : detail::GetBindingResourceCaches()) {
             cache->clear();
         }
     }
@@ -233,7 +233,7 @@ namespace dodoe {
     struct ShaderBindingReflector {
 
         static DynamicArray<GfxBindingLayoutHandle> getOrCreateLayouts(GfxShaderType visibility = GfxShaderType::All) {
-            std::lock_guard<std::recursive_mutex> lock(detail::BindingLayoutCacheMutex());
+            std::lock_guard<std::recursive_mutex> lock(detail::BindingResourceCacheMutex());
             static DynamicArray<GfxBindingLayoutHandle> s_layouts;
             static GfxShaderType s_visibility = visibility;
             if (s_visibility != visibility) {
@@ -267,7 +267,7 @@ namespace dodoe {
                 return layouts;
             }();
             static const Bool s_registered = []() {
-                RegisterStaticBindingLayoutCache(&s_layouts);
+                RegisterStaticBindingResourceCache(&s_layouts);
                 return true;
             }();
             (void)s_registered;
@@ -303,7 +303,7 @@ namespace dodoe {
 
         template <typename ResolveTexFunc, typename ResolveBufFunc>
         static DynamicArray<GfxBindingSetHandle> createBindingSets(
-            BindingSetCache& cache,
+            BindingResourceCache& cache,
             DrawCommandList& command_list,
             const DynamicArray<GfxBindingLayoutHandle>& layouts,
             ShaderParamStruct& params,
@@ -322,7 +322,7 @@ namespace dodoe {
                 }
                 auto bs = frequency == BindingSetFrequency::Pass || frequency == BindingSetFrequency::Draw
                     ? command_list.createBindingSet(set_descs[set], layouts[layout_index])
-                    : cache.getOrCreate(command_list, set_descs[set], layouts[layout_index], 0);
+                    : cache.getOrCreate(command_list, set_descs[set], layouts[layout_index]);
                 if (!bs) {
                     DO_ERROR("ShaderBindingReflector::createBindingSets getOrCreate failed for set {}", set);
                 }

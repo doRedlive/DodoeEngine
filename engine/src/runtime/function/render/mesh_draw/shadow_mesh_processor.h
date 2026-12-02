@@ -12,8 +12,7 @@
 namespace dodoe {
 
     class PrimitiveSceneInfo;
-    class BindingLayoutCache;
-    class BindingSetCache;
+    class BindingResourceCache;
     struct MeshPassRelevance;
 
     class ShadowMeshProcessor final : public MeshPassProcessor {
@@ -24,12 +23,10 @@ namespace dodoe {
         GfxBufferHandle m_global_constant_buffer{};
         GfxBufferHandle m_view_constant_buffer{};
         GfxBufferHandle m_skinning_buffer{};
-        BindingSetCache* m_binding_set_cache{nullptr};
-        UInt64 m_view_layout_generation{0};
+        BindingResourceCache* m_binding_cache{nullptr};
 
     public:
-        ShadowMeshProcessor(BindingLayoutCache& binding_layout_cache,
-                            BindingSetCache& binding_set_cache);
+        ShadowMeshProcessor(BindingResourceCache& binding_cache);
         void reset() override;
         void setSkinningBuffer(const GfxBufferHandle& buffer);
         [[nodiscard]] GfxGraphicsPipelineDesc buildPipelineDescription(

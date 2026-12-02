@@ -9,8 +9,8 @@
 namespace dodoe {
 
     class DrawCommandList;
-    class FramebufferCache;
-    class BindingSetCache;
+    class RenderGraphFramebufferPool;
+    class BindingResourceCache;
 
     class RenderGraphTransientPool {
     public:
@@ -33,7 +33,7 @@ namespace dodoe {
         [[nodiscard]] UInt64 getTextureBytes() const { return m_texture_bytes; }
         [[nodiscard]] UInt64 getBufferBytes() const { return m_buffer_bytes; }
 
-        void flushEvictions(FramebufferCache* framebuffer_cache, BindingSetCache* binding_set_cache);
+        void flushEvictions(RenderGraphFramebufferPool* framebuffer_pool, BindingResourceCache* binding_set_cache);
 
 #ifdef DODOE_PERF_ENABLED
         struct GlobalStats {

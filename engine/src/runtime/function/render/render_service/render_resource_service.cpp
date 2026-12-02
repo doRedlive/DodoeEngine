@@ -84,7 +84,7 @@ namespace dodoe {
         for (const auto& upload : buffer_uploads) {
             if (!enqueueBufferUpload(commands, upload)) return false;
         }
-        if (!SubmissionExecutor::prepareResources(commands, m_device)) return false;
+        if (!SubmissionExecutor::PrepareResources(commands, m_device)) return false;
 
         auto command_list = m_device->createCommandList();
         if (!command_list) {
@@ -92,7 +92,7 @@ namespace dodoe {
             return false;
         }
         command_list->open();
-        SubmissionExecutor::replay(commands, *command_list);
+        SubmissionExecutor::Replay(commands, *command_list);
         command_list->close();
         m_device->executeCommandList(command_list);
 

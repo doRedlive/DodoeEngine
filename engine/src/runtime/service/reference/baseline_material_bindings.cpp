@@ -13,7 +13,7 @@ namespace dodoe {
     void BaselineMaterialBindings::initialize(const BaselinePassContext& context) {
         m_device = context.device;
         m_sampler = context.sampler;
-        auto* binding_layout_cache = context.shared_render_service->getBindingLayoutCache();
+        auto* binding_layout_cache = context.shared_render_service->getBindingResourceCache();
         m_layout = binding_layout_cache->getOrCreate(
             GfxBindingLayoutDesc()
                 .setVisibility(GfxShaderType::Pixel)

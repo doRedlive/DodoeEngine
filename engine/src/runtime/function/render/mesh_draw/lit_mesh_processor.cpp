@@ -9,8 +9,7 @@
 #include "../material/material_system.h"
 #include "runtime/function/graphics/gfx_context.h"
 #include "runtime/function/render/render_settings.h"
-#include "runtime/function/render/render_service/binding_layout_cache.h"
-#include "runtime/function/render/render_service/binding_set_cache.h"
+#include "runtime/function/render/render_service/binding_resource_cache.h"
 #include "runtime/function/render/shader/shader_parameter.h"
 #include "runtime/function/render/shader/descriptor_table_manager.h"
 
@@ -85,31 +84,30 @@ namespace dodoe {
 
     LitMeshProcessor::LitMeshProcessor(const MeshPassType pass_type,
                                        GfxBindingSetHandle descriptor_binding_set,
-                                       BindingLayoutCache& binding_layout_cache,
-                                       BindingSetCache& binding_set_cache)
+                                       BindingResourceCache& binding_cache)
         : MeshPassProcessor(pass_type),
           m_descriptor_binding_set(std::move(descriptor_binding_set)) {
         m_sampler = GDrawCommandList.createSampler(GfxSamplerDesc());
-        m_global_binding_layout = binding_layout_cache.getOrCreate(
+        m_global_binding_layout = binding_cache.getOrCreate(
             GfxBindingLayoutDesc()
                 .setVisibility(GfxShaderType::All)
                 .setRegisterSpaceIsDescriptorSet(true)
                 .setRegisterSpace(static_cast<UInt32>(ShaderParameterSet::Global))
                 .addItem(GfxBindingLayoutItem::VolatileConstantBuffer(shader_bindings::kGlobalBindingConstants)));
-        m_view_binding_layout = binding_layout_cache.getOrCreate(
+        m_view_binding_layout = binding_cache.getOrCreate(
             GfxBindingLayoutDesc()
                 .setVisibility(GfxShaderType::All)
                 .setRegisterSpaceIsDescriptorSet(true)
                 .setRegisterSpace(static_cast<UInt32>(ShaderParameterSet::View))
                 .addItem(GfxBindingLayoutItem::VolatileConstantBuffer(shader_bindings::kViewBindingConstants))
                 .addItem(GfxBindingLayoutItem::StructuredBuffer_SRV(shader_bindings::kViewBindingSkinning)));
-        m_primitive_binding_layout = binding_layout_cache.getOrCreate(
+        m_primitive_binding_layout = binding_cache.getOrCreate(
             GfxBindingLayoutDesc()
                 .setVisibility(GfxShaderType::All)
                 .setRegisterSpaceIsDescriptorSet(true)
                 .setRegisterSpace(static_cast<UInt32>(ShaderParameterSet::Primitive))
                 .addItem(GfxBindingLayoutItem::VolatileConstantBuffer(shader_bindings::kPrimitiveBindingConstants)));
-        m_sampler_binding_layout = binding_layout_cache.getOrCreate(
+        m_sampler_binding_layout = binding_cache.getOrCreate(
             GfxBindingLayoutDesc()
                 .setVisibility(GfxShaderType::All)
                 .setRegisterSpaceIsDescriptorSet(true)
@@ -135,8 +133,7 @@ namespace dodoe {
                 .setStructStride(sizeof(Matrix4f))
                 .enableAutomaticStateTracking(GfxResourceStates::ShaderResource)
                 .setDebugName("LitMeshProcessor Skinning Placeholder"));
-        m_binding_set_cache = &binding_set_cache;
-        m_view_layout_generation = binding_layout_cache.getLayoutGeneration(m_view_binding_layout);
+        m_binding_cache = &binding_cache;
         m_primitive_constant_buffer = GDrawCommandList.createBuffer(
             GfxBufferDesc()
                 .setByteSize(static_cast<UInt32>(sizeof(PrimitiveMeshDrawShaderData)))
@@ -144,31 +141,27 @@ namespace dodoe {
                 .setIsVolatile(true)
                 .setMaxVersions(kVolatileConstantBufferVersions)
                 .setDebugName("LitMeshProcessor Primitive ConstantBuffer"));
-        m_global_binding_set = binding_set_cache.getOrCreate(
+        m_global_binding_set = binding_cache.getOrCreate(
             GDrawCommandList,
             GfxLogicalBindingSetDesc()
                 .addItem(GfxLogicalBindingItem::ConstantBuffer(shader_bindings::kGlobalBindingConstants, m_global_constant_buffer)),
-            m_global_binding_layout,
-            binding_layout_cache.getLayoutGeneration(m_global_binding_layout));
-        m_view_binding_set = binding_set_cache.getOrCreate(
+            m_global_binding_layout);
+        m_view_binding_set = binding_cache.getOrCreate(
             GDrawCommandList,
             GfxLogicalBindingSetDesc()
                 .addItem(GfxLogicalBindingItem::ConstantBuffer(shader_bindings::kViewBindingConstants, m_view_constant_buffer))
                 .addItem(GfxLogicalBindingItem::StructuredBuffer_SRV(shader_bindings::kViewBindingSkinning, m_skinning_buffer)),
-            m_view_binding_layout,
-            binding_layout_cache.getLayoutGeneration(m_view_binding_layout));
-        m_primitive_binding_set = binding_set_cache.getOrCreate(
+            m_view_binding_layout);
+        m_primitive_binding_set = binding_cache.getOrCreate(
             GDrawCommandList,
             GfxLogicalBindingSetDesc()
                 .addItem(GfxLogicalBindingItem::ConstantBuffer(shader_bindings::kPrimitiveBindingConstants, m_primitive_constant_buffer)),
-            m_primitive_binding_layout,
-            binding_layout_cache.getLayoutGeneration(m_primitive_binding_layout));
-        m_sampler_binding_set = binding_set_cache.getOrCreate(
+            m_primitive_binding_layout);
+        m_sampler_binding_set = binding_cache.getOrCreate(
             GDrawCommandList,
             GfxLogicalBindingSetDesc()
                 .addItem(GfxLogicalBindingItem::Sampler(shader_bindings::kMaterialBindingSampler, m_sampler)),
-            m_sampler_binding_layout,
-            binding_layout_cache.getLayoutGeneration(m_sampler_binding_layout));
+            m_sampler_binding_layout);
     }
 
     void LitMeshProcessor::reset() {
@@ -176,7 +169,7 @@ namespace dodoe {
         m_view_constant_buffer = nullptr;
         m_primitive_constant_buffer = nullptr;
         m_skinning_buffer = nullptr;
-        m_binding_set_cache = nullptr;
+        m_binding_cache = nullptr;
         m_global_binding_set = nullptr;
         m_view_binding_set = nullptr;
         m_primitive_binding_set = nullptr;
@@ -189,17 +182,16 @@ namespace dodoe {
     }
 
     void LitMeshProcessor::setSkinningBuffer(const GfxBufferHandle& buffer) {
-        if (!buffer || buffer.get() == m_skinning_buffer.get() || !m_binding_set_cache) {
+        if (!buffer || buffer.get() == m_skinning_buffer.get() || !m_binding_cache) {
             return;
         }
         m_skinning_buffer = buffer;
-        m_view_binding_set = m_binding_set_cache->getOrCreate(
+        m_view_binding_set = m_binding_cache->getOrCreate(
             GDrawCommandList,
             GfxLogicalBindingSetDesc()
                 .addItem(GfxLogicalBindingItem::ConstantBuffer(shader_bindings::kViewBindingConstants, m_view_constant_buffer))
                 .addItem(GfxLogicalBindingItem::StructuredBuffer_SRV(shader_bindings::kViewBindingSkinning, m_skinning_buffer)),
-            m_view_binding_layout,
-            m_view_layout_generation);
+            m_view_binding_layout);
     }
 
     Bool LitMeshProcessor::shouldDrawPrimitive(const PrimitiveSceneInfo& primitive) const {

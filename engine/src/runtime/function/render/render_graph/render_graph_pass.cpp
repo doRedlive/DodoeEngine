@@ -11,9 +11,9 @@ namespace dodoe {
         return service ? service->getShaderLibrary() : nullptr;
     }
 
-    PipelineStateCache* RenderGraphPassContext::getPipelineStateCache() const {
+    GfxPipelineCache* RenderGraphPassContext::getPipelineCache() const {
         const auto* service = getSharedRenderService();
-        return service ? service->getPipelineStateCache() : nullptr;
+        return service ? service->getPipelineCache() : nullptr;
     }
 
     TextureManager* RenderGraphPassContext::getTextureManager() const {

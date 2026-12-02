@@ -20,7 +20,7 @@ namespace dodoe {
     struct MeshBatchElement;
     struct MeshPassRelevance;
     class MeshDrawCommandCache;
-    class BindingLayoutCache;
+    class BindingResourceCache;
     class DescriptorTableManager;
 
     struct MeshPassPipelineContext {
@@ -29,7 +29,7 @@ namespace dodoe {
         GfxInputLayoutHandle input_layout{};
         GfxBindingLayoutHandle pass_binding_layout{};
         DescriptorTableManager* descriptor_table{nullptr};
-        BindingLayoutCache* binding_layout_cache{nullptr};
+        BindingResourceCache* binding_layout_cache{nullptr};
     };
 
     struct MeshPassCascadeCullingData {

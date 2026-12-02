@@ -4,8 +4,8 @@
 
 #include "runtime/function/graphics/gfx_context.h"
 #include "runtime/core/thread/wait_group.h"
+#include "render_graph_framebuffer_pool.h"
 #include "runtime/function/render/render_service/shared_render_service.h"
-#include "runtime/function/render/render_service/framebuffer_cache.h"
 
 #include <cstdio>
 
@@ -319,8 +319,8 @@ namespace dodoe {
                   "RenderGraphExecuteContext transient resource pool is null");
         if (context.shared_render_service) {
             context.transient_resource_pool->flushEvictions(
-                context.shared_render_service->getFramebufferCache(),
-                context.shared_render_service->getBindingSetCache());
+                context.framebuffer_pool,
+                context.shared_render_service->getBindingResourceCache());
         }
         RenderGraphResourceResolver resource_resolver(
             m_resources, *context.gfx_context, context.swapchain_image_index,
@@ -372,22 +372,8 @@ namespace dodoe {
 
             if (!has_attachments) return prepared;
 
-            if (context.shared_render_service) {
-                auto* fb_cache = context.shared_render_service->getFramebufferCache();
-                if (fb_cache) {
-                    FramebufferCacheKey key{};
-                    for (const auto& tex : fb_desc.colors()) {
-                        key.color_refs.push_back({tex.get(), 0, 0, 0});
-                    }
-                    if (fb_desc.depth()) {
-                        key.depth_ref = {fb_desc.depth().get(), 0, 0, 0};
-                    }
-                    const auto first = !fb_desc.colors().empty() ? fb_desc.colors().front() : fb_desc.depth();
-                    if (first) key.sample_count = first->getDesc().sampleCount;
-                    prepared.framebuffer = fb_cache->getOrCreate(out_commands, key, fb_desc);
-                } else {
-                    prepared.framebuffer = out_commands.createFramebuffer(fb_desc);
-                }
+            if (context.framebuffer_pool) {
+                prepared.framebuffer = context.framebuffer_pool->acquire(out_commands, fb_desc);
             } else {
                 prepared.framebuffer = out_commands.createFramebuffer(fb_desc);
             }
@@ -485,8 +471,8 @@ namespace dodoe {
         if (has_exports) out_commands.commitBarriers();
         if (context.shared_render_service) {
             context.transient_resource_pool->flushEvictions(
-                context.shared_render_service->getFramebufferCache(),
-                context.shared_render_service->getBindingSetCache());
+                context.framebuffer_pool,
+                context.shared_render_service->getBindingResourceCache());
         }
     }
 

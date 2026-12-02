@@ -3,8 +3,8 @@
 #include "render_graph_transient_pool.h"
 
 #include "runtime/function/graphics/draw_command_list.h"
-#include "runtime/function/render/render_service/framebuffer_cache.h"
-#include "runtime/function/render/render_service/binding_set_cache.h"
+#include "render_graph_framebuffer_pool.h"
+#include "runtime/function/render/render_service/binding_resource_cache.h"
 
 #include <atomic>
 #include <limits>
@@ -202,21 +202,21 @@ namespace dodoe {
         }
     }
 
-    void RenderGraphTransientPool::flushEvictions(FramebufferCache* framebuffer_cache,
-                                                   BindingSetCache* binding_set_cache) {
+    void RenderGraphTransientPool::flushEvictions(RenderGraphFramebufferPool* framebuffer_pool,
+                                                   BindingResourceCache* binding_set_cache) {
         for (const auto& texture : m_pending_eviction_textures) {
-            if (framebuffer_cache) {
-                framebuffer_cache->invalidateTexture(texture.get());
+            if (framebuffer_pool) {
+                framebuffer_pool->invalidateTexture(texture.get());
             }
             if (binding_set_cache) {
-                binding_set_cache->invalidateFor(texture.get());
+                binding_set_cache->invalidateForResource(texture.get());
             }
         }
         m_pending_eviction_textures.clear();
 
         for (const auto& buffer : m_pending_eviction_buffers) {
             if (binding_set_cache) {
-                binding_set_cache->invalidateFor(buffer.get());
+                binding_set_cache->invalidateForResource(buffer.get());
             }
         }
         m_pending_eviction_buffers.clear();

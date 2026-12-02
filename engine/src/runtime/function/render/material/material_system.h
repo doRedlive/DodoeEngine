@@ -8,16 +8,14 @@
 namespace dodoe {
 
     class ShaderLibrary;
-    class BindingLayoutCache;
-    class BindingSetCache;
+    class BindingResourceCache;
     class TextureManager;
     class Texture2D;
     class DrawCommandList;
 
     struct MaterialSystemCreateInfo {
         ShaderLibrary* shader_library{nullptr};
-        BindingLayoutCache* binding_layout_cache{nullptr};
-        BindingSetCache* binding_set_cache{nullptr};
+        BindingResourceCache* binding_resource_cache{nullptr};
         TextureManager* texture_manager{nullptr};
     };
 
@@ -106,6 +104,10 @@ namespace dodoe {
         UInt64 revision{0};
         Bool resolved{false};
         Bool gpu_ready{false};
+
+        [[nodiscard]] Bool isValid() const {
+            return resolved && gpu_ready && tpl != nullptr;
+        }
     };
 
     struct ResolvedMaterial {
@@ -187,8 +189,7 @@ namespace dodoe {
         UnorderedMap<String, MaterialInstance> m_instances{};
 
         ShaderLibrary* m_shader_library{nullptr};
-        BindingLayoutCache* m_binding_layout_cache{nullptr};
-        BindingSetCache* m_binding_set_cache{nullptr};
+        BindingResourceCache* m_binding_resource_cache{nullptr};
         TextureManager* m_texture_manager{nullptr};
 
         UInt64 m_global_revision{0};

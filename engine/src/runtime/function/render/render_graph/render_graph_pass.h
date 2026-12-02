@@ -44,10 +44,11 @@ namespace dodoe {
     class RenderViewFamily;
     class SharedRenderService;
     class ShaderLibrary;
-    class PipelineStateCache;
+    class GfxPipelineCache;
     class TextureManager;
     class FrameStagingAllocator;
     class RenderGraphTransientPool;
+    class RenderGraphFramebufferPool;
 
     struct RenderGraphExecuteContext {
         const RenderViewFamily* view_family{nullptr};
@@ -57,6 +58,7 @@ namespace dodoe {
         SharedRenderService* shared_render_service{nullptr};
         FrameStagingAllocator* frame_staging_allocator{nullptr};
         RenderGraphTransientPool* transient_resource_pool{nullptr};
+        RenderGraphFramebufferPool* framebuffer_pool{nullptr};
         Size_t view_index{0};
         UInt32 swapchain_image_index{0};
     };
@@ -81,7 +83,7 @@ namespace dodoe {
         [[nodiscard]] FrameStagingAllocator* getFrameStagingAllocator() const { return m_execute_context->frame_staging_allocator; }
 
         [[nodiscard]] const ShaderLibrary* getShaderLibrary() const;
-        [[nodiscard]] PipelineStateCache* getPipelineStateCache() const;
+        [[nodiscard]] GfxPipelineCache* getPipelineCache() const;
         [[nodiscard]] TextureManager* getTextureManager() const;
 
         [[nodiscard]] GfxTextureHandle resolveTexture(const RenderGraphTextureHandle handle) const {

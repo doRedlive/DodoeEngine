@@ -4,15 +4,13 @@
 
 #include "lit_mesh_processor.h"
 #include "shadow_mesh_processor.h"
-#include "runtime/function/render/render_service/binding_layout_cache.h"
-#include "runtime/function/render/render_service/binding_set_cache.h"
+#include "runtime/function/render/render_service/binding_resource_cache.h"
 #include "runtime/function/render/shader/descriptor_table_manager.h"
 
 namespace dodoe {
 
     Bool MeshPassRegistry::initialize(DescriptorTableManager* descriptor_table,
-                                      BindingLayoutCache& binding_layout_cache,
-                                      BindingSetCache& binding_set_cache) {
+                                      BindingResourceCache& binding_cache) {
         GfxBindingSetHandle descriptor_binding_set{};
         if (descriptor_table && descriptor_table->getDescriptorTable()) {
             descriptor_binding_set = create_ref<GfxBindingSet>(
@@ -20,11 +18,11 @@ namespace dodoe {
         }
 
         const auto opaque = registerPass<LitMeshProcessor>(MeshPassType::Opaque,
-            MeshPassType::Opaque, descriptor_binding_set, binding_layout_cache, binding_set_cache);
+            MeshPassType::Opaque, descriptor_binding_set, binding_cache);
         const auto transparent = registerPass<LitMeshProcessor>(MeshPassType::Transparent,
-            MeshPassType::Transparent, descriptor_binding_set, binding_layout_cache, binding_set_cache);
+            MeshPassType::Transparent, descriptor_binding_set, binding_cache);
         const auto shadow = registerPass<ShadowMeshProcessor>(MeshPassType::Shadow,
-            binding_layout_cache, binding_set_cache);
+            binding_cache);
         return opaque && transparent && shadow;
     }
 

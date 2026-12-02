@@ -13,8 +13,7 @@
 namespace dodoe {
 
     class PrimitiveSceneInfo;
-    class BindingLayoutCache;
-    class BindingSetCache;
+    class BindingResourceCache;
     struct InstanceSceneData;
     struct MeshPassRelevance;
 
@@ -33,14 +32,12 @@ namespace dodoe {
         GfxBufferHandle m_view_constant_buffer{};
         GfxBufferHandle m_primitive_constant_buffer{};
         GfxBufferHandle m_skinning_buffer{};
-        BindingSetCache* m_binding_set_cache{nullptr};
-        UInt64 m_view_layout_generation{0};
+        BindingResourceCache* m_binding_cache{nullptr};
 
     public:
         LitMeshProcessor(const MeshPassType pass_type,
                          GfxBindingSetHandle descriptor_binding_set,
-                         BindingLayoutCache& binding_layout_cache,
-                         BindingSetCache& binding_set_cache);
+                         BindingResourceCache& binding_cache);
         void reset() override;
         void setSkinningBuffer(const GfxBufferHandle& buffer);
         [[nodiscard]] GfxGraphicsPipelineDesc buildPipelineDescription(

@@ -30,16 +30,12 @@ namespace dodoe {
         UInt64 destination_offset{0};
     };
 
-    // Creates logical resources; physical objects are prepared by SubmissionExecutor.
-    // Resource owners retain caching and lifetime policy for their own objects.
     class RenderResourceService : public Managed<RenderResourceService, RenderResourceServiceCreateInfo> {
         friend class Managed<RenderResourceService, RenderResourceServiceCreateInfo>;
 
         GfxDeviceHandle m_device{};
 
     public:
-        // Returned handles describe resources only. Record their upload/use in a
-        // command list to include them in that submission's preparation plan.
         [[nodiscard]] GfxTextureHandle createTexture(const GfxTextureDesc& desc) const;
         [[nodiscard]] GfxBufferHandle createBuffer(const GfxBufferDesc& desc) const;
 
@@ -47,8 +43,6 @@ namespace dodoe {
         Bool enqueueBufferUpload(DrawCommandList& commands, const BufferUploadData& upload) const;
         void stageBuffer(ResourceCommand& cmd) const;
 
-        // Records a startup batch through the same resource preparation/replay path.
-        // Waits for completion before releasing its locally owned command data.
         Bool submitStartupUploads(
             const DynamicArray<TextureUploadData>& texture_uploads,
             const DynamicArray<BufferUploadData>& buffer_uploads = {}) const;

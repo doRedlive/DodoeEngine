@@ -10,8 +10,7 @@
 namespace dodoe {
 
     class DescriptorTableManager;
-    class BindingLayoutCache;
-    class BindingSetCache;
+    class BindingResourceCache;
 
     struct MeshPassDefinition {
         MeshPassType pass_type{MeshPassType::Opaque};
@@ -24,8 +23,7 @@ namespace dodoe {
 
     public:
         Bool initialize(DescriptorTableManager* descriptor_table,
-                        BindingLayoutCache& binding_layout_cache,
-                        BindingSetCache& binding_set_cache);
+                        BindingResourceCache& binding_cache);
         void shutdown();
 
         template <typename T, typename... Args>

@@ -3,8 +3,7 @@
 #include "runtime/function/graphics/draw_command_list.h"
 #include "runtime/function/render/shader/shader_library.h"
 #include "runtime/function/render/shader/shader_parameter.h"
-#include "runtime/function/render/render_service/binding_layout_cache.h"
-#include "runtime/function/render/render_service/binding_set_cache.h"
+#include "runtime/function/render/render_service/binding_resource_cache.h"
 #include "runtime/function/render/texture/texture_manager.h"
 #include "runtime/function/render/texture/texture.h"
 #include "runtime/function/render/render_settings.h"
@@ -32,10 +31,9 @@ namespace dodoe {
     Bool MaterialSystem::initialize(const MaterialSystemCreateInfo& info) {
         DO_PROFILE_SCOPE_CATEGORY("MaterialSystem::initialize", "startup");
         m_shader_library = info.shader_library;
-        m_binding_layout_cache = info.binding_layout_cache;
-        m_binding_set_cache = info.binding_set_cache;
+        m_binding_resource_cache = info.binding_resource_cache;
         m_texture_manager = info.texture_manager;
-        if (!m_shader_library || !m_binding_layout_cache || !m_binding_set_cache || !m_texture_manager) {
+        if (!m_shader_library || !m_binding_resource_cache || !m_texture_manager) {
             DO_ERROR("MaterialSystem::initialize: required shader, binding, or texture service is unavailable");
             return false;
         }
@@ -62,8 +60,7 @@ namespace dodoe {
         m_instances.clear();
         m_templates.clear();
         m_shader_library = nullptr;
-        m_binding_layout_cache = nullptr;
-        m_binding_set_cache = nullptr;
+        m_binding_resource_cache = nullptr;
         m_texture_manager = nullptr;
         m_global_revision = 0;
     }
@@ -203,7 +200,7 @@ namespace dodoe {
         tpl.vertex_shader = *vs_handle;
         tpl.pixel_shader = *ps_handle;
 
-        if (m_binding_layout_cache) {
+        if (m_binding_resource_cache) {
             GfxBindingLayoutDesc layout_desc{};
             layout_desc.setVisibility(GfxShaderType::All);
 
@@ -249,7 +246,7 @@ namespace dodoe {
             addReflection(vs_refl);
             addReflection(ps_refl);
 
-            tpl.binding_layout = m_binding_layout_cache->getOrCreate(layout_desc);
+            tpl.binding_layout = m_binding_resource_cache->getOrCreate(layout_desc);
         }
 
         tpl.resolved = true;
@@ -558,8 +555,7 @@ namespace dodoe {
     void MaterialSystem::buildTextureBindingSet(MaterialInstance& instance) {
         instance.texture_binding_set = {};
 
-        if (instance.textures.empty() || !instance.sampler ||
-            !m_binding_layout_cache || !m_binding_set_cache) {
+        if (instance.textures.empty() || !instance.sampler || !m_binding_resource_cache) {
             return;
         }
 
@@ -572,7 +568,7 @@ namespace dodoe {
             return;
         }
 
-        const auto texture_layout = m_binding_layout_cache->getOrCreate(
+        const auto texture_layout = m_binding_resource_cache->getOrCreate(
             GfxBindingLayoutDesc()
                 .setVisibility(GfxShaderType::Pixel)
                 .setRegisterSpaceIsDescriptorSet(true)
@@ -586,11 +582,10 @@ namespace dodoe {
         set_desc.addItem(GfxLogicalBindingItem::Texture_SRV(shader_bindings::kMaterialBindingBaseColor, base_handle));
         set_desc.addItem(GfxLogicalBindingItem::Texture_SRV(shader_bindings::kMaterialBindingMetallicRough, metallic_handle));
 
-        instance.texture_binding_set = m_binding_set_cache->getOrCreate(
+        instance.texture_binding_set = m_binding_resource_cache->getOrCreate(
             GDrawCommandList,
             set_desc,
-            texture_layout,
-            m_binding_layout_cache->getLayoutGeneration(texture_layout));
+            texture_layout);
     }
 
     void MaterialSystem::invalidateForShader(const String& shader_name) {
