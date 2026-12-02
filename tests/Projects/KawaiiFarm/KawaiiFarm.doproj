@@ -1,0 +1,14 @@
+{
+    "Project": {
+        "AssetDirectory": "Assets",
+        "BuildConfig": "dev",
+        "HotReload": true,
+        "Name": "KawaiiFarm",
+        "Platform": "windows",
+        "ProjectPath": "KawaiiFarm.doproj",
+        "RestoreLastScene": true,
+        "SandboxMode": false,
+        "StartSceneName": "Main",
+        "Version": "1.0"
+    }
+}
