@@ -687,6 +687,7 @@ namespace dodoe {
         const UInt32 key = static_cast<UInt32>(entity);
         state.body_umap[key] = body_id;
         state.scale_umap[key] = { transform.scale.x, transform.scale.y };
+        state.last_transform_umap[key] = { transform.position, transform.rotation };
         state.body_snapshot_umap[key] = { rb2d.type, rb2d.gravity_scale, rb2d.linear_drag, rb2d.angular_drag, rb2d.fixed_rotation };
         return body_id;
     }
@@ -728,6 +729,7 @@ namespace dodoe {
         state.edge_chain_umap.erase(key);
         state.polygon_shape_umap.erase(key);
         state.scale_umap.erase(key);
+        state.last_transform_umap.erase(key);
         state.body_snapshot_umap.erase(key);
         state.box_snapshot_umap.erase(key);
         state.capsule_snapshot_umap.erase(key);
@@ -1580,16 +1582,26 @@ namespace dodoe {
                 rebuildShapes(state, registry, entity);
             }
 
+            const Transform2dSnapshot current{ transform.position, transform.rotation };
+            const auto last_it = state.last_transform_umap.find(key);
+            if (last_it != state.last_transform_umap.end() && !(last_it->second == current)) {
+                const b2Rot rotation = b2MakeRot(Math::Radians(transform.rotation.z));
+                b2Body_SetTransform(body_it->second, { transform.position.x, transform.position.y }, rotation);
+                state.last_transform_umap[key] = current;
+                continue;
+            }
+
             const b2Vec2 position = b2Body_GetPosition(body_it->second);
             const b2Rot rotation = b2Body_GetRotation(body_it->second);
+            const float rotation_z = Math::Degrees(b2Rot_GetAngle(rotation));
             const bool moved = transform.position.x != position.x
                 || transform.position.y != position.y
-                || transform.rotation.z != Math::Degrees(b2Rot_GetAngle(rotation));
+                || transform.rotation.z != rotation_z;
             if (moved) {
                 transform.setPosition(Vector3f(position.x, position.y, transform.position.z));
-                transform.setRotation(Vector3f(transform.rotation.x, transform.rotation.y,
-                                               Math::Degrees(b2Rot_GetAngle(rotation))));
+                transform.setRotation(Vector3f(transform.rotation.x, transform.rotation.y, rotation_z));
             }
+            state.last_transform_umap[key] = { transform.position, transform.rotation };
         }
     }
 

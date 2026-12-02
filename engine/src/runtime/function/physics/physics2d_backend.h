@@ -45,6 +45,15 @@ namespace dodoe {
         }
     };
 
+    struct Transform2dSnapshot {
+        Vector3f position{};
+        Vector3f rotation{};
+        bool operator==(const Transform2dSnapshot& other) const {
+            return position == other.position
+                && rotation == other.rotation;
+        }
+    };
+
     struct BoxShape2dSnapshot {
         Vector2f offset{};
         Vector2f size{};
@@ -311,6 +320,7 @@ namespace dodoe {
             UnorderedMap<UInt32, b2JointId> slider_joint_umap{};
             UnorderedMap<UInt32, b2JointId> wheel_joint_umap{};
             UnorderedMap<UInt32, Vector2f> scale_umap{};
+            UnorderedMap<UInt32, Transform2dSnapshot> last_transform_umap{};
             UnorderedMap<UInt32, Body2dSnapshot> body_snapshot_umap{};
             UnorderedMap<UInt32, BoxShape2dSnapshot> box_snapshot_umap{};
             UnorderedMap<UInt32, CapsuleShape2dSnapshot> capsule_snapshot_umap{};
