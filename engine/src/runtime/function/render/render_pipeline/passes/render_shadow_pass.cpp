@@ -10,7 +10,6 @@
 #include "runtime/function/render/render_view/render_view.h"
 #include "runtime/function/render/render_view/mesh_view_extension.h"
 #include "runtime/function/render/render_view/shadow_view_extension.h"
-#include "runtime/function/render/render_pipeline/render_pipeline_pass_utils.h"
 
 #include "runtime/function/render/mesh_draw/shadow_mesh_processor.h"
 #include "runtime/function/render/mesh_draw/mesh_draw_list.h"

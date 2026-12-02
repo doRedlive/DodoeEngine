@@ -15,7 +15,7 @@ namespace dodoe {
     class MeshPassProcessor;
     class RenderScene;
     class DrawCommandList;
-    class BindingLayoutCache;
+    class BindingResourceCache;
 
     inline constexpr UInt64 kLitPassConstantBufferSize = 656;
 
@@ -39,7 +39,7 @@ namespace dodoe {
                                     const RenderScene& scene,
                                     const Vector3f& camera_position);
 
-    GfxBindingLayoutHandle MakeLitPassBindingLayout(BindingLayoutCache& binding_layout_cache);
+    GfxBindingLayoutHandle MakeLitPassBindingLayout(BindingResourceCache& binding_layout_cache);
 
     GfxBindingSetHandle CreateLitPassBindingSet(DrawCommandList& command_list,
                                                 const FrameStagingAllocator::Allocation& allocation,

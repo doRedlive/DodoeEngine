@@ -5,13 +5,16 @@
 
 #include "runtime/function/render/render_pipeline/passes/render_pass_blackboard_keys.h"
 
-#include "runtime/function/render/render_pipeline/render_pipeline_pass_utils.h"
+#include "runtime/function/render/render_pipeline/render_fullscreen_utils.h"
+#include "runtime/function/render/render_pipeline/render_light_utils.h"
+#include "runtime/function/render/render_pipeline/render_target_utils.h"
+#include "runtime/function/render/render_pipeline/render_view_utils.h"
 
 #include "runtime/function/render/render_frame/frame_staging_allocator.h"
 #include "runtime/function/render/render_graph/render_graph_builder.h"
 #include "runtime/function/render/render_scene/render_scene.h"
 #include "runtime/function/render/render_scene/light_scene_info.h"
-#include "runtime/function/render/render_service/binding_layout_cache.h"
+#include "runtime/function/render/render_service/binding_resource_cache.h"
 #include "runtime/function/render/render_service/shared_render_service.h"
 #include "runtime/function/render/render_service/render_target_handle.h"
 #include "runtime/function/render/render_pipeline/render_graph_import_keys.h"
@@ -110,7 +113,7 @@ namespace dodoe {
         }
     }
 
-    GfxBindingLayoutHandle MakeLitPassBindingLayout(BindingLayoutCache& binding_layout_cache) {
+    GfxBindingLayoutHandle MakeLitPassBindingLayout(BindingResourceCache& binding_layout_cache) {
         return binding_layout_cache.getOrCreate(
             GfxBindingLayoutDesc()
                 .setVisibility(GfxShaderType::Pixel)
@@ -153,7 +156,7 @@ namespace dodoe {
 
     void OpaquePass::build(RenderGraphBuilder& graph,
                            const RenderPassBuildContext& context) {
-        auto* binding_layout_cache = context.shared_render_service->getBindingLayoutCache();
+        auto* binding_layout_cache = context.shared_render_service->getBindingResourceCache();
         DO_ASSERT(binding_layout_cache != nullptr, "OpaquePass binding layout cache is null");
 
         const auto binding_layout = MakeLitPassBindingLayout(*binding_layout_cache);

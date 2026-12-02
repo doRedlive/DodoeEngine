@@ -9,7 +9,7 @@
 
 #include "render_pass_blackboard_keys.h"
 
-#include "../render_pipeline_pass_utils.h"
+#include "../render_view_utils.h"
 
 #include "runtime/core/channel/pick_channel.h"
 #include "runtime/function/render/render_graph/render_graph_builder.h"
@@ -21,10 +21,9 @@
 #include "runtime/function/render/mesh_draw/mesh_batch.h"
 #include "runtime/function/render/mesh_draw/mesh_draw_types.h"
 #include "runtime/function/render/mesh_draw/mesh_pass_type.h"
-#include "runtime/function/render/render_service/binding_layout_cache.h"
-#include "runtime/function/render/render_service/input_layout_cache.h"
+#include "runtime/function/render/render_service/binding_resource_cache.h"
 #include "runtime/function/render/render_service/shared_render_service.h"
-#include "runtime/function/render/pipeline_state/pipeline_state_cache.h"
+#include "runtime/function/graphics/gfx_pipeline_cache.h"
 #include "runtime/function/render/shader/shader_library.h"
 #include "runtime/function/render/shader/shader_parameter.h"
 #include "runtime/core/math/math.h"
@@ -113,8 +112,8 @@ namespace dodoe {
         if (m_view_binding_layout && m_primitive_binding_layout && m_input_layout) {
             return;
         }
-        auto* binding_layout_cache = context.shared_render_service->getBindingLayoutCache();
-        auto* input_layout_cache = context.shared_render_service->getInputLayoutCache();
+        auto* binding_layout_cache = context.shared_render_service->getBindingResourceCache();
+        auto* input_layout_cache = context.shared_render_service->getBindingResourceCache();
         const auto pick_vertex_shader = context.shared_render_service->getShaderLibrary()->getPickVertexShader();
         m_view_binding_layout = binding_layout_cache->getOrCreate(
             GfxBindingLayoutDesc()
@@ -302,7 +301,7 @@ namespace dodoe {
         GfxRenderState render_state;
         render_state.setDepthStencilState(depth_stencil_state).setRasterState(raster_state);
 
-        const auto pipeline = ctx.getPipelineStateCache()->resolveGraphicsPipeline(
+        const auto pipeline = ctx.getPipelineCache()->resolveGraphicsPipeline(
             GfxGraphicsPipelineDesc()
                 .setVertexShader(vertex_shader)
                 .setPixelShader(pixel_shader)

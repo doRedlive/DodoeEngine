@@ -5,9 +5,9 @@
 
 #include "runtime/function/render/render_pipeline/passes/render_shadow_pass.h"
 #include "runtime/function/render/render_pipeline/render_graph_import_keys.h"
-#include "runtime/function/render/render_pipeline/render_pipeline_pass_utils.h"
+#include "runtime/function/render/render_pipeline/render_culling_utils.h"
 #include "runtime/function/render/render_service/shared_render_service.h"
-#include "runtime/function/render/render_service/input_layout_cache.h"
+#include "runtime/function/render/render_service/binding_resource_cache.h"
 #include "runtime/function/render/mesh_draw/shadow_mesh_processor.h"
 #include "runtime/function/render/mesh_draw/mesh_draw_types.h"
 #include "runtime/function/render/mesh_draw/mesh_pass_type.h"
@@ -19,12 +19,11 @@
 #include "runtime/function/render/render_view/shadow_view_extension.h"
 #include "runtime/function/render/render_scene/render_scene.h"
 #include "runtime/function/render/render_scene/primitive_render_object.h"
-#include "runtime/function/render/pipeline_state/pipeline_state_cache.h"
+#include "runtime/function/graphics/gfx_pipeline_cache.h"
 #include "runtime/function/render/shader/shader_library.h"
 #include "runtime/function/render/shader/shader_parameter.h"
 #include "runtime/function/render/render_settings.h"
-#include "runtime/function/render/render_service/binding_layout_cache.h"
-#include "runtime/function/render/render_service/binding_set_cache.h"
+#include "runtime/function/render/render_service/binding_resource_cache.h"
 #include "runtime/core/context/system_context.h"
 #include "runtime/core/thread/thread_pool.h"
 
@@ -129,7 +128,7 @@ namespace dodoe {
         auto* processor = getMeshProcessor();
         DO_ASSERT(processor != nullptr, "ShadowSceneFeature mesh pass processor is null");
         DO_ASSERT(m_shared_render_service->getShaderLibrary() != nullptr, "ShadowSceneFeature shader library is null");
-        DO_ASSERT(m_shared_render_service->getPipelineStateCache() != nullptr, "ShadowSceneFeature pipeline cache is null");
+        DO_ASSERT(m_shared_render_service->getPipelineCache() != nullptr, "ShadowSceneFeature pipeline cache is null");
 
         const auto& shader_library = *m_shared_render_service->getShaderLibrary();
 
@@ -150,12 +149,12 @@ namespace dodoe {
             GfxVertexAttributeDesc().setName("a_BoneWeights").setFormat(GfxFormat::RGBA32_FLOAT).setOffset(sizeof(Vector3f) + sizeof(UInt32) + sizeof(Vector2f) + sizeof(UInt32) * 4).setElementStride(kVertexStride),
         };
 
-        auto* input_layout_cache = m_shared_render_service->getInputLayoutCache();
+        auto* input_layout_cache = m_shared_render_service->getBindingResourceCache();
         const auto shadow_input_layout = input_layout_cache
             ? input_layout_cache->getOrCreate(mesh_vertex_attributes, shader_library.getShadowVertexShader())
             : GfxInputLayoutHandle{};
 
-        auto* pso_cache = m_shared_render_service->getPipelineStateCache();
+        auto* pso_cache = m_shared_render_service->getPipelineCache();
         DO_ASSERT(pso_cache != nullptr, "ShadowSceneFeature PSO cache is null");
 
         const auto shadow_fb_info = MakeShadowFramebufferInfo();
@@ -172,7 +171,6 @@ namespace dodoe {
             }
         }
         const auto shadow_pipeline = pso_cache->resolveGraphicsPipeline(
-            MeshPassType::Shadow,
             processor->buildPipelineDescription(pipeline_context),
             shadow_fb_info,
             cmd_list);

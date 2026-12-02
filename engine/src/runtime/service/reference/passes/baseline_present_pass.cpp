@@ -8,7 +8,7 @@
 #include "runtime/function/render/shader/shader_library.h"
 #include "runtime/function/render/shader/shader_parameter.h"
 #include "runtime/function/render/render_service/shared_render_service.h"
-#include "runtime/function/render/render_service/binding_layout_cache.h"
+#include "runtime/function/render/render_service/binding_resource_cache.h"
 
 #if defined(DODOE_DEBUG_ENABLED) && defined(DODOE_IMGUI_ENABLED)
 #include "baseline_imgui_pass.h"
@@ -26,7 +26,7 @@ namespace dodoe {
         if (!m_shared_render_service || !m_shader_library) {
             return true;
         }
-        auto* binding_layout_cache = m_shared_render_service->getBindingLayoutCache();
+        auto* binding_layout_cache = m_shared_render_service->getBindingResourceCache();
         DO_ASSERT(binding_layout_cache != nullptr, "BaselinePresentPass: binding layout cache is unavailable");
         m_binding_layout = binding_layout_cache->getOrCreate(
             GfxBindingLayoutDesc()

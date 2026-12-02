@@ -7,11 +7,13 @@
 
 #include "render_pass_blackboard_keys.h"
 
-#include "runtime/function/render/render_pipeline/render_pipeline_pass_utils.h"
+#include "runtime/function/render/render_pipeline/render_fullscreen_utils.h"
+#include "runtime/function/render/render_pipeline/render_target_utils.h"
+#include "runtime/function/render/render_pipeline/render_view_utils.h"
 #include "runtime/function/render/render_settings.h"
 
 #include "runtime/function/render/render_scene/render_scene.h"
-#include "runtime/function/render/pipeline_state/pipeline_state_cache.h"
+#include "runtime/function/graphics/gfx_pipeline_cache.h"
 #include "runtime/function/render/shader/shader_library.h"
 #include "runtime/function/render/shader/shader_parameter.h"
 #include "runtime/function/render/shader/global_samplers.h"
@@ -148,7 +150,7 @@ namespace dodoe {
                     }
                 } else {
                     binding_sets = ShaderBindingReflector<SkyboxPassShaderParams>::createBindingSets(
-                        *ctx.getSharedRenderService()->getBindingSetCache(),
+                        *ctx.getSharedRenderService()->getBindingResourceCache(),
                         command_list,
                         binding_layouts, shader_params,
                         [&](auto h) { return ctx.resolveTexture(h); },
@@ -179,13 +181,13 @@ namespace dodoe {
                     render_state.setRasterState(raster_state);
                     depth_test_pipeline_desc.setRenderState(render_state);
 
-                    pipeline = ctx.getPipelineStateCache()->resolveGraphicsPipeline(
+                    pipeline = ctx.getPipelineCache()->resolveGraphicsPipeline(
                         depth_test_pipeline_desc,
                         ctx.getRenderTargetSignature(),
                         command_list
                     );
                 } else {
-                    pipeline = ctx.getPipelineStateCache()->resolveGraphicsPipeline(
+                    pipeline = ctx.getPipelineCache()->resolveGraphicsPipeline(
                         rendering_pipeline_utils::BuildFullscreenPipelineDesc(
                             ctx.getShaderLibrary()->getFullscreenVertexShader(),
                             ctx.getShaderLibrary()->getSkyboxPixelShader(),

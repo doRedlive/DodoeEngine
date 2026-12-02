@@ -2,7 +2,7 @@
 #pragma once
 
 #include "render_feature.h"
-#include "../render_pipeline_pass_utils.h"
+#include "../render_target_utils.h"
 #include "../passes/render_pass_blackboard_keys.h"
 #include "runtime/function/render/render_graph/render_graph_builder.h"
 

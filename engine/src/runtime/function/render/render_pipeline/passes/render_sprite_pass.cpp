@@ -7,7 +7,8 @@
 
 #include "runtime/function/render/render_view/render_view.h"
 #include "runtime/function/render/render_view/sprite_view_extension.h"
-#include "runtime/function/render/render_pipeline/render_pipeline_pass_utils.h"
+#include "runtime/function/render/render_pipeline/render_target_utils.h"
+#include "runtime/function/render/render_pipeline/render_view_utils.h"
 #include "render_pass_blackboard_keys.h"
 
 #include "runtime/function/render/render_graph/render_graph_builder.h"
@@ -19,7 +20,7 @@
 #include "runtime/function/render/shader/global_samplers.h"
 #include "runtime/function/render/render_settings.h"
 #include "runtime/function/render/shader/shader_library.h"
-#include "runtime/function/render/pipeline_state/pipeline_state_cache.h"
+#include "runtime/function/graphics/gfx_pipeline_cache.h"
 
 namespace dodoe {
 
@@ -152,7 +153,7 @@ namespace dodoe {
 
                 auto* shared_service = ctx.getSharedRenderService();
                 const auto* shader_library = shared_service ? shared_service->getShaderLibrary() : nullptr;
-                const auto* pipeline_cache = shared_service ? shared_service->getPipelineStateCache() : nullptr;
+                const auto* pipeline_cache = shared_service ? shared_service->getPipelineCache() : nullptr;
                 if (!shader_library || !pipeline_cache) {
                     DO_ERROR("SpritePass: shader library or pipeline cache unavailable");
                     return;
@@ -173,13 +174,13 @@ namespace dodoe {
                         return;
                     }
 
-                    auto* set_cache = shared_service->getBindingSetCache();
+                    auto* set_cache = shared_service->getBindingResourceCache();
                     const GfxLogicalBindingSetDesc cb_desc = GfxLogicalBindingSetDesc()
                         .addItem(GfxLogicalBindingItem::ConstantBuffer(0, vp_buffer));
                     const auto cb_binding_set = command_list.createBindingSet(cb_desc, m_cb_binding_layout);
                     const GfxLogicalBindingSetDesc sampler_desc = GfxLogicalBindingSetDesc()
                         .addItem(GfxLogicalBindingItem::Sampler(1, GlobalSamplers::Screen()));
-                    const auto sampler_binding_set = set_cache->getOrCreate(command_list, sampler_desc, m_sampler_binding_layout, 0);
+                    const auto sampler_binding_set = set_cache->getOrCreate(command_list, sampler_desc, m_sampler_binding_layout);
                     if (!cb_binding_set || !sampler_binding_set) {
                         DO_ERROR("SpritePass: failed to create bindless binding sets");
                         return;
@@ -237,7 +238,7 @@ namespace dodoe {
                         .setInstanceCount(static_cast<UInt32>(parameters.instances.size())));
 
                 } else {
-                    auto* set_cache = shared_service ? shared_service->getBindingSetCache() : nullptr;
+                    auto* set_cache = shared_service ? shared_service->getBindingResourceCache() : nullptr;
                     if (!m_cb_binding_layout || !m_material_binding_layout || !shared_service || !set_cache) {
                         DO_ERROR("SpritePass: array binding layout unavailable");
                         return;
@@ -289,7 +290,7 @@ namespace dodoe {
                             GfxLogicalBindingSetDesc()
                                 .addItem(GfxLogicalBindingItem::Texture_SRV(2, tex_handle))
                                 .addItem(GfxLogicalBindingItem::Sampler(1, GlobalSamplers::Screen())),
-                            m_material_binding_layout, 0);
+                            m_material_binding_layout);
 
                         if (!cb_binding_set || !material_binding_set) {
                             start = end;

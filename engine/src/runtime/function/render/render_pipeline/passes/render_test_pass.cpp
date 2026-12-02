@@ -5,9 +5,9 @@
 #include "runtime/function/graphics/gfx.h"
 #include "runtime/function/graphics/gfx_context.h"
 
-#include "../render_pipeline_pass_utils.h"
+#include "../render_target_utils.h"
 
-#include "runtime/function/render/pipeline_state/pipeline_state_cache.h"
+#include "runtime/function/graphics/gfx_pipeline_cache.h"
 #include "runtime/function/render/shader/shader_library.h"
 #include "runtime/function/render/shader/shader_parameter.h"
 #include "runtime/function/render/texture/texture.h"
@@ -16,9 +16,7 @@
 #include "runtime/resource/file/file_id.h"
 #include "runtime/function/render/render_graph/render_graph_builder.h"
 #include "runtime/function/render/render_service/shared_render_service.h"
-#include "runtime/function/render/render_service/binding_layout_cache.h"
-#include "runtime/function/render/render_service/binding_set_cache.h"
-#include "runtime/function/render/render_service/input_layout_cache.h"
+#include "runtime/function/render/render_service/binding_resource_cache.h"
 #include "runtime/function/render/shader/global_samplers.h"
 #include "render_pass_blackboard_keys.h"
 
@@ -102,9 +100,9 @@ namespace dodoe {
                 const auto test_tex = ctx.resolveTexture(parameters.test_texture);
 
                 auto* shared_service = ctx.getSharedRenderService();
-                auto* binding_layout_cache = shared_service ? shared_service->getBindingLayoutCache() : nullptr;
-                auto* binding_set_cache = shared_service ? shared_service->getBindingSetCache() : nullptr;
-                auto* input_layout_cache = shared_service ? shared_service->getInputLayoutCache() : nullptr;
+                auto* binding_layout_cache = shared_service ? shared_service->getBindingResourceCache() : nullptr;
+                auto* binding_set_cache = shared_service ? shared_service->getBindingResourceCache() : nullptr;
+                auto* input_layout_cache = shared_service ? shared_service->getBindingResourceCache() : nullptr;
                 if (!binding_layout_cache || !binding_set_cache || !input_layout_cache) {
                     DO_ERROR("TestPass: render resource caches are unavailable");
                     return;
@@ -143,8 +141,7 @@ namespace dodoe {
                     GfxLogicalBindingSetDesc()
                         .addItem(GfxLogicalBindingItem::Texture_SRV(1, test_tex))
                         .addItem(GfxLogicalBindingItem::Sampler(9, GlobalSamplers::Screen())),
-                    binding_layout,
-                    binding_layout_cache->getLayoutGeneration(binding_layout));
+                    binding_layout);
 
                 GfxDepthStencilState ds;
                 ds.disableDepthTest().disableDepthWrite().disableStencil();
@@ -161,7 +158,7 @@ namespace dodoe {
                     .setPrimType(GfxPrimitiveType::TriangleList)
                     .setRenderState(render_state);
 
-                auto* pipeline_cache = ctx.getPipelineStateCache();
+                auto* pipeline_cache = ctx.getPipelineCache();
                 if (!pipeline_cache) {
                     DO_ERROR("TestPass: pipeline_cache is null");
                     return;

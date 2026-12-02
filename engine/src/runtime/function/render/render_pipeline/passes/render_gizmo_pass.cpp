@@ -10,10 +10,12 @@
 #include "runtime/function/graphics/gfx_context.h"
 #include "runtime/core/channel/gizmo_channel.h"
 
-#include "../render_pipeline_pass_utils.h"
+#include "../render_fullscreen_utils.h"
+#include "../render_target_utils.h"
+#include "../render_view_utils.h"
 
-#include "runtime/function/render/pipeline_state/pipeline_state_cache.h"
-#include "runtime/function/render/render_service/binding_layout_cache.h"
+#include "runtime/function/graphics/gfx_pipeline_cache.h"
+#include "runtime/function/render/render_service/binding_resource_cache.h"
 #include "runtime/function/render/render_service/shared_render_service.h"
 #include "runtime/function/render/texture/texture_manager.h"
 #include "runtime/function/render/shader/shader_library.h"
@@ -48,7 +50,7 @@ namespace dodoe {
         if (!context.view.hasViewFlag(RenderView::kShowEditorPrimitives)) return;
 
         if (context.shared_render_service) {
-            auto* binding_layout_cache = context.shared_render_service->getBindingLayoutCache();
+            auto* binding_layout_cache = context.shared_render_service->getBindingResourceCache();
             if (binding_layout_cache) {
                 m_grid_binding_layout = binding_layout_cache->getOrCreate(
                     GfxBindingLayoutDesc()
@@ -147,7 +149,7 @@ namespace dodoe {
                 };
 
                 const auto* shader_library = ctx.getShaderLibrary();
-                const auto* pso_cache = ctx.getPipelineStateCache();
+                const auto* pso_cache = ctx.getPipelineCache();
                 const auto vs = shader_library->getGizmoVertexShader();
                 const auto ps = shader_library->getGizmoPixelShader();
 

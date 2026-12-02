@@ -6,8 +6,7 @@
 #include "runtime/function/render/render_pipeline/render_graph_import_keys.h"
 #include "runtime/function/render/render_graph/render_graph_builder.h"
 #include "runtime/function/render/render_service/shared_render_service.h"
-#include "runtime/function/render/render_service/binding_set_cache.h"
-#include "runtime/function/render/render_service/input_layout_cache.h"
+#include "runtime/function/render/render_service/binding_resource_cache.h"
 #include "runtime/function/render/shader/global_samplers.h"
 #include "runtime/function/render/shader/shader_library.h"
 #include "runtime/function/render/shader/shader_parameter.h"
@@ -52,7 +51,7 @@ namespace dodoe {
                 .enableAutomaticStateTracking(GfxResourceStates::ConstantBuffer)
                 .setDebugName("ImGuiViewportCB"));
 
-	    auto* cache = resources.getBindingLayoutCache();
+	    auto* cache = resources.getBindingResourceCache();
 	    m_binding_layout = cache->getOrCreate(
 	        GfxBindingLayoutDesc()
 	            .setVisibility(GfxShaderType::All)
@@ -62,20 +61,18 @@ namespace dodoe {
 	            .addItem(GfxBindingLayoutItem::Texture_SRV(1))
 	            .addItem(GfxBindingLayoutItem::Sampler(9)));
 
-    if (m_font_texture && resources.getBindingSetCache()) {
-        const auto layout_generation = cache->getLayoutGeneration(m_binding_layout);
-        m_font_binding_set = resources.getBindingSetCache()->getOrCreate(
+    if (m_font_texture && resources.getBindingResourceCache()) {
+        m_font_binding_set = resources.getBindingResourceCache()->getOrCreate(
             GDrawCommandList,
             GfxLogicalBindingSetDesc()
                 .addItem(GfxLogicalBindingItem::ConstantBuffer(0, m_imgui_cb))
                 .addItem(GfxLogicalBindingItem::Texture_SRV(1, m_font_texture))
                 .addItem(GfxLogicalBindingItem::Sampler(9, GlobalSamplers::Screen())),
-            m_binding_layout,
-            layout_generation);
+            m_binding_layout);
     }
 
 #if defined(DODOE_DEBUG_ENABLED) && defined(DODOE_IMGUI_ENABLED)
-	    if (auto* input_layout_cache = resources.getInputLayoutCache()) {
+	    if (auto* input_layout_cache = resources.getBindingResourceCache()) {
 	        const DynamicArray<GfxVertexAttributeDesc> attributes = {
 	            GfxVertexAttributeDesc().setName("a_Position").setFormat(GfxFormat::RG32_FLOAT).setOffset(0).setElementStride(sizeof(ImDrawVert)),
 	            GfxVertexAttributeDesc().setName("a_UV").setFormat(GfxFormat::RG32_FLOAT).setOffset(sizeof(ImVec2)).setElementStride(sizeof(ImDrawVert)),
@@ -108,7 +105,7 @@ namespace dodoe {
 	    }
 	    ImGuiDrawRenderer draw_renderer(m_binding_layout, m_font_binding_set, m_input_layout, m_font_texture, m_imgui_cb);
 	    ImGuiBuilder::InstallViewportRenderer(*gfx, std::move(draw_renderer),
-	                                          resources.getPipelineStateCache(),
+	                                          resources.getPipelineCache(),
 	                                          resources.getShaderLibrary());
 	}
 #endif//DODOE_DEBUG_ENABLED

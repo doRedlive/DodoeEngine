@@ -8,6 +8,7 @@
 #include "pass_collector.h"
 #include "render_feature/render_feature.h"
 #include "runtime/core/debug/debug_switches.h"
+#include "runtime/function/render/render_graph/render_graph_framebuffer_pool.h"
 #include "runtime/function/render/render_scene/render_scene.h"
 #include "runtime/function/render/render_view/render_view_family.h"
 #include "runtime/function/render/render_service/shared_render_service.h"
@@ -47,13 +48,14 @@ namespace dodoe {
 	    DynamicArray<Scope<IRenderPass>>    m_pass_storage{};
 	    DynamicArray<IRenderPass*>          m_ordered_passes{};
 	    Bool m_managed_srp_installed{false};
+	    RenderGraphFramebufferPool m_framebuffer_pool{};
 
 	    void clearViewExtensions(RenderViewFamily& view_family) const;
 
 	    void buildOrderedPasses(RenderViewFamily& view_family, RenderScene& scene,
 	                            UInt32 swapchain_image_index, DrawCommandList& out_commands,
 	                            FrameStagingAllocator* frame_staging_allocator,
-	                            RenderGraphTransientPool* transient_resource_pool) const;
+	                            RenderGraphTransientPool* transient_resource_pool);
 
 	    static void validateBlackboard(const DynamicArray<IRenderPass*>& sorted_passes);
 
@@ -66,6 +68,7 @@ namespace dodoe {
 
 	    virtual void shutdown() {
 	        clearFeatures();
+	        m_framebuffer_pool.reset();
 	        m_shared_render_service = nullptr;
 	        m_gfx_context = nullptr;
 	        m_thread_pool.reset();
@@ -106,6 +109,7 @@ namespace dodoe {
 	    }
 
 	    void onResize(UInt32 width, UInt32 height) {
+	        m_framebuffer_pool.reset();
 	        for (const auto& feature : m_features) {
 	            feature->onResize(width, height);
 	        }

@@ -75,6 +75,8 @@ namespace dodoe {
     void BaselineMeshDrawer::shutdown() {
         m_instance_buffer = nullptr;
         m_instance_capacity = 0;
+        m_shadow_instance_buffer = nullptr;
+        m_shadow_instance_capacity = 0;
         m_command_list = nullptr;
         m_device = nullptr;
     }
@@ -108,6 +110,40 @@ namespace dodoe {
             mesh_ext->instance_scene_data.size() * sizeof(InstanceSceneData));
         m_command_list->setBufferState(m_instance_buffer.Get(), GfxResourceStates::VertexBuffer);
         RenderFrameCounters::Self().addBarrier(); m_command_list->commitBarriers();
+    }
+
+    void BaselineMeshDrawer::ensureShadowInstanceCapacity(const UInt32 instance_count) {
+        if (instance_count <= m_shadow_instance_capacity) {
+            return;
+        }
+        UInt32 capacity = m_shadow_instance_capacity > 0 ? m_shadow_instance_capacity : kInitialInstanceCapacity;
+        while (capacity < instance_count) {
+            capacity *= 2;
+        }
+        GfxBufferDesc desc;
+        desc.setByteSize(static_cast<UInt64>(capacity) * sizeof(InstanceSceneData))
+            .setIsVertexBuffer(true)
+            .enableAutomaticStateTracking(GfxResourceStates::CopyDest)
+            .setDebugName("BaselineShadowInstances");
+        m_shadow_instance_buffer = m_device->createBuffer(desc);
+        m_shadow_instance_capacity = capacity;
+    }
+
+    Bool BaselineMeshDrawer::uploadShadowCasterInstances(const ShadowViewData& shadow_data) {
+        if (shadow_data.shadow_caster_instance_data.empty() || !m_command_list || !m_device) {
+            return false;
+        }
+        ensureShadowInstanceCapacity(static_cast<UInt32>(shadow_data.shadow_caster_instance_data.size()));
+        if (!m_shadow_instance_buffer) {
+            return false;
+        }
+        m_command_list->setBufferState(m_shadow_instance_buffer.Get(), GfxResourceStates::CopyDest);
+        RenderFrameCounters::Self().addBarrier(); m_command_list->commitBarriers();
+        m_command_list->writeBuffer(m_shadow_instance_buffer.Get(), shadow_data.shadow_caster_instance_data.data(),
+            shadow_data.shadow_caster_instance_data.size() * sizeof(InstanceSceneData));
+        m_command_list->setBufferState(m_shadow_instance_buffer.Get(), GfxResourceStates::VertexBuffer);
+        RenderFrameCounters::Self().addBarrier(); m_command_list->commitBarriers();
+        return true;
     }
 
 } // namespace dodoe

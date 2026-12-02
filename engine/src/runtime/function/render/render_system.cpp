@@ -96,6 +96,13 @@ namespace dodoe {
         }
     }
 
+    void RenderSystem::setBaselineRendererHook(std::function<void(GfxContext&, UInt32, RenderViewFamily&, RenderScene&)> hook) {
+        m_baseline_renderer_hook = std::move(hook);
+        DO_INFO("RenderSystem: baseline renderer hook {}, baseline path={}",
+            m_baseline_renderer_hook ? "installed" : "cleared",
+            RenderSettings::IsEnableBaselineRender());
+    }
+
     Bool RenderSystem::acquireApplicationGraphicsContext() {
         DO_PROFILE_SCOPE_CATEGORY("RenderSystem::acquireApplicationGraphicsContext", "synchronization");
         return m_gfx->acquireOpenGLContext();
@@ -214,6 +221,42 @@ namespace dodoe {
         RenderFrameCounters::Self().reset();
 
         RenderFramePacket packet;
+        resolveFramePacket(packet);
+
+        const Vector2i window_size = packet.frame.window_size;
+        const Vector2i pixel_size  = packet.frame.pixel_size;
+        if (pixel_size.x <= 0 || pixel_size.y <= 0) {
+            return;
+        }
+        if (!prepareRenderTargets(packet, window_size, pixel_size)) {
+            return;
+        }
+
+        const Bool defer_uploads = applyFrameCommands(packet);
+
+        UInt32 image_index = 0;
+        if (!m_gfx->acquireNextSwapchainImage(image_index)) {
+            return;
+        }
+        DO_PROFILE_MARK("RenderSystem::renderFrame.swapchainAcquired", "swapchain");
+        const UInt64 frame_start_us = TimeSystem::GetSteadyTimeUs();
+
+        auto frame_ctx = beginFrameSubmission(image_index, defer_uploads);
+        {
+            DO_PROFILE_SCOPE_CATEGORY("RenderSystem::buildFrame", "frame");
+            flushSceneUpdates(*m_render_scene, frame_ctx);
+            DO_PROFILE_MARK("RenderSystem::renderFrame.sceneFlushed", "frame");
+            renderViews(packet, *m_render_scene, frame_ctx);
+        }
+
+        submitFrameCommands(frame_ctx, defer_uploads);
+        presentFrame(frame_ctx);
+        recordFrameTelemetry(frame_ctx, packet.frame.frame_delta, frame_start_us);
+        renderViewportOverlays(packet);
+    }
+
+    void RenderSystem::resolveFramePacket(RenderFramePacket& packet) {
+        DO_PROFILE_SCOPE_CATEGORY("RenderSystem::resolveFramePacket", "frame");
         if (!m_frame_packet_queue.tryPop(packet)) {
             packet.frame = m_last_frame_command;
         } else {
@@ -222,52 +265,47 @@ namespace dodoe {
         applyRenderPathCommand(packet.render_path);
 #if defined(DODOE_DEBUG_ENABLED) && defined(DODOE_IMGUI_ENABLED)
         ImGuiBuilder::SetActiveRenderPacket(&packet.imgui);
-#endif
+#endif//DODOE_DEBUG_ENABLED && DODOE_IMGUI_ENABLED
+    }
 
-        auto* gfx = m_gfx.get();
-        auto* pipeline = m_render_pipeline.get();
-
-        Vector2i cur_window = packet.frame.window_size;
-        Vector2i cur_pixel  = packet.frame.pixel_size;
-
-        if (cur_pixel.x <= 0 || cur_pixel.y <= 0) {
-            return;
-        }
-
-        for (auto& entry : packet.frame.targets) {
+    Bool RenderSystem::prepareRenderTargets(const RenderFramePacket& packet,
+                                            const Vector2i window_size, const Vector2i pixel_size) {
+        DO_PROFILE_SCOPE_CATEGORY("RenderSystem::prepareRenderTargets", "frame");
+        for (const auto& entry : packet.frame.targets) {
             auto* target = entry.target;
             const auto& vp = target->getViewport();
-            if (vp.getWindowSize().x != cur_window.x || vp.getWindowSize().y != cur_window.y ||
-                vp.getPixelSize().x != cur_pixel.x || vp.getPixelSize().y != cur_pixel.y) {
-                target->resize(cur_window, cur_pixel);
+            if (vp.getWindowSize().x != window_size.x || vp.getWindowSize().y != window_size.y ||
+                vp.getPixelSize().x != pixel_size.x || vp.getPixelSize().y != pixel_size.y) {
+                target->resize(window_size, pixel_size);
             }
         }
 
         const auto swapchain_extent = m_gfx->getSwapchainExtent2D();
-        if (swapchain_extent.x != cur_pixel.x || swapchain_extent.y != cur_pixel.y) {
+        if (swapchain_extent.x != pixel_size.x || swapchain_extent.y != pixel_size.y) {
             DO_PROFILE_SCOPE_CATEGORY("RenderSystem::resizeTargets", "swapchain");
             m_gfx->waitForIdle();
             m_frame_scheduler->retireCompletedFrames();
             m_retired_command_lists.clear();
-            m_shared_render_service->getFramebufferCache()->reset();
-            m_shared_render_service->getBindingSetCache()->clear();
+            m_shared_render_service->getBindingResourceCache()->clear();
             m_frame_scheduler->resetTransientResources();
-            if (!m_gfx->recreateSwapchain(static_cast<UInt32>(cur_pixel.x),
-                                          static_cast<UInt32>(cur_pixel.y))) {
+            if (!m_gfx->recreateSwapchain(static_cast<UInt32>(pixel_size.x),
+                                          static_cast<UInt32>(pixel_size.y))) {
                 DO_ERROR("RenderSystem failed to recreate swapchain on window resize.");
-                return;
+                return false;
             }
-            pipeline->onResize(static_cast<UInt32>(cur_pixel.x),
-                               static_cast<UInt32>(cur_pixel.y));
+            m_render_pipeline->onResize(static_cast<UInt32>(pixel_size.x),
+                                        static_cast<UInt32>(pixel_size.y));
             m_gfx->clearGarbage();
         }
 
-        for (auto& entry : packet.frame.targets) {
+        for (const auto& entry : packet.frame.targets) {
             entry.target->clearGeometryDirty();
         }
+        return true;
+    }
 
-        auto* scene = m_render_scene.get();
-
+    Bool RenderSystem::applyFrameCommands(RenderFramePacket& packet) {
+        DO_PROFILE_SCOPE_CATEGORY("RenderSystem::applyFrameCommands", "render-command");
         {
             DO_PROFILE_SCOPE_CATEGORY("RenderSystem::stageResourceCommands", "render-command");
             for (auto& cmd : packet.resource_commands) {
@@ -275,16 +313,16 @@ namespace dodoe {
             }
         }
 
-        const auto pipeline_type = RenderSettings::GetRenderingPipelineType();
-        const Bool defer_uploads_to_frame = !RenderSettings::IsEnableBaselineRender() &&
+        const RenderingPipelineType pipeline_type = RenderSettings::GetRenderingPipelineType();
+        const Bool defer_uploads = !RenderSettings::IsEnableBaselineRender() &&
             (pipeline_type == RenderingPipelineType::Only2D || pipeline_type == RenderingPipelineType::OnlyGUI);
-        if (!defer_uploads_to_frame) {
+        if (!defer_uploads) {
             DO_PROFILE_SCOPE_CATEGORY("RenderSystem::executeDeferredCommands", "render-command");
             auto pending = GDrawCommandList.detachRecordedCommands();
             if (!pending.isEmpty() || !pending.getRealizePlan().empty()) {
                 auto& gfx_cmd = m_gfx->getCommandList();
                 gfx_cmd->open();
-                SubmissionExecutor::prepareAndReplay(pending, m_gfx->getDevice(), *gfx_cmd);
+                SubmissionExecutor::PrepareAndReplay(pending, m_gfx->getDevice(), *gfx_cmd);
                 gfx_cmd->close();
                 m_gfx->getDevice()->executeCommandList(gfx_cmd);
             }
@@ -294,169 +332,179 @@ namespace dodoe {
         {
             DO_PROFILE_SCOPE_CATEGORY("RenderSystem::applySceneCommands", "render-command");
             for (auto& cmd : packet.scene_commands) {
-                applySceneCommand(*scene, cmd);
+                applySceneCommand(*m_render_scene, cmd);
             }
         }
+        return defer_uploads;
+    }
 
-        UInt32 image_index = 0;
-        if (!m_gfx->acquireNextSwapchainImage(image_index)) {
-            return;
-        }
-        DO_PROFILE_MARK("RenderSystem::renderFrame.swapchainAcquired", "swapchain");
-#ifdef DODOE_PERF_ENABLED
-        const UInt64 render_frame_start_us = TimeSystem::GetSteadyTimeUs();
-#endif//DODOE_PERF_ENABLED
-
-        auto frame_ctx = m_frame_scheduler->beginFrame(image_index);
+    FrameContext RenderSystem::beginFrameSubmission(const UInt32 image_index, const Bool defer_uploads) {
+        DO_PROFILE_SCOPE_CATEGORY("RenderSystem::beginFrameSubmission", "frame");
+        FrameContext frame_ctx = m_frame_scheduler->beginFrame(image_index);
         {
             DO_PROFILE_SCOPE_CATEGORY("RenderSystem::processDeferredDeletions", "frame");
             if (const auto completed = m_frame_scheduler->getCompletedFrame()) {
                 m_shared_render_service->processDeferredDeletions(*completed);
             }
         }
-        DO_PROFILE_SCOPE_CATEGORY("RenderSystem::buildFrame", "frame");
-
-        const Float frame_time = packet.frame.frame_time;
-        const Float frame_delta = packet.frame.frame_delta;
 
         frame_ctx.command_list->setDevice(m_gfx->getDevice());
-        if (defer_uploads_to_frame) {
+        if (defer_uploads) {
             // Keep one-shot uploads until they have actually been submitted.
             // A failed frame must not discard texture initialization data.
             m_pending_resource_commands.setDevice(m_gfx->getDevice());
             m_pending_resource_commands.append(GDrawCommandList.detachRecordedCommands());
         }
-        {
-            DO_PROFILE_SCOPE_CATEGORY("RenderSystem::sceneFlush", "frame");
-            if (RenderSettings::IsEnableBaselineRender() && RenderSettings::IsGpuDrivenSupported()) {
-                DrawCommandList upload_list;
-                upload_list.setDevice(*m_gfx);
-                scene->flushUpdates(upload_list);
-                auto& upload_cmd = m_gfx->getCommandList();
-                upload_cmd->open();
-                SubmissionExecutor::prepareAndReplay(upload_list, m_gfx->getDevice(), *upload_cmd);
-                upload_cmd->close();
-                m_gfx->getDevice()->executeCommandList(upload_cmd);
-                retireCommandList(std::move(upload_list));
-            } else {
-                scene->flushUpdates(*frame_ctx.command_list);
-            }
-            m_shared_render_service->getMaterialSystem()->prepare();
-        }
-        DO_PROFILE_MARK("RenderSystem::renderFrame.sceneFlushed", "frame");
+        return frame_ctx;
+    }
 
-        {
-            DO_PROFILE_SCOPE_CATEGORY("RenderSystem::pipelineRender", "frame");
-            DO_PROFILE_MARK("RenderSystem::renderFrame.renderViewTargets", "frame");
-            if (RenderSettings::IsEnableBaselineRender()) {
-                static Bool s_baseline_branch_logged = false;
-                if (!s_baseline_branch_logged) {
-                    s_baseline_branch_logged = true;
-                    DO_INFO("RenderSystem: baseline branch active, hook_valid={}",
-                        static_cast<bool>(m_baseline_renderer_hook));
-                }
-                if (m_baseline_renderer_hook) {
-                    for (auto& entry : packet.frame.targets) {
-                        auto* target = entry.target;
-                        auto family = target->getViewport().buildViewFamily(*scene, frame_time, frame_delta, entry.view, entry.proj, false, entry.background);
-                        family.buildVisiblePrimitives(*scene);
-                        m_baseline_renderer_hook(*gfx, frame_ctx.swapchain_image_index, family, *scene);
-                    }
-                }
-            } else {
-                for (auto& entry : packet.frame.targets) {
-                    auto* target = entry.target;
-                    Bool show_editor = entry.show_editor;
-                    auto family = target->getViewport().buildViewFamily(*scene, frame_time, frame_delta, entry.view, entry.proj, show_editor, entry.background);
-                    pipeline->render(
-                        family, *scene, frame_ctx.swapchain_image_index, *frame_ctx.command_list,
-                        frame_ctx.staging, frame_ctx.transient_resource_pool);
-                }
+    void RenderSystem::flushSceneUpdates(RenderScene& scene, FrameContext& frame_ctx) {
+        DO_PROFILE_SCOPE_CATEGORY("RenderSystem::sceneFlush", "frame");
+        if (RenderSettings::IsEnableBaselineRender() && RenderSettings::IsGpuDrivenSupported()) {
+            DrawCommandList upload_list;
+            upload_list.setDevice(*m_gfx);
+            scene.flushUpdates(upload_list);
+            auto& upload_cmd = m_gfx->getCommandList();
+            upload_cmd->open();
+            SubmissionExecutor::PrepareAndReplay(upload_list, m_gfx->getDevice(), *upload_cmd);
+            upload_cmd->close();
+            m_gfx->getDevice()->executeCommandList(upload_cmd);
+            retireCommandList(std::move(upload_list));
+        } else {
+            scene.flushUpdates(*frame_ctx.command_list);
+        }
+        m_shared_render_service->getMaterialSystem()->prepare();
+    }
+
+    void RenderSystem::renderViews(RenderFramePacket& packet, RenderScene& scene, FrameContext& frame_ctx) {
+        DO_PROFILE_SCOPE_CATEGORY("RenderSystem::pipelineRender", "frame");
+        DO_PROFILE_MARK("RenderSystem::renderFrame.renderViewTargets", "frame");
+        const Float frame_time  = packet.frame.frame_time;
+        const Float frame_delta = packet.frame.frame_delta;
+
+        if (RenderSettings::IsEnableBaselineRender()) {
+            if (!m_baseline_renderer_hook) {
+                return;
             }
+            for (const auto& entry : packet.frame.targets) {
+                auto* target = entry.target;
+                auto family = target->getViewport().buildViewFamily(scene, frame_time, frame_delta,
+                    entry.view, entry.proj, false, entry.background);
+                family.buildVisiblePrimitives(scene);
+                m_baseline_renderer_hook(*m_gfx, frame_ctx.swapchain_image_index, family, scene);
+            }
+            return;
         }
 
-        {
-            DO_PROFILE_SCOPE_CATEGORY("RenderSystem::submitGfxCommands", "frame");
-            auto& gfx_cmd = m_gfx->getCommandList();
-            auto gfx_device = m_gfx->getDevice();
-            if (defer_uploads_to_frame)
-                m_pending_resource_commands.append(GDrawCommandList.detachRecordedCommands());
-            const Bool uploads_ready = !defer_uploads_to_frame ||
-                SubmissionExecutor::prepareResources(m_pending_resource_commands, gfx_device);
-            const Bool frame_ready = uploads_ready &&
-                SubmissionExecutor::prepareResources(*frame_ctx.command_list, gfx_device);
-            if (!m_gpu_frame_queries[0]) {
-                m_gpu_frame_queries[0] = gfx_device->createTimerQuery();
-                m_gpu_frame_queries[1] = gfx_device->createTimerQuery();
-            }
-            cutie::ITimerQuery* write_query = m_gpu_frame_queries[m_gpu_frame_query_slot].Get();
-            cutie::ITimerQuery* read_query = m_gpu_frame_queries[m_gpu_frame_query_slot ^ 1].Get();
-            Bool measured = write_query && read_query;
-            if (measured && m_gpu_frame_ms_valid) {
-                if (gfx_device->pollTimerQuery(read_query)) {
-                    m_last_gpu_frame_ms = gfx_device->getTimerQueryTime(read_query) * 1000.0f;
-                    gfx_device->resetTimerQuery(read_query);
-                } else {
-                    measured = false;
-                }
-            }
-            gfx_cmd->open();
-            if (measured) {
-                gfx_cmd->beginTimerQuery(write_query);
-            }
-            if (defer_uploads_to_frame && uploads_ready) {
-                SubmissionExecutor::replay(m_pending_resource_commands, *gfx_cmd);
-            }
-            if (frame_ready) {
-                SubmissionExecutor::replay(*frame_ctx.command_list, *gfx_cmd);
+        for (const auto& entry : packet.frame.targets) {
+            auto* target = entry.target;
+            auto family = target->getViewport().buildViewFamily(scene, frame_time, frame_delta,
+                entry.view, entry.proj, entry.show_editor, entry.background);
+            m_render_pipeline->render(family, scene, frame_ctx.swapchain_image_index,
+                *frame_ctx.command_list, frame_ctx.staging, frame_ctx.transient_resource_pool);
+        }
+    }
+
+    void RenderSystem::submitFrameCommands(FrameContext& frame_ctx, const Bool defer_uploads) {
+        DO_PROFILE_SCOPE_CATEGORY("RenderSystem::submitGfxCommands", "frame");
+        auto& gfx_cmd = m_gfx->getCommandList();
+        auto gfx_device = m_gfx->getDevice();
+
+        if (defer_uploads) {
+            m_pending_resource_commands.append(GDrawCommandList.detachRecordedCommands());
+        }
+        const Bool uploads_ready = !defer_uploads ||
+            SubmissionExecutor::PrepareResources(m_pending_resource_commands, gfx_device);
+        const Bool frame_ready = uploads_ready &&
+            SubmissionExecutor::PrepareResources(*frame_ctx.command_list, gfx_device);
+
+        if (!m_gpu_frame_queries[0]) {
+            m_gpu_frame_queries[0] = gfx_device->createTimerQuery();
+            m_gpu_frame_queries[1] = gfx_device->createTimerQuery();
+        }
+        cutie::ITimerQuery* write_query = m_gpu_frame_queries[m_gpu_frame_query_slot].Get();
+        cutie::ITimerQuery* read_query = m_gpu_frame_queries[m_gpu_frame_query_slot ^ 1].Get();
+        Bool measured = write_query && read_query;
+        if (measured && m_gpu_frame_ms_valid) {
+            if (gfx_device->pollTimerQuery(read_query)) {
+                m_last_gpu_frame_ms = gfx_device->getTimerQueryTime(read_query) * 1000.0f;
+                gfx_device->resetTimerQuery(read_query);
             } else {
-                DO_ERROR("RenderSystem: skipped frame draws because resource preparation failed");
-            }
-            if (measured) {
-                gfx_cmd->endTimerQuery(write_query);
-                m_gpu_frame_query_slot ^= 1;
-                m_gpu_frame_ms_valid = true;
-            }
-            gfx_cmd->close();
-            gfx_device->executeCommandList(gfx_cmd);
-            if (defer_uploads_to_frame && uploads_ready) {
-                retireCommandList(m_pending_resource_commands.detachRecordedCommands());
+                measured = false;
             }
         }
-        gfx->getDevice()->setEventQuery(frame_ctx.completion_query, GfxCommandQueue::Graphics);
+
+        gfx_cmd->open();
+        if (measured) {
+            gfx_cmd->beginTimerQuery(write_query);
+        }
+        if (defer_uploads && uploads_ready) {
+            SubmissionExecutor::Replay(m_pending_resource_commands, *gfx_cmd);
+        }
+        if (frame_ready) {
+            SubmissionExecutor::Replay(*frame_ctx.command_list, *gfx_cmd);
+        } else {
+            DO_ERROR("RenderSystem: skipped frame draws because resource preparation failed");
+        }
+        if (measured) {
+            gfx_cmd->endTimerQuery(write_query);
+            m_gpu_frame_query_slot ^= 1;
+            m_gpu_frame_ms_valid = true;
+        }
+        gfx_cmd->close();
+        gfx_device->executeCommandList(gfx_cmd);
+
+        if (defer_uploads && uploads_ready) {
+            retireCommandList(m_pending_resource_commands.detachRecordedCommands());
+        }
+    }
+
+    void RenderSystem::presentFrame(FrameContext& frame_ctx) {
+        DO_PROFILE_SCOPE_CATEGORY("RenderSystem::presentFrame", "frame");
+        m_gfx->getDevice()->setEventQuery(frame_ctx.completion_query, GfxCommandQueue::Graphics);
         DO_PROFILE_MARK("RenderSystem::renderFrame.commandsSubmitted", "frame");
         if (!m_gfx->presentSwapchainImage(frame_ctx.swapchain_image_index)) {
             DO_ERROR("RenderSystem failed to present swapchain image {}", frame_ctx.swapchain_image_index);
         }
         m_gfx->clearGarbage();
+    }
 
+    void RenderSystem::recordFrameTelemetry(const FrameContext& frame_ctx, const Float frame_delta,
+                                            const UInt64 frame_start_us) {
 #ifdef DODOE_PERF_ENABLED
-        {
-            const UInt64 render_frame_end_us = TimeSystem::GetSteadyTimeUs();
-            const auto& counters = RenderFrameCounters::Self();
-            FrameTelemetry telemetry{};
-            telemetry.frame_number = frame_ctx.frame_number;
-            telemetry.delta_time_ms = frame_delta * 1000.0f;
-            telemetry.render_thread_ms =
-                static_cast<Float>(render_frame_end_us - render_frame_start_us) / 1000.0f;
-            telemetry.draw_call_count = static_cast<UInt32>(counters.getDrawCalls());
-            telemetry.indirect_draw_call_count = static_cast<UInt32>(counters.getIndirectDrawCalls());
-            telemetry.dispatch_count = static_cast<UInt32>(counters.getDispatches());
-            telemetry.barrier_count = static_cast<UInt32>(counters.getBarriers());
-            telemetry.drawn_instance_count = counters.getDrawnInstances();
-            telemetry.pending_deletion_count = 0;
-            telemetry.gpu_frame_ms = m_last_gpu_frame_ms;
-            m_frame_scheduler->recordTelemetry(telemetry);
-        }
-#endif
+        const UInt64 frame_end_us = TimeSystem::GetSteadyTimeUs();
+        const auto& counters = RenderFrameCounters::Self();
+        FrameTelemetry telemetry{};
+        telemetry.frame_number = frame_ctx.frame_number;
+        telemetry.delta_time_ms = frame_delta * 1000.0f;
+        telemetry.render_thread_ms =
+            static_cast<Float>(frame_end_us - frame_start_us) / 1000.0f;
+        telemetry.draw_call_count = static_cast<UInt32>(counters.getDrawCalls());
+        telemetry.indirect_draw_call_count = static_cast<UInt32>(counters.getIndirectDrawCalls());
+        telemetry.dispatch_count = static_cast<UInt32>(counters.getDispatches());
+        telemetry.barrier_count = static_cast<UInt32>(counters.getBarriers());
+        telemetry.drawn_instance_count = counters.getDrawnInstances();
+        telemetry.pending_deletion_count = 0;
+        telemetry.gpu_frame_ms = m_last_gpu_frame_ms;
+        m_frame_scheduler->recordTelemetry(telemetry);
+#else
+        (void)frame_ctx;
+        (void)frame_delta;
+        (void)frame_start_us;
+#endif//DODOE_PERF_ENABLED
+    }
 
+    void RenderSystem::renderViewportOverlays(RenderFramePacket& packet) {
 #if defined(DODOE_DEBUG_ENABLED) && defined(DODOE_IMGUI_ENABLED)
-        if (!RenderSettings::IsEnableBaselineRender()) {
-            for (auto& entry : packet.viewport_packets) {
-                ImGuiViewportRenderer::RenderWindowOnRenderThread(entry.viewport, entry.packet);
-            }
-            m_gfx->acquireOpenGLContext();
+        if (RenderSettings::IsEnableBaselineRender()) {
+            return;
         }
+        for (auto& entry : packet.viewport_packets) {
+            ImGuiViewportRenderer::RenderWindowOnRenderThread(entry.viewport, entry.packet);
+        }
+        m_gfx->acquireOpenGLContext();
+#else
+        (void)packet;
 #endif//DODOE_DEBUG_ENABLED && DODOE_IMGUI_ENABLED
     }
 

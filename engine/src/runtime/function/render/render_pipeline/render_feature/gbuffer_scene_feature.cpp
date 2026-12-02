@@ -6,7 +6,7 @@
 #include "runtime/function/render/render_graph/render_graph_builder.h"
 #include "runtime/function/render/render_graph/render_graph_pass.h"
 #include "runtime/function/render/render_pipeline/render_graph_import_keys.h"
-#include "runtime/function/render/render_pipeline/render_pipeline_pass_utils.h"
+#include "runtime/function/render/render_pipeline/render_view_utils.h"
 #include "runtime/function/render/render_service/shared_render_service.h"
 #include "runtime/function/render/render_view/render_view.h"
 #include "runtime/function/render/render_view/mesh_view_extension.h"

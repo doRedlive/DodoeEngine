@@ -7,7 +7,7 @@
 
 #include "runtime/function/render/render_pipeline/passes/render_pass_blackboard_keys.h"
 
-#include "runtime/function/render/render_pipeline/render_pipeline_pass_utils.h"
+#include "runtime/function/render/render_pipeline/render_target_utils.h"
 #include "runtime/function/render/render_settings.h"
 
 #include "runtime/function/render/render_graph/render_graph_builder.h"

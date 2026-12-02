@@ -5,8 +5,8 @@
 #include "runtime/function/render/render_frame/frame_telemetry.h"
 #include "runtime/function/render/shader/shader_library.h"
 #include "runtime/function/render/render_service/shared_render_service.h"
-#include "runtime/function/render/render_service/binding_layout_cache.h"
-#include "runtime/function/render/render_pipeline/render_pipeline_pass_utils.h"
+#include "runtime/function/render/render_service/binding_resource_cache.h"
+#include "runtime/function/render/render_pipeline/render_fullscreen_utils.h"
 
 namespace dodoe {
 
@@ -25,7 +25,7 @@ namespace dodoe {
         m_constant_buffer_size = constant_buffer_size;
 
         if (m_shared_render_service) {
-            if (auto* binding_layout_cache = m_shared_render_service->getBindingLayoutCache()) {
+            if (auto* binding_layout_cache = m_shared_render_service->getBindingResourceCache()) {
                 m_binding_layout = binding_layout_cache->getOrCreate(binding_layout_desc);
             }
         }

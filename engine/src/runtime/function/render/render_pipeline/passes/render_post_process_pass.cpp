@@ -7,13 +7,15 @@
 
 #include "render_pass_blackboard_keys.h"
 
-#include "../render_pipeline_pass_utils.h"
+#include "../render_fullscreen_utils.h"
+#include "../render_target_utils.h"
+#include "../render_view_utils.h"
 #include "runtime/function/render/render_service/shared_render_service.h"
 
 #include "runtime/function/render/render_graph/render_graph_builder.h"
 #include "runtime/function/render/shader/shader_parameter.h"
 #include "runtime/function/render/shader/global_samplers.h"
-#include "runtime/function/render/pipeline_state/pipeline_state_cache.h"
+#include "runtime/function/graphics/gfx_pipeline_cache.h"
 #include "runtime/function/render/shader/shader_library.h"
 
 namespace dodoe {
@@ -57,7 +59,7 @@ namespace dodoe {
                 const auto binding_layouts = ShaderBindingReflector<PostProcessPassShaderParams>::getOrCreateLayouts();
 
                 auto binding_sets = ShaderBindingReflector<PostProcessPassShaderParams>::createBindingSets(
-                    *ctx.getSharedRenderService()->getBindingSetCache(),
+                    *ctx.getSharedRenderService()->getBindingResourceCache(),
                     command_list,
                     binding_layouts, shader_params,
                     [&](auto h) { return ctx.resolveTexture(h); },
@@ -68,7 +70,7 @@ namespace dodoe {
                     return;
                 }
 
-                auto pipeline = ctx.getPipelineStateCache()->resolveGraphicsPipeline(
+                auto pipeline = ctx.getPipelineCache()->resolveGraphicsPipeline(
                     rendering_pipeline_utils::BuildFullscreenPipelineDesc(
                         shader_library->getFullscreenVertexShader(),
                         shader_library->getToneMappingPixelShader(),

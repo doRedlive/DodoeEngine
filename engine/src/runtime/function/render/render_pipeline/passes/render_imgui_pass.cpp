@@ -114,7 +114,7 @@ namespace dodoe {
                 const auto framebuffer = ctx.getFramebuffer();
                 m_renderer.render(packet, framebuffer, ctx.getRenderTargetSignature(),
                                   vb, ib, imgui_cb, command_list,
-                                  ctx.getPipelineStateCache(), ctx.getShaderLibrary(), true);
+                                  ctx.getPipelineCache(), ctx.getShaderLibrary(), true);
             });
     }
 

@@ -5,8 +5,7 @@
 #include "runtime/function/render/shader/shader_library.h"
 #include "runtime/function/render/shader/shader_parameter.h"
 #include "runtime/function/render/render_service/shared_render_service.h"
-#include "runtime/function/render/render_service/input_layout_cache.h"
-#include "runtime/function/render/render_service/binding_layout_cache.h"
+#include "runtime/function/render/render_service/binding_resource_cache.h"
 #include "runtime/function/render/render_view/render_view.h"
 #include "runtime/function/render/render_scene/render_scene.h"
 #include "runtime/function/render/render_scene/light_scene_info.h"
@@ -14,7 +13,6 @@
 #include "runtime/function/render/mesh_draw/mesh_pass_type.h"
 #include "runtime/function/render/mesh_draw/mesh_batch.h"
 #include "runtime/function/render/render_pipeline/shadow/shadow_system.h"
-#include "runtime/function/render/render_pipeline/render_pipeline_pass_utils.h"
 #include "runtime/service/reference/baseline_mesh_drawer.h"
 #include "runtime/service/reference/baseline_shaders.h"
 
@@ -34,8 +32,8 @@ namespace dodoe {
         if (!m_shared_render_service || !m_shader_library) {
             return true;
         }
-        auto* binding_layout_cache = m_shared_render_service->getBindingLayoutCache();
-        auto* input_layout_cache = m_shared_render_service->getInputLayoutCache();
+        auto* binding_layout_cache = m_shared_render_service->getBindingResourceCache();
+        auto* input_layout_cache = m_shared_render_service->getBindingResourceCache();
         DO_ASSERT(binding_layout_cache != nullptr, "BaselineShadowPass: binding layout cache is unavailable");
         DO_ASSERT(input_layout_cache != nullptr, "BaselineShadowPass: input layout cache is unavailable");
 
@@ -190,15 +188,14 @@ namespace dodoe {
     }
 
     DynamicArray<BaselineShadowResult> BaselineShadowPass::render(const BaselineFrameContext& frame, RenderView& view,
-                                                                  RenderScene& scene, const BaselineMeshDrawer& mesh_drawer) {
+                                                                  RenderScene& scene, BaselineMeshDrawer& mesh_drawer) {
         DynamicArray<BaselineShadowResult> results{};
-        if (!m_pipeline || m_light_targets.empty() || !m_light_targets[0].depth->isGpuReady() ||
-            !mesh_drawer.getInstanceBuffer()) {
+        if (!m_pipeline || m_light_targets.empty() || !m_light_targets[0].depth->isGpuReady()) {
             return results;
         }
 
         const auto* mesh_ext = view.getExtension<MeshViewExtension>();
-        if (!mesh_ext || mesh_ext->instance_scene_data.empty()) {
+        if (!mesh_ext) {
             return results;
         }
         setSkinningBuffer(scene.getSkinningBuffer());
@@ -241,22 +238,22 @@ namespace dodoe {
             RenderFrameCounters::Self().addBarrier(); m_command_list->commitBarriers();
             m_command_list->clearDepthStencilTexture(target.depth->getRHI(), GfxAllSubresources, true, 1.0f, false, 0);
 
-            const Float quad_size = static_cast<Float>(kShadowMapSize / 2u);
-            for (UInt32 cascade = 0; cascade < kShadowCascadeCount; ++cascade) {
-                const Float x0 = static_cast<Float>(cascade % 2u) * quad_size;
-                const Float y0 = static_cast<Float>(cascade / 2u) * quad_size;
-                const auto cascade_viewport = GfxViewportState().addViewportAndScissorRect(
-                    GfxViewport(x0, x0 + quad_size, y0, y0 + quad_size, 0.0f, 1.0f));
-                const ViewMeshShaderData view_data{result.cascade_view_projections[cascade]};
-                m_command_list->writeBuffer(m_view_cb.Get(), &view_data, sizeof(view_data));
-                const auto cascade_planes = rendering_pipeline_utils::ExtractViewFrustumPlanes(
-                    result.cascade_view_projections[cascade]);
+            if (mesh_drawer.uploadShadowCasterInstances(shadow_data)) {
+                const Float quad_size = static_cast<Float>(kShadowMapSize / 2u);
+                for (UInt32 cascade = 0; cascade < kShadowCascadeCount; ++cascade) {
+                    const Float x0 = static_cast<Float>(cascade % 2u) * quad_size;
+                    const Float y0 = static_cast<Float>(cascade / 2u) * quad_size;
+                    const auto cascade_viewport = GfxViewportState().addViewportAndScissorRect(
+                        GfxViewport(x0, x0 + quad_size, y0, y0 + quad_size, 0.0f, 1.0f));
+                    const ViewMeshShaderData view_data{result.cascade_view_projections[cascade]};
+                    m_command_list->writeBuffer(m_view_cb.Get(), &view_data, sizeof(view_data));
 
-                mesh_drawer.forEachBatch(view, MeshPassType::Shadow, &cascade_planes,
-                    [&](const PrimitiveSceneInfo&, const MeshBatch&, const MeshBatchElement& element, UInt64 instance_offset) {
-                        mesh_drawer.draw(m_pipeline, target.framebuffer->getRHI(), cascade_viewport, element,
-                            instance_offset, m_global_binding_set.Get(), m_view_binding_set.Get());
-                    });
+                    mesh_drawer.forEachShadowCaster(shadow_data, cascade,
+                        [&](const PrimitiveSceneInfo&, const MeshBatch&, const MeshBatchElement& element, UInt64 instance_offset) {
+                            mesh_drawer.drawShadow(m_pipeline, target.framebuffer->getRHI(), cascade_viewport, element,
+                                instance_offset, m_global_binding_set.Get(), m_view_binding_set.Get());
+                        });
+                }
             }
 
             m_command_list->setTextureState(target.depth->getRHI(), GfxAllSubresources, GfxResourceStates::ShaderResource);

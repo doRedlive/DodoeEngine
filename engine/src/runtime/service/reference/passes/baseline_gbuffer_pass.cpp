@@ -6,8 +6,7 @@
 #include "runtime/function/render/shader/shader_library.h"
 #include "runtime/function/render/shader/shader_parameter.h"
 #include "runtime/function/render/render_service/shared_render_service.h"
-#include "runtime/function/render/render_service/input_layout_cache.h"
-#include "runtime/function/render/render_service/binding_layout_cache.h"
+#include "runtime/function/render/render_service/binding_resource_cache.h"
 #include "runtime/function/render/render_scene/render_scene.h"
 #include "runtime/function/render/render_scene/primitive_scene_info.h"
 #include "runtime/function/render/mesh_draw/mesh_draw_types.h"
@@ -35,8 +34,8 @@ namespace dodoe {
         if (!m_shared_render_service || !m_shader_library) {
             return true;
         }
-        auto* binding_layout_cache = m_shared_render_service->getBindingLayoutCache();
-        auto* input_layout_cache = m_shared_render_service->getInputLayoutCache();
+        auto* binding_layout_cache = m_shared_render_service->getBindingResourceCache();
+        auto* input_layout_cache = m_shared_render_service->getBindingResourceCache();
         DO_ASSERT(binding_layout_cache != nullptr, "BaselineGBufferPass: binding layout cache is unavailable");
         DO_ASSERT(input_layout_cache != nullptr, "BaselineGBufferPass: input layout cache is unavailable");
 

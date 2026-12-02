@@ -9,20 +9,20 @@
 #include "runtime/core/channel/gizmo_channel.h"
 #include "runtime/function/render/render_graph/render_graph_builder.h"
 #include "runtime/function/render/render_service/shared_render_service.h"
-#include "runtime/function/render/render_service/input_layout_cache.h"
+#include "runtime/function/render/render_service/binding_resource_cache.h"
 #include "runtime/function/render/shader/shader_library.h"
 #include "runtime/function/graphics/draw_command_list.h"
 
 namespace dodoe {
 
 	void GizmoFeature::initialize(SharedRenderService& resources) {
-	    auto* cache = resources.getBindingLayoutCache();
+	    auto* cache = resources.getBindingResourceCache();
 	    m_binding_layout = cache->getOrCreate(
 	        GfxBindingLayoutDesc().setVisibility(GfxShaderType::All)
 	            .setRegisterSpaceIsDescriptorSet(true)
 	            .addItem(GfxBindingLayoutItem::PushConstants(0, sizeof(float) * 16 + sizeof(float) * 4)));
 
-	    if (auto* input_layout_cache = resources.getInputLayoutCache()) {
+	    if (auto* input_layout_cache = resources.getBindingResourceCache()) {
 	        const DynamicArray<GfxVertexAttributeDesc> attributes = {
 	            GfxVertexAttributeDesc().setName("a_Position").setFormat(GfxFormat::RGB32_FLOAT).setOffset(0).setElementStride(sizeof(GizmoVertex)),
 	            GfxVertexAttributeDesc().setName("a_Color").setFormat(GfxFormat::RGBA32_FLOAT).setOffset(sizeof(Vector3f)).setElementStride(sizeof(GizmoVertex)),

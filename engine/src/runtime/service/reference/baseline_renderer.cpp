@@ -8,7 +8,7 @@
 #include "runtime/function/render/render_view/render_view_family.h"
 #include "runtime/function/render/render_view/render_view.h"
 #include "runtime/function/render/render_scene/render_scene.h"
-#include "runtime/function/render/render_pipeline/render_pipeline_pass_utils.h"
+#include "runtime/function/render/render_pipeline/render_view_utils.h"
 #include "runtime/function/render/render_settings.h"
 #include "runtime/function/render/render_frame/frame_telemetry.h"
 #if defined(DODOE_DEBUG_ENABLED) && defined(DODOE_IMGUI_ENABLED)

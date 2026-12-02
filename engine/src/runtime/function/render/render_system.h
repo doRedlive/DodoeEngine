@@ -74,7 +74,7 @@ namespace dodoe {
         [[nodiscard]] RenderCommandRecorder& getCommandRecorder() { return m_command_recorder; }
 
         void stopRenderThread();
-        void setBaselineRendererHook(std::function<void(GfxContext&, UInt32, RenderViewFamily&, RenderScene&)> hook) { m_baseline_renderer_hook = std::move(hook); }
+        void setBaselineRendererHook(std::function<void(GfxContext&, UInt32, RenderViewFamily&, RenderScene&)> hook);
         void stageResourceCommand(ResourceCommand& cmd);
         void applyRenderPathCommand(RenderPathCommand& cmd);
         void applySceneCommand(RenderScene& scene, SceneCommand& cmd);
@@ -91,6 +91,17 @@ namespace dodoe {
         void renderFrameOnRenderThread();
         void renderFrame();
         void releaseCompletedCommandLists();
+
+        void resolveFramePacket(RenderFramePacket& packet);
+        Bool prepareRenderTargets(const RenderFramePacket& packet, Vector2i window_size, Vector2i pixel_size);
+        Bool applyFrameCommands(RenderFramePacket& packet);
+        FrameContext beginFrameSubmission(UInt32 image_index, Bool defer_uploads);
+        void flushSceneUpdates(RenderScene& scene, FrameContext& frame_ctx);
+        void renderViews(RenderFramePacket& packet, RenderScene& scene, FrameContext& frame_ctx);
+        void submitFrameCommands(FrameContext& frame_ctx, Bool defer_uploads);
+        void presentFrame(FrameContext& frame_ctx);
+        void recordFrameTelemetry(const FrameContext& frame_ctx, Float frame_delta, UInt64 frame_start_us);
+        void renderViewportOverlays(RenderFramePacket& packet);
     };
 
 } // namespace dodoe

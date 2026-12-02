@@ -7,7 +7,7 @@
 #include "runtime/function/render/shader/shader_library.h"
 #include "runtime/function/render/shader/shader_parameter.h"
 #include "runtime/function/render/render_service/shared_render_service.h"
-#include "runtime/function/render/render_service/input_layout_cache.h"
+#include "runtime/function/render/render_service/binding_resource_cache.h"
 #include "runtime/function/render/render_view/render_view.h"
 #include "runtime/function/render/render_view/sprite_view_extension.h"
 #include "runtime/function/render/render_scene/render_scene.h"
@@ -53,7 +53,7 @@ namespace dodoe {
             .addItem(GfxBindingLayoutItem::Sampler(1));
         m_material_binding_layout = m_device->createBindingLayout(material_desc);
 
-        auto* input_layout_cache = m_shared_render_service->getInputLayoutCache();
+        auto* input_layout_cache = m_shared_render_service->getBindingResourceCache();
         DO_ASSERT(input_layout_cache != nullptr, "BaselineSpritePass: input layout cache is unavailable");
         const DynamicArray<GfxVertexAttributeDesc> attributes = {
             GfxVertexAttributeDesc().setName("POSITION").setFormat(GfxFormat::RGB32_FLOAT).setOffset(0).setElementStride(sizeof(QuadVertex)),

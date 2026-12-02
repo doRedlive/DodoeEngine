@@ -2,7 +2,6 @@
 
 #include "deferred_renderer.h"
 
-#include "runtime/function/render/render_pipeline/render_pipeline_pass_utils.h"
 #include "runtime/function/render/render_pipeline/srp/srp_bridge.h"
 #include "runtime/function/render/render_pipeline/render_feature/gbuffer_scene_feature.h"
 #include "runtime/function/render/render_pipeline/render_feature/shadow_scene_feature.h"

@@ -2,7 +2,8 @@
 
 #include "shadow_system.h"
 
-#include "runtime/function/render/render_pipeline/render_pipeline_pass_utils.h"
+#include "runtime/function/render/render_pipeline/render_culling_utils.h"
+#include "runtime/function/render/render_pipeline/render_view_utils.h"
 #include "runtime/function/render/render_scene/light_scene_info.h"
 #include "runtime/function/render/render_scene/primitive_scene_info.h"
 #include "runtime/function/render/render_scene/render_scene.h"

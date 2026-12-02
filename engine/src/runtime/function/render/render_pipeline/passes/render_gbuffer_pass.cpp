@@ -9,7 +9,7 @@
 
 #include "runtime/function/render/render_view/render_view.h"
 #include "runtime/function/render/render_view/mesh_view_extension.h"
-#include "runtime/function/render/render_pipeline/render_pipeline_pass_utils.h"
+#include "runtime/function/render/render_pipeline/render_view_utils.h"
 #include "runtime/function/render/render_settings.h"
 
 #include "runtime/function/render/mesh_draw/lit_mesh_processor.h"

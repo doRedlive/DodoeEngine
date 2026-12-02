@@ -4,7 +4,8 @@
 
 #include "runtime/function/graphics/gfx.h"
 #include "runtime/function/graphics/gfx_context.h"
-#include "../render_pipeline_pass_utils.h"
+#include "../render_target_utils.h"
+#include "../render_view_utils.h"
 #include "render_pass_blackboard_keys.h"
 
 #include "runtime/function/render/render_graph/render_graph_builder.h"
@@ -16,7 +17,7 @@
 #include "runtime/function/render/shader/global_samplers.h"
 #include "runtime/function/render/render_settings.h"
 #include "runtime/function/render/shader/shader_library.h"
-#include "runtime/function/render/pipeline_state/pipeline_state_cache.h"
+#include "runtime/function/graphics/gfx_pipeline_cache.h"
 #include "runtime/core/math/math.h"
 
 #include <algorithm>
@@ -119,7 +120,7 @@ namespace dodoe {
 
                 auto* shared_service = ctx.getSharedRenderService();
                 const auto* shader_library = shared_service ? shared_service->getShaderLibrary() : nullptr;
-                const auto* pipeline_cache = shared_service ? shared_service->getPipelineStateCache() : nullptr;
+                const auto* pipeline_cache = shared_service ? shared_service->getPipelineCache() : nullptr;
                 if (!shader_library || !pipeline_cache) {
                     DO_ERROR("UIPass: shader library or pipeline cache unavailable");
                     return;
@@ -141,13 +142,13 @@ namespace dodoe {
                         return;
                     }
 
-                    auto* set_cache = shared_service->getBindingSetCache();
+                    auto* set_cache = shared_service->getBindingResourceCache();
                     const GfxLogicalBindingSetDesc view_desc = GfxLogicalBindingSetDesc()
                         .addItem(GfxLogicalBindingItem::ConstantBuffer(0, vp_buffer));
                     auto view_binding_set = command_list.createBindingSet(view_desc, m_view_binding_layout);
                     const GfxLogicalBindingSetDesc material_desc = GfxLogicalBindingSetDesc()
                         .addItem(GfxLogicalBindingItem::Sampler(1, GlobalSamplers::Screen()));
-                    auto material_binding_set = set_cache->getOrCreate(command_list, material_desc, m_bindless_binding_layout, 0);
+                    auto material_binding_set = set_cache->getOrCreate(command_list, material_desc, m_bindless_binding_layout);
                     if (!view_binding_set || !material_binding_set) {
                         DO_ERROR("UIPass: failed to create bindless binding set");
                         return;
@@ -239,14 +240,14 @@ namespace dodoe {
                             continue;
                         }
 
-                        auto* set_cache = shared_service->getBindingSetCache();
+                        auto* set_cache = shared_service->getBindingResourceCache();
                         const GfxLogicalBindingSetDesc view_desc = GfxLogicalBindingSetDesc()
                             .addItem(GfxLogicalBindingItem::ConstantBuffer(0, vp_buffer));
                         auto view_binding_set = command_list.createBindingSet(view_desc, m_view_binding_layout);
                         const GfxLogicalBindingSetDesc material_desc = GfxLogicalBindingSetDesc()
                             .addItem(GfxLogicalBindingItem::Texture_SRV(2, tex_handle))
                             .addItem(GfxLogicalBindingItem::Sampler(1, GlobalSamplers::Screen()));
-                        auto material_binding_set = set_cache->getOrCreate(command_list, material_desc, m_material_binding_layout, 0);
+                        auto material_binding_set = set_cache->getOrCreate(command_list, material_desc, m_material_binding_layout);
 
                         if (!view_binding_set || !material_binding_set) {
                             start = end;

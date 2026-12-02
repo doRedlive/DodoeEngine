@@ -96,7 +96,7 @@ namespace dodoe {
 	                                      const UInt32 swapchain_image_index,
 	                                      DrawCommandList& out_commands,
 	                                      FrameStagingAllocator* frame_staging_allocator,
-	                                      RenderGraphTransientPool* transient_resource_pool) const {
+	                                      RenderGraphTransientPool* transient_resource_pool) {
 	    DO_PROFILE_SCOPE_CATEGORY("BaseRenderer::buildOrderedPasses", "frame");
 	    DO_ASSERT(transient_resource_pool != nullptr,
 	              "BaseRenderer requires a transient resource pool");
@@ -139,6 +139,7 @@ namespace dodoe {
 	        context.shared_render_service = m_shared_render_service;
 	        context.frame_staging_allocator = frame_staging_allocator;
 	        context.transient_resource_pool = transient_resource_pool;
+	        context.framebuffer_pool        = &m_framebuffer_pool;
 	        context.swapchain_image_index  = swapchain_image_index;
 	        graphs[view_index].execute(*m_thread_pool, context, out_commands);
 	    }

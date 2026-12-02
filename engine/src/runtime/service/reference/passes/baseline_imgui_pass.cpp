@@ -10,7 +10,7 @@
 #include "runtime/function/render/shader/shader_library.h"
 #include "runtime/function/render/shader/shader_parameter.h"
 #include "runtime/function/render/render_service/shared_render_service.h"
-#include "runtime/function/render/render_service/input_layout_cache.h"
+#include "runtime/function/render/render_service/binding_resource_cache.h"
 #include "runtime/function/render/render_settings.h"
 
 #include <algorithm>
@@ -42,7 +42,7 @@ namespace dodoe {
         m_binding_layout = m_device->createBindingLayout(layout_desc);
 
         if (auto* input_layout_cache = context.shared_render_service
-                                            ? context.shared_render_service->getInputLayoutCache()
+                                            ? context.shared_render_service->getBindingResourceCache()
                                             : nullptr) {
             const DynamicArray<GfxVertexAttributeDesc> attributes = {
                 GfxVertexAttributeDesc().setName("a_Position").setFormat(GfxFormat::RG32_FLOAT).setOffset(0).setElementStride(sizeof(ImDrawVert)),

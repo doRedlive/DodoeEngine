@@ -1,6 +1,5 @@
 #include "runtime/function/render/render_pipeline/forward_renderer.h"
 
-#include "runtime/function/render/render_pipeline/render_pipeline_pass_utils.h"
 #include "runtime/function/render/render_pipeline/render_feature/forward_lit_scene_feature.h"
 #include "runtime/function/render/render_pipeline/render_feature/msaa_resolve_feature.h"
 #include "runtime/function/render/render_pipeline/render_feature/transparent_scene_feature.h"

@@ -48,7 +48,7 @@ namespace dodoe {
 
         void ensurePipeline();
         DynamicArray<BaselineShadowResult> render(const BaselineFrameContext& frame, RenderView& view,
-                                                  RenderScene& scene, const BaselineMeshDrawer& mesh_drawer);
+                                                  RenderScene& scene, BaselineMeshDrawer& mesh_drawer);
 
     private:
         Bool ensureLightTarget(UInt32 index);

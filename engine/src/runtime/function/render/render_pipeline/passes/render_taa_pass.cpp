@@ -7,16 +7,17 @@
 
 #include "runtime/function/render/render_pipeline/passes/render_pass_blackboard_keys.h"
 
-#include "runtime/function/render/render_pipeline/render_pipeline_pass_utils.h"
+#include "runtime/function/render/render_pipeline/render_fullscreen_utils.h"
+#include "runtime/function/render/render_pipeline/render_view_utils.h"
 #include "runtime/function/render/render_pipeline/render_graph_import_keys.h"
 #include "runtime/function/render/render_pipeline/render_graph_import_registry.h"
 #include "runtime/function/render/render_settings.h"
 
 #include "runtime/function/render/render_frame/frame_staging_allocator.h"
 #include "runtime/function/render/render_graph/render_graph_builder.h"
-#include "runtime/function/render/render_service/binding_layout_cache.h"
+#include "runtime/function/render/render_service/binding_resource_cache.h"
 #include "runtime/function/render/render_service/shared_render_service.h"
-#include "runtime/function/render/pipeline_state/pipeline_state_cache.h"
+#include "runtime/function/graphics/gfx_pipeline_cache.h"
 #include "runtime/function/render/shader/global_samplers.h"
 #include "runtime/function/render/shader/shader_library.h"
 #include "runtime/function/render/shader/shader_parameter.h"
@@ -56,7 +57,7 @@ namespace dodoe {
             return;
         }
         const auto* shader_library = context.shared_render_service->getShaderLibrary();
-        auto* binding_layout_cache = context.shared_render_service->getBindingLayoutCache();
+        auto* binding_layout_cache = context.shared_render_service->getBindingResourceCache();
 
         const auto binding_layout = binding_layout_cache->getOrCreate(
             GfxBindingLayoutDesc()
@@ -166,7 +167,7 @@ namespace dodoe {
                     return;
                 }
 
-                const auto pipeline = ctx.getPipelineStateCache()->resolveGraphicsPipeline(
+                const auto pipeline = ctx.getPipelineCache()->resolveGraphicsPipeline(
                     rendering_pipeline_utils::BuildFullscreenPipelineDesc(
                         shader_library->getFullscreenVertexShader(),
                         shader_library->getTemporalAAPixelShader(),

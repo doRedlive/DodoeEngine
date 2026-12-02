@@ -8,7 +8,7 @@
 #include "runtime/function/render/render_scene/render_scene.h"
 #include "runtime/function/render/render_scene/light_scene_info.h"
 #include "runtime/function/render/texture/texture_manager.h"
-#include "runtime/function/render/render_pipeline/render_pipeline_pass_utils.h"
+#include "runtime/function/render/render_pipeline/render_view_utils.h"
 #include "runtime/core/math/math.h"
 
 namespace dodoe {

@@ -7,9 +7,10 @@
 
 #include "render_pass_blackboard_keys.h"
 
-#include "../render_pipeline_pass_utils.h"
+#include "../render_fullscreen_utils.h"
+#include "../render_view_utils.h"
 
-#include "runtime/function/render/pipeline_state/pipeline_state_cache.h"
+#include "runtime/function/graphics/gfx_pipeline_cache.h"
 #include "runtime/function/render/shader/shader_library.h"
 #include "runtime/function/render/shader/shader_parameter.h"
 #include "runtime/function/render/shader/global_samplers.h"
@@ -94,7 +95,7 @@ namespace dodoe {
 
 
                 auto binding_sets = ShaderBindingReflector<PresentPassShaderParams>::createBindingSets(
-                    *ctx.getSharedRenderService()->getBindingSetCache(),
+                    *ctx.getSharedRenderService()->getBindingResourceCache(),
                     command_list,
                     binding_layouts, shader_params,
                     [&](auto h) { return ctx.resolveTexture(h); },
@@ -105,7 +106,7 @@ namespace dodoe {
                     return;
                 }
 
-                auto pipeline = ctx.getPipelineStateCache()->resolveGraphicsPipeline(
+                auto pipeline = ctx.getPipelineCache()->resolveGraphicsPipeline(
                     rendering_pipeline_utils::BuildFullscreenPipelineDesc(
                         ctx.getShaderLibrary()->getFullscreenVertexShader(),
                         is_2d ? ctx.getShaderLibrary()->getPresent2DPixelShader() : ctx.getShaderLibrary()->getPresentPixelShader(),

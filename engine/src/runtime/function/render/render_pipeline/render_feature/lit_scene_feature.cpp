@@ -4,7 +4,7 @@
 
 
 #include "runtime/function/render/render_service/shared_render_service.h"
-#include "runtime/function/render/render_service/input_layout_cache.h"
+#include "runtime/function/render/render_service/binding_resource_cache.h"
 #include "runtime/function/render/mesh_draw/mesh_draw_types.h"
 #include "runtime/function/render/mesh_draw/mesh_draw_command.h"
 #include "runtime/function/render/mesh_draw/mesh_pass_type.h"
@@ -16,12 +16,11 @@
 #include "runtime/function/render/render_scene/render_scene.h"
 #include "runtime/function/render/render_scene/primitive_render_object.h"
 #include "runtime/function/render/render_scene/light_scene_info.h"
-#include "runtime/function/render/pipeline_state/pipeline_state_cache.h"
+#include "runtime/function/graphics/gfx_pipeline_cache.h"
 #include "runtime/function/render/shader/shader_library.h"
 #include "runtime/function/render/shader/shader_parameter.h"
 #include "runtime/function/render/render_settings.h"
-#include "runtime/function/render/render_service/binding_layout_cache.h"
-#include "runtime/function/render/render_service/binding_set_cache.h"
+#include "runtime/function/render/render_service/binding_resource_cache.h"
 #include "runtime/function/render/mesh_draw/lit_mesh_processor.h"
 #include "runtime/function/render/render_pipeline/shadow/shadow_system.h"
 #include "runtime/core/context/system_context.h"
@@ -162,21 +161,21 @@ namespace dodoe {
         auto* processor = getMeshProcessor();
         DO_ASSERT(processor != nullptr, "LitSceneFeature mesh pass processor is null");
         DO_ASSERT(m_shared_render_service->getShaderLibrary() != nullptr, "LitSceneFeature shader library is null");
-        DO_ASSERT(m_shared_render_service->getPipelineStateCache() != nullptr, "LitSceneFeature pipeline cache is null");
+        DO_ASSERT(m_shared_render_service->getPipelineCache() != nullptr, "LitSceneFeature pipeline cache is null");
 
         const auto& shader_library = *m_shared_render_service->getShaderLibrary();
 
         const auto mesh_vertex_attributes = BuildMeshVertexAttributes();
 
-        auto* input_layout_cache = m_shared_render_service->getInputLayoutCache();
+        auto* input_layout_cache = m_shared_render_service->getBindingResourceCache();
         const auto mesh_input_layout = input_layout_cache
             ? input_layout_cache->getOrCreate(mesh_vertex_attributes, shader_library.getLitVertexShader())
             : GfxInputLayoutHandle{};
 
-        auto* pso_cache = m_shared_render_service->getPipelineStateCache();
+        auto* pso_cache = m_shared_render_service->getPipelineCache();
         DO_ASSERT(pso_cache != nullptr, "LitSceneFeature PSO cache is null");
 
-        auto* binding_layout_cache = m_shared_render_service->getBindingLayoutCache();
+        auto* binding_layout_cache = m_shared_render_service->getBindingResourceCache();
         auto* descriptor_table = m_shared_render_service->getDescriptorTable();
 
         GfxBindingLayoutHandle pass_binding_layout{};
@@ -207,7 +206,6 @@ namespace dodoe {
             }
         }
         const auto pipeline = pso_cache->resolveGraphicsPipeline(
-            getMeshPassType(),
             pipeline_desc,
             getFramebufferInfo(),
             cmd_list);
