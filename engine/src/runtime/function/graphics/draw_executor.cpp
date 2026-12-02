@@ -13,7 +13,7 @@ namespace dodoe {
         }
 
         gfx_cmd->open();
-        SubmissionExecutor::prepareAndReplay(*frame_ctx.command_list, device, *gfx_cmd);
+        SubmissionExecutor::PrepareAndReplay(*frame_ctx.command_list, device, *gfx_cmd);
         gfx_cmd->close();
 
         device->executeCommandList(gfx_cmd);

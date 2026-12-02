@@ -1,17 +1,31 @@
 // do@Redlive
 
-#include "pipeline_state_cache.h"
+#include "gfx_pipeline_cache.h"
 
+#include "draw_command_list.h"
 
 namespace dodoe {
 
-    GfxGraphicsPipelineHandle PipelineStateCache::resolveGraphicsPipeline(
-        const MeshPassType pass_type,
+    void GfxPipelineCache::initialize(const GfxDeviceHandle& device) {
+        DO_PROFILE_SCOPE_CATEGORY("GfxPipelineCache::initialize", "startup");
+        m_device = device;
+        DO_ASSERT(m_device != nullptr, "GfxPipelineCache requires a valid device");
+    }
+
+    void GfxPipelineCache::shutdown() {
+        DO_PROFILE_SCOPE_CATEGORY("GfxPipelineCache::shutdown", "shutdown");
+        std::lock_guard<std::mutex> lock(m_mutex);
+        DO_INFO("GfxPipelineCache: releasing {} graphics pipeline(s)", m_pipelines.size());
+        m_pipelines.clear();
+        m_device = nullptr;
+    }
+
+    GfxGraphicsPipelineHandle GfxPipelineCache::resolveGraphicsPipeline(
         const GfxGraphicsPipelineDesc& pipeline_desc,
         const GfxFramebufferInfo& framebuffer_info,
         DrawCommandList& command_list) const
     {
-        DO_ASSERT(m_device != nullptr, "PipelineStateCache device is null");
+        DO_ASSERT(m_device != nullptr, "GfxPipelineCache device is null");
 
         GfxGraphicsPipelineDesc effective_desc = pipeline_desc;
         if (framebuffer_info.getSampleCount() > 1) {
@@ -21,10 +35,10 @@ namespace dodoe {
             effective_desc.renderState.setRasterState(raster_state);
         }
 
-        const auto cache_key = BuildGraphicsPipelineCacheKey(pass_type, effective_desc, framebuffer_info);
+        const auto cache_key = BuildCacheKey(effective_desc, framebuffer_info);
         std::lock_guard<std::mutex> lock(m_mutex);
-        const auto cache_it = m_graphics_pipelines.find(cache_key);
-        if (cache_it != m_graphics_pipelines.end()) {
+        const auto cache_it = m_pipelines.find(cache_key);
+        if (cache_it != m_pipelines.end()) {
             if (!cache_it->second->isGpuReady()) {
                 command_list.requestRealize(cache_it->second);
             }
@@ -33,33 +47,28 @@ namespace dodoe {
 
         auto handle = command_list.createGraphicsPipeline(effective_desc, framebuffer_info);
         if (!handle) {
-            DO_ERROR("PipelineStateCache: failed to create graphics pipeline");
+            DO_ERROR("GfxPipelineCache: failed to create graphics pipeline");
             return {};
         }
-        m_graphics_pipelines.emplace(cache_key, handle);
+        m_pipelines.emplace(cache_key, handle);
         return handle;
     }
 
-    GfxGraphicsPipelineHandle PipelineStateCache::resolveGraphicsPipeline(
-        const GfxGraphicsPipelineDesc& pipeline_desc,
-        const GfxFramebufferInfo& framebuffer_info,
-        DrawCommandList& command_list) const
-    {
-        return resolveGraphicsPipeline(MeshPassType::Count, pipeline_desc, framebuffer_info, command_list);
-    }
-
-    void PipelineStateCache::clear() {
+    void GfxPipelineCache::clear() {
         std::lock_guard<std::mutex> lock(m_mutex);
-        m_graphics_pipelines.clear();
+        m_pipelines.clear();
     }
 
-    GraphicsPipelineCacheKey PipelineStateCache::BuildGraphicsPipelineCacheKey(
-        const MeshPassType pass_type,
+    Size_t GfxPipelineCache::size() const {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        return m_pipelines.size();
+    }
+
+    GfxPipelineCacheKey GfxPipelineCache::BuildCacheKey(
         const GfxGraphicsPipelineDesc& pipeline_desc,
         const GfxFramebufferInfo& framebuffer_info)
     {
-        GraphicsPipelineCacheKey key{};
-        key.pass_type = pass_type;
+        GfxPipelineCacheKey key{};
         key.primitive_type = pipeline_desc.primType;
         key.patch_control_points = pipeline_desc.patchControlPoints;
         key.input_layout = pipeline_desc.inputLayout.Get();

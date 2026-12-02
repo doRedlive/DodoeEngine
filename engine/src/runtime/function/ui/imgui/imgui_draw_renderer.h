@@ -18,7 +18,7 @@ namespace dodoe {
     };
 
     class DrawCommandList;
-    class PipelineStateCache;
+    class GfxPipelineCache;
     class ShaderLibrary;
 
     class ImGuiDrawRenderer {
@@ -43,7 +43,7 @@ namespace dodoe {
                     const GfxBufferHandle& index_buffer,
                     const GfxBufferHandle& constant_buffer,
                     DrawCommandList& command_list,
-                    const PipelineStateCache* pipeline_cache,
+                    const GfxPipelineCache* pipeline_cache,
                     const ShaderLibrary* shader_library,
                     Bool buffers_uploaded = false);
         static ImGuiViewportConstants makeViewportConstants(const ImGuiRenderPacket& packet);

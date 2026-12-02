@@ -86,6 +86,13 @@ namespace dodoe {
         }
         m_gpu_driven_supported = RenderSettings::GetResolvedFeatures().gpu_driven_active;
         DO_INFO("GfxContext: resolved gpu-driven rendering={}", m_gpu_driven_supported);
+
+        // Pipeline objects belong to the device, not to a renderer: every render
+        // path drawing through this context shares the same table.
+        m_pipeline_cache = create_scope<GfxPipelineCache>();
+        if (m_pipeline_cache) {
+            m_pipeline_cache->initialize(m_device);
+        }
     }
 
     void GfxContext::initializeVulkan(const GfxContextCreateInfo& create_info) {
@@ -213,6 +220,10 @@ namespace dodoe {
             m_main_surface.reset();
         }
         GDrawCommandList.shutdown();
+        if (m_pipeline_cache) {
+            m_pipeline_cache->shutdown();
+            m_pipeline_cache.reset();
+        }
         if (m_device) {
             m_device->waitForIdle();
             m_device->runGarbageCollection();

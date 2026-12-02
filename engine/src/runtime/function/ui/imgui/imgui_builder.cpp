@@ -132,7 +132,7 @@ namespace dodoe {
     }
 
     void ImGuiBuilder::InstallViewportRenderer(GfxContext& gfx, ImGuiDrawRenderer draw_renderer,
-                                               const PipelineStateCache* pipeline_cache,
+                                               const GfxPipelineCache* pipeline_cache,
                                                const ShaderLibrary* shader_library) {
         if (!ImGui::GetCurrentContext()) {
             return;

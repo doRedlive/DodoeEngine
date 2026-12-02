@@ -143,15 +143,13 @@ namespace dodoe {
 
     } // namespace
 
-    Bool SubmissionExecutor::prepareResources(DrawCommandList& commands, GfxDeviceHandle device) {
-        DO_PROFILE_SCOPE_CATEGORY("SubmissionExecutor::prepareResources", "resource");
+    Bool SubmissionExecutor::PrepareResources(DrawCommandList& commands, GfxDeviceHandle device) {
+        DO_PROFILE_SCOPE_CATEGORY("SubmissionExecutor::PrepareResources", "resource");
         if (!device) {
-            DO_ERROR("SubmissionExecutor::prepareResources: graphics device is unavailable");
+            DO_ERROR("SubmissionExecutor::PrepareResources: graphics device is unavailable");
             return false;
         }
 
-        // Discover leaf dependencies even when their original creation list is not
-        // part of this submission (for example, a cached pending binding set).
         UnorderedSet<const void*> visited;
         Bool ready = true;
         auto texture = [&](const GfxTextureHandle& handle) {
@@ -216,17 +214,17 @@ namespace dodoe {
         return ready;
     }
 
-    void SubmissionExecutor::replay(DrawCommandList& commands, GfxCommandList& target) {
-        DO_PROFILE_SCOPE_CATEGORY("SubmissionExecutor::replay", "render-command");
+    void SubmissionExecutor::Replay(DrawCommandList& commands, GfxCommandList& target) {
+        DO_PROFILE_SCOPE_CATEGORY("SubmissionExecutor::Replay", "render-command");
         commands.execute(target);
     }
 
-    Bool SubmissionExecutor::prepareAndReplay(DrawCommandList& commands, GfxDeviceHandle device, GfxCommandList& target) {
-        if (!prepareResources(commands, device)) {
+    Bool SubmissionExecutor::PrepareAndReplay(DrawCommandList& commands, GfxDeviceHandle device, GfxCommandList& target) {
+        if (!PrepareResources(commands, device)) {
             DO_ERROR("SubmissionExecutor: resource preparation failed; submission commands were not replayed");
             return false;
         }
-        replay(commands, target);
+        Replay(commands, target);
         return true;
     }
 

@@ -11,6 +11,7 @@
 
 #include "gfx_viewport_surface.h"
 #include "gfx.h"
+#include "gfx_pipeline_cache.h"
 #include "draw_command_list.h"
 #include "runtime/function/render/render_settings.h"
 
@@ -45,6 +46,7 @@ namespace dodoe {
 
         Scope<GfxViewportSurface> m_main_surface{nullptr};
         DynamicArray<Scope<GfxViewportSurface>> m_secondary_surfaces{};
+        Scope<GfxPipelineCache> m_pipeline_cache{nullptr};
 
         Scope<GfxBackend> m_backend{nullptr};
         GLFWwindow* m_window_handle{nullptr};
@@ -57,6 +59,7 @@ namespace dodoe {
         static void Destroy(Scope<GfxContext>& backend);
 
         [[nodiscard]] GfxDeviceHandle getDevice() const { return m_device; }
+        [[nodiscard]] GfxPipelineCache* getPipelineCache() const { return m_pipeline_cache.get(); }
         [[nodiscard]] const DynamicArray<GfxTextureHandle>& getSwapchainTextures() const;
         [[nodiscard]] GfxFramebufferHandle getSwapchainFramebuffer(UInt32 image_index) const;
         [[nodiscard]] Vector2i getSwapchainExtent2D() const;

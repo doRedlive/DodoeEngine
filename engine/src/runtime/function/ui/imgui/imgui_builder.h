@@ -53,7 +53,7 @@ namespace dodoe {
         static void CleanupImGui();
 
         static void InstallViewportRenderer(GfxContext& gfx, ImGuiDrawRenderer draw_renderer,
-                                            const PipelineStateCache* pipeline_cache,
+                                            const GfxPipelineCache* pipeline_cache,
                                             const ShaderLibrary* shader_library);
         static void UninstallViewportRenderer();
         static void SerializeImGuiDrawData(const ImDrawData* draw_data, ImGuiRenderPacket& out_packet);

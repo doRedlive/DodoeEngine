@@ -4,13 +4,11 @@
 
 #include "dopch.h"
 
-#include "../mesh_draw/mesh_pass_type.h"
-#include "runtime/function/graphics/gfx.h"
+#include "gfx.h"
 
 namespace dodoe {
 
-    struct GraphicsPipelineCacheKey {
-        MeshPassType pass_type{MeshPassType::Opaque};
+    struct GfxPipelineCacheKey {
         GfxPrimitiveType primitive_type{GfxPrimitiveType::TriangleList};
         UInt32 patch_control_points{0};
         GfxInputLayout* input_layout{nullptr};
@@ -24,11 +22,11 @@ namespace dodoe {
         GfxVariableRateShadingState shading_rate_state{};
         GfxFramebufferInfo framebuffer_info{};
 
-        [[nodiscard]] Bool operator==(const GraphicsPipelineCacheKey& other) const;
+        [[nodiscard]] Bool operator==(const GfxPipelineCacheKey& other) const;
     };
 
-    struct GraphicsPipelineCacheKeyHash {
-        [[nodiscard]] Size_t operator()(const GraphicsPipelineCacheKey& key) const;
+    struct GfxPipelineCacheKeyHash {
+        [[nodiscard]] Size_t operator()(const GfxPipelineCacheKey& key) const;
     };
 
 } // dodoe

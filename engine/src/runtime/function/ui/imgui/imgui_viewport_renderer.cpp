@@ -9,7 +9,7 @@
 
 #include "runtime/function/graphics/gfx_context.h"
 #include "runtime/function/graphics/gfx_viewport_surface.h"
-#include "runtime/function/render/pipeline_state/pipeline_state_cache.h"
+#include "runtime/function/graphics/gfx_pipeline_cache.h"
 #include "runtime/function/render/render_service/submission_executor.h"
 #include "runtime/function/render/shader/shader_library.h"
 
@@ -25,11 +25,11 @@ namespace dodoe {
     GfxContext* ImGuiViewportRenderer::s_gfx = nullptr;
     GfxDeviceHandle ImGuiViewportRenderer::s_device{};
     ImGuiDrawRenderer* ImGuiViewportRenderer::s_draw_renderer = nullptr;
-    const PipelineStateCache* ImGuiViewportRenderer::s_pipeline_cache = nullptr;
+    const GfxPipelineCache* ImGuiViewportRenderer::s_pipeline_cache = nullptr;
     const ShaderLibrary* ImGuiViewportRenderer::s_shader_library = nullptr;
 
     void ImGuiViewportRenderer::Install(GfxContext& gfx, ImGuiDrawRenderer& draw_renderer,
-                                        const PipelineStateCache* pipeline_cache,
+                                        const GfxPipelineCache* pipeline_cache,
                                         const ShaderLibrary* shader_library) {
         if (s_draw_renderer) {
             Uninstall();
@@ -248,7 +248,7 @@ namespace dodoe {
             auto cmd = s_device->createCommandList(
                 GfxCommandListParameters().setLifetimeTracker(data->tracker.Get()));
             cmd->open();
-            const Bool ready = SubmissionExecutor::prepareAndReplay(data->recorder, s_device, *cmd);
+            const Bool ready = SubmissionExecutor::PrepareAndReplay(data->recorder, s_device, *cmd);
             cmd->close();
             if (ready) {
                 s_device->executeCommandList(cmd);

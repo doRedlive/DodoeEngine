@@ -6,7 +6,7 @@
 
 #include "imgui_builder.h"
 
-#include "runtime/function/render/pipeline_state/pipeline_state_cache.h"
+#include "runtime/function/graphics/gfx_pipeline_cache.h"
 #include "runtime/function/render/render_settings.h"
 #include "runtime/function/render/shader/shader_library.h"
 #include "runtime/function/render/shader/global_samplers.h"
@@ -46,7 +46,7 @@ namespace dodoe {
                                    const GfxBufferHandle& index_buffer,
                                    const GfxBufferHandle& constant_buffer,
                                    DrawCommandList& command_list,
-                                   const PipelineStateCache* pipeline_cache,
+                                   const GfxPipelineCache* pipeline_cache,
                                    const ShaderLibrary* shader_library,
                                    Bool buffers_uploaded) {
         if (packet.lists.empty()) {

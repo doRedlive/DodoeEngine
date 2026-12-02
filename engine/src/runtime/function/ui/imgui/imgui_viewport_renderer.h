@@ -18,7 +18,7 @@ namespace dodoe {
     class GfxContext;
     class GfxViewportSurface;
     class ImGuiDrawRenderer;
-    class PipelineStateCache;
+    class GfxPipelineCache;
     class ShaderLibrary;
     struct ImGuiRenderPacket;
 
@@ -46,7 +46,7 @@ namespace dodoe {
         };
 
         static void Install(GfxContext& gfx, ImGuiDrawRenderer& draw_renderer,
-                            const PipelineStateCache* pipeline_cache,
+                            const GfxPipelineCache* pipeline_cache,
                             const ShaderLibrary* shader_library);
         static void Uninstall();
 
@@ -60,7 +60,7 @@ namespace dodoe {
         static GfxContext* s_gfx;
         static GfxDeviceHandle s_device;
         static ImGuiDrawRenderer* s_draw_renderer;
-        static const PipelineStateCache* s_pipeline_cache;
+        static const GfxPipelineCache* s_pipeline_cache;
         static const ShaderLibrary* s_shader_library;
     };
 

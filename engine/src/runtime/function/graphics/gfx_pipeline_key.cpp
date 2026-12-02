@@ -1,6 +1,6 @@
 // do@Redlive
 
-#include "pso_key.h"
+#include "gfx_pipeline_key.h"
 
 namespace dodoe {
     namespace {
@@ -144,9 +144,8 @@ namespace dodoe {
 
     } // namespace
 
-    Bool GraphicsPipelineCacheKey::operator==(const GraphicsPipelineCacheKey& other) const {
-        if (pass_type != other.pass_type ||
-            primitive_type != other.primitive_type ||
+    Bool GfxPipelineCacheKey::operator==(const GfxPipelineCacheKey& other) const {
+        if (primitive_type != other.primitive_type ||
             patch_control_points != other.patch_control_points ||
             input_layout != other.input_layout ||
             vertex_shader != other.vertex_shader ||
@@ -170,9 +169,8 @@ namespace dodoe {
         return true;
     }
 
-    Size_t GraphicsPipelineCacheKeyHash::operator()(const GraphicsPipelineCacheKey& key) const {
+    Size_t GfxPipelineCacheKeyHash::operator()(const GfxPipelineCacheKey& key) const {
         Size_t hash_value = 0;
-        hash_combine(hash_value, static_cast<UInt32>(key.pass_type));
         hash_combine(hash_value, static_cast<UInt32>(key.primitive_type));
         hash_combine(hash_value, key.patch_control_points);
         hash_combine(hash_value, reinterpret_cast<Size_t>(key.input_layout));
