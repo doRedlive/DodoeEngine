@@ -1132,6 +1132,36 @@ void ProjectManagerWindow::onNewProject()
     file.write(QJsonDocument(root).toJson(QJsonDocument::Indented));
     file.close();
 
+    QJsonObject renderSettings;
+    renderSettings["api"] = 3;
+    renderSettings["pipeline"] = 3;
+    renderSettings["present_mode"] = 1;
+    renderSettings["enable_single_thread"] = false;
+    renderSettings["enable_baseline_renderer"] = false;
+    renderSettings["windowless"] = false;
+
+    QJsonObject appConfig;
+    appConfig["name"] = name;
+    appConfig["app_mode"] = 0;
+    appConfig["engine_mode"] = 0;
+    appConfig["width"] = 1920;
+    appConfig["height"] = 1080;
+    appConfig["window_resizeable"] = true;
+    appConfig["render_settings"] = renderSettings;
+
+    QFile appConfigFile(QDir(fullDir).filePath(QStringLiteral("app_config.json")));
+    if (!appConfigFile.open(QIODevice::WriteOnly)) {
+        QMessageBox box(this);
+        box.setWindowTitle(tr("Create Project"));
+        box.setText(tr("Could not create app_config.json."));
+        setupFramelessMessageBox(&box);
+        box.exec();
+        QDir(fullDir).removeRecursively();
+        return;
+    }
+    appConfigFile.write(QJsonDocument(appConfig).toJson(QJsonDocument::Indented));
+    appConfigFile.close();
+
     QJsonObject sceneRoot;
     sceneRoot["m_name"] = QStringLiteral("Main");
     sceneRoot["m_entities"] = sceneEntities(dialog.templateId());
