@@ -38,6 +38,7 @@ private:
     void commitComponentValue(Size_t index, bool managed, const Json& value,
                               const QString& fieldPath = QString());
     bool canAppendComponentSections() const;
+    bool canUpdateComponentSections() const;
     void updateSectionsSnapshot();
 
     Scope<InspectorViewModel> m_viewModel;
@@ -53,9 +54,12 @@ private:
     DynamicArray<bool> m_managedComponentExpanded;
     DynamicArray<QPointer<QWidget>> m_nativeSections;
     DynamicArray<QPointer<QWidget>> m_managedSections;
+    DynamicArray<Size_t> m_nativeSectionIndices;
+    DynamicArray<Size_t> m_managedSectionIndices;
     QPointer<QWidget> m_addButton = nullptr;
     bool m_frameEntityValid = false;
     UInt64 m_frameEntityUuid = 0;
+    String m_frameName;
     DynamicArray<UInt64> m_frameMultiSelection;
     DynamicArray<String> m_frameNativeTypes;
     DynamicArray<String> m_frameManagedTypes;

@@ -10,6 +10,7 @@
 #include "ui/common/QtStringInterop.h"
 #include "ui/inspector/EditorJsonWidget.h"
 #include "ui/inspector/EditorRemoteWidget.h"
+#include "ui/shell/FramelessChrome.h"
 
 #include <set>
 
@@ -108,6 +109,9 @@ QString inspectorSectionName(const QString& typeName)
     if (name.endsWith(QLatin1String(suffix))) {
         name.chop(static_cast<int>(std::char_traits<char>::length(suffix)));
     }
+    if (name.endsWith(QLatin1String("2d"), Qt::CaseInsensitive)) {
+        name.replace(name.size() - 1, 1, QStringLiteral("D"));
+    }
     return name;
 }
 
@@ -202,8 +206,23 @@ void InspectorPanel::refresh()
     const InspectorEntityModel& entity = m_viewModel->entity();
     const bool incremental = !assetModel.valid && entity.valid
         && canAppendComponentSections();
+    bool updatable = !incremental && !assetModel.valid && entity.valid
+        && canUpdateComponentSections();
+    if (updatable) {
+        const auto hasUnsupportedChange = [](const DynamicArray<InspectorComponentModel>& components,
+                                             const DynamicArray<Json>& values) {
+            for (Size_t i = 0; i < components.size() && i < values.size(); ++i) {
+                if (components[i].value != values[i] && components[i].hasCustomUI) return true;
+            }
+            return false;
+        };
+        if (hasUnsupportedChange(entity.nativeComponents, m_frameNativeValues) ||
+            hasUnsupportedChange(entity.managedComponents, m_frameManagedValues)) {
+            updatable = false;
+        }
+    }
 
-    if (!incremental) {
+    if (!incremental && !updatable) {
         setUpdatesEnabled(false);
         QLayoutItem* child = nullptr;
         m_viewModel->endInteractiveEdit();
@@ -220,6 +239,8 @@ void InspectorPanel::refresh()
         }
         m_nativeSections.clear();
         m_managedSections.clear();
+        m_nativeSectionIndices.clear();
+        m_managedSectionIndices.clear();
         m_addButton = nullptr;
         m_frameEntityValid = false;
         m_frameEntityUuid = 0;
@@ -379,7 +400,7 @@ void InspectorPanel::refresh()
     }
 
     QLineEdit* filter = nullptr;
-    if (!incremental) {
+    if (!incremental && !updatable) {
         auto* selectionBar = new QWidget(this);
         selectionBar->setObjectName(QStringLiteral("inspectorSelectionBar"));
         auto* selectionLayout = new QHBoxLayout(selectionBar);
@@ -461,7 +482,7 @@ void InspectorPanel::refresh()
         section->setVisible(matches);
     };
 
-    if (!incremental && !entity.multiSelection.empty()) {
+    if (!incremental && !updatable && !entity.multiSelection.empty()) {
         auto* multiLabel = new QLabel(tr("%1 GameObjects selected").arg(entity.multiSelection.size() + 1), this);
         multiLabel->setObjectName(QStringLiteral("inspectorMultiSelection"));
         m_layout->addWidget(multiLabel);
@@ -649,7 +670,25 @@ void InspectorPanel::refresh()
         return section;
     };
 
-    if (incremental) {
+    if (updatable) {
+        const auto refreshSectionValues = [this](const DynamicArray<InspectorComponentModel>& components,
+                                                 const DynamicArray<QPointer<QWidget>>& sections,
+                                                 const DynamicArray<Size_t>& sectionIndices,
+                                                 const DynamicArray<Json>& values) {
+            for (Size_t i = 0; i < components.size() && i < values.size(); ++i) {
+                if (components[i].value == values[i]) continue;
+                for (Size_t k = 0; k < sections.size() && k < sectionIndices.size(); ++k) {
+                    if (!sections[k] || sectionIndices[k] != i) continue;
+                    if (auto* editor = sections[k]->findChild<EditorJsonWidget*>()) {
+                        editor->setValue(components[i].value);
+                    }
+                    break;
+                }
+            }
+        };
+        refreshSectionValues(entity.nativeComponents, m_nativeSections, m_nativeSectionIndices, m_frameNativeValues);
+        refreshSectionValues(entity.managedComponents, m_managedSections, m_managedSectionIndices, m_frameManagedValues);
+    } else if (incremental) {
         setUpdatesEnabled(false);
         for (Size_t i = m_frameNativeTypes.size(); i < entity.nativeComponents.size(); ++i) {
             if (auto* section = addComponentSection(entity.nativeComponents[i], i, false)) {
@@ -662,6 +701,7 @@ void InspectorPanel::refresh()
                 const int position = anchor ? m_layout->indexOf(anchor) : m_layout->count();
                 m_layout->insertWidget(position, section);
                 m_nativeSections.push_back(section);
+                m_nativeSectionIndices.push_back(i);
                 applyFilterToSection(section);
             }
         }
@@ -671,6 +711,7 @@ void InspectorPanel::refresh()
                                                  : m_layout->count();
                 m_layout->insertWidget(position, section);
                 m_managedSections.push_back(section);
+                m_managedSectionIndices.push_back(i);
                 applyFilterToSection(section);
             }
         }
@@ -680,12 +721,14 @@ void InspectorPanel::refresh()
         for (Size_t i = 0; i < entity.nativeComponents.size(); ++i) {
             if (auto* section = addComponentSection(entity.nativeComponents[i], i, false)) {
                 m_nativeSections.push_back(section);
+                m_nativeSectionIndices.push_back(i);
                 m_layout->addWidget(section);
             }
         }
         for (Size_t i = 0; i < entity.managedComponents.size(); ++i) {
             if (auto* section = addComponentSection(entity.managedComponents[i], i, true)) {
                 m_managedSections.push_back(section);
+                m_managedSectionIndices.push_back(i);
                 m_layout->addWidget(section);
             }
         }
@@ -699,7 +742,7 @@ void InspectorPanel::refresh()
         });
     }
 
-    if (incremental) {
+    if (incremental || updatable) {
         updateSectionsSnapshot();
         restoreViewState();
         return;
@@ -710,7 +753,10 @@ void InspectorPanel::refresh()
     addBtn->setCursor(Qt::PointingHandCursor);
     auto* addMenu = new QFrame(addBtn, Qt::Popup);
     addMenu->setObjectName(QStringLiteral("inspectorComponentPicker"));
+    addMenu->setProperty("editorWorkspace", true);
+    addMenu->setAttribute(Qt::WA_StyledBackground, true);
     addMenu->setFixedSize(320, 360);
+    applyRoundedCorners(addMenu, 8);
     auto* pickerLayout = new QVBoxLayout(addMenu);
     auto* search = new QLineEdit(addMenu);
     search->setObjectName(QStringLiteral("inspectorAddSearch"));
@@ -738,7 +784,8 @@ void InspectorPanel::refresh()
             const QString type = ToQString(typeName);
             QString group = tr("Scripts");
             if (type.contains(QStringLiteral("Collider")) || type.contains(QStringLiteral("Rigidbody"))) group = tr("Physics");
-            else if (type.contains(QStringLiteral("Renderer")) || type.contains(QStringLiteral("Light"))) group = tr("Rendering");
+            else if (type.contains(QStringLiteral("Light"))) group = tr("Lighting");
+            else if (type.contains(QStringLiteral("Renderer"))) group = tr("Rendering");
             else if (type == QStringLiteral("CameraComponent")) group = tr("Camera");
             else if (type.contains(QStringLiteral("Animator"))) group = tr("Animation");
             else if (type == QStringLiteral("TagComponent") || type == QStringLiteral("TransformComponent")
@@ -849,11 +896,46 @@ bool InspectorPanel::canAppendComponentSections() const
     return true;
 }
 
+bool InspectorPanel::canUpdateComponentSections() const
+{
+    const InspectorEntityModel& entity = m_viewModel->entity();
+    if (!m_frameEntityValid || !m_addButton || entity.uuid != m_frameEntityUuid) {
+        return false;
+    }
+    if (entity.name != m_frameName) {
+        return false;
+    }
+    if (entity.multiSelection.size() != m_frameMultiSelection.size()) {
+        return false;
+    }
+    for (Size_t i = 0; i < entity.multiSelection.size(); ++i) {
+        if (entity.multiSelection[i] != m_frameMultiSelection[i]) {
+            return false;
+        }
+    }
+    if (entity.nativeComponents.size() != m_frameNativeTypes.size() ||
+        entity.managedComponents.size() != m_frameManagedTypes.size()) {
+        return false;
+    }
+    if (m_nativeSectionIndices.size() != m_nativeSections.size() ||
+        m_managedSectionIndices.size() != m_managedSections.size()) {
+        return false;
+    }
+    for (Size_t i = 0; i < entity.nativeComponents.size(); ++i) {
+        if (entity.nativeComponents[i].typeName != m_frameNativeTypes[i]) return false;
+    }
+    for (Size_t i = 0; i < entity.managedComponents.size(); ++i) {
+        if (entity.managedComponents[i].typeName != m_frameManagedTypes[i]) return false;
+    }
+    return true;
+}
+
 void InspectorPanel::updateSectionsSnapshot()
 {
     const InspectorEntityModel& entity = m_viewModel->entity();
     m_frameEntityValid = true;
     m_frameEntityUuid = entity.uuid;
+    m_frameName = entity.name;
     m_frameMultiSelection = entity.multiSelection;
     m_frameNativeTypes.clear();
     m_frameNativeValues.clear();

@@ -165,6 +165,9 @@ bool UpdateComponentCommand::execute(EditorDocumentModel& model) {
     if (m_oldValue.is_null()) {
         m_oldValue = entity->nativeComponents[m_index].value;
     }
+    if (entity->nativeComponents[m_index].value == m_newValue) {
+        return true;
+    }
     model.updateComponent(m_uuid, m_index, m_newValue);
     return true;
 }
@@ -229,6 +232,9 @@ bool UpdateManagedComponentCommand::execute(EditorDocumentModel& model) {
     }
     if (m_oldValue.is_null()) {
         m_oldValue = entity->managedComponents[m_index].value;
+    }
+    if (entity->managedComponents[m_index].value == m_newValue) {
+        return true;
     }
     model.updateManagedComponent(m_uuid, m_index, m_newValue);
     return true;

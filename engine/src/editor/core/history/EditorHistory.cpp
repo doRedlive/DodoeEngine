@@ -5,7 +5,6 @@
 #include "EditorHistory.h"
 
 #include "core/document/EditorDocumentModel.h"
-#include "core/document/EditorDocumentSerializer.h"
 
 #include <utility>
 #include <algorithm>
@@ -26,18 +25,11 @@ EditorCommand* EditorHistory::execute(Scope<EditorCommand> command, EditorDocume
     if (!command) {
         return nullptr;
     }
-    const EditorDocument before{
-        model.name(),
-        model.entities(),
-    };
+    const UInt64 revisionBefore = model.revision();
     if (!command->execute(model)) {
         return nullptr;
     }
-    const EditorDocument after{
-        model.name(),
-        model.entities(),
-    };
-    if (EditorDocumentSerializer::toJson(before) == EditorDocumentSerializer::toJson(after)) {
+    if (model.revision() == revisionBefore) {
         return nullptr;
     }
 
@@ -65,16 +57,9 @@ bool EditorHistory::undo(EditorDocumentModel& model) {
     m_mergeGroup.clear();
     Scope<EditorCommand> command = std::move(m_undoStack.back());
     m_undoStack.pop_back();
-    const EditorDocument before{
-        model.name(),
-        model.entities(),
-    };
+    const UInt64 revisionBefore = model.revision();
     command->revert(model);
-    const EditorDocument after{
-        model.name(),
-        model.entities(),
-    };
-    if (EditorDocumentSerializer::toJson(before) == EditorDocumentSerializer::toJson(after)) {
+    if (model.revision() == revisionBefore) {
         m_undoStack.push_back(std::move(command));
         return false;
     }
@@ -90,19 +75,12 @@ bool EditorHistory::redo(EditorDocumentModel& model) {
     m_mergeGroup.clear();
     Scope<EditorCommand> command = std::move(m_redoStack.back());
     m_redoStack.pop_back();
-    const EditorDocument before{
-        model.name(),
-        model.entities(),
-    };
+    const UInt64 revisionBefore = model.revision();
     if (!command->execute(model)) {
         m_redoStack.push_back(std::move(command));
         return false;
     }
-    const EditorDocument after{
-        model.name(),
-        model.entities(),
-    };
-    if (EditorDocumentSerializer::toJson(before) == EditorDocumentSerializer::toJson(after)) {
+    if (model.revision() == revisionBefore) {
         m_redoStack.push_back(std::move(command));
         return false;
     }

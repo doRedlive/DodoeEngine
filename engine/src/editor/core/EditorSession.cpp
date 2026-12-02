@@ -125,6 +125,9 @@ EditorSession::EditorSession()
     });
 
     m_eventRepublishConnections.push_back(m_documentModel.subscribe([this]() {
+        if (m_transformDragging) {
+            return;
+        }
         m_events.publish(DocumentChangedEvent{String(m_documentModel.path().string())});
     }));
     m_eventRepublishConnections.push_back(m_selection.subscribe([this]() {
@@ -841,7 +844,14 @@ bool EditorSession::renameEntity(UInt64 uuid, const String& name)
     if (!canEditDocument() || !m_documentModel.findEntity(uuid)) {
         return false;
     }
-    m_history.execute(create_scope<RenameEntityCommand>(uuid, name), m_documentModel);
+    const String effective = name.empty() ? String("GameObject") : name;
+    const EditorEntity* current = m_documentModel.findEntity(uuid);
+    if (current->name == effective) {
+        return true;
+    }
+    if (!m_history.execute(create_scope<RenameEntityCommand>(uuid, name), m_documentModel)) {
+        return false;
+    }
     notifyDocumentChanged();
     return true;
 }
@@ -867,7 +877,9 @@ bool EditorSession::addComponent(UInt64 uuid, const EditorComponent& component)
     if (!canEditDocument() || !m_documentModel.findEntity(uuid)) {
         return false;
     }
-    m_history.execute(create_scope<AddComponentCommand>(uuid, component), m_documentModel);
+    if (!m_history.execute(create_scope<AddComponentCommand>(uuid, component), m_documentModel)) {
+        return false;
+    }
     notifyDocumentChanged();
     return true;
 }
@@ -948,7 +960,11 @@ bool EditorSession::updateComponent(UInt64 uuid, Size_t nativeIndex, const Json&
     if (!entity || nativeIndex >= entity->nativeComponents.size()) {
         return false;
     }
-    m_history.execute(create_scope<UpdateComponentCommand>(uuid, nativeIndex, value), m_documentModel);
+    const auto* command = m_history.execute(
+        create_scope<UpdateComponentCommand>(uuid, nativeIndex, value), m_documentModel);
+    if (!command) {
+        return true;
+    }
     notifyDocumentChanged();
     return true;
 }
@@ -981,8 +997,11 @@ bool EditorSession::updateComponentOnEntities(const DynamicArray<UInt64>& uuids,
             break;
         }
     }
-    if (composite->empty() || !m_history.execute(std::move(composite), m_documentModel)) {
+    if (composite->empty()) {
         return false;
+    }
+    if (!m_history.execute(std::move(composite), m_documentModel)) {
+        return true;
     }
     notifyDocumentChanged();
     return true;
@@ -1025,8 +1044,11 @@ bool EditorSession::updateComponentFieldOnEntities(const DynamicArray<UInt64>& u
             break;
         }
     }
-    if (composite->empty() || !m_history.execute(std::move(composite), m_documentModel)) {
+    if (composite->empty()) {
         return false;
+    }
+    if (!m_history.execute(std::move(composite), m_documentModel)) {
+        return true;
     }
     notifyDocumentChanged();
     return true;
@@ -1056,7 +1078,11 @@ bool EditorSession::updateManagedComponent(UInt64 uuid, Size_t index,
     if (!entity || index >= entity->managedComponents.size()) {
         return false;
     }
-    m_history.execute(create_scope<UpdateManagedComponentCommand>(uuid, index, value), m_documentModel);
+    const auto* command = m_history.execute(
+        create_scope<UpdateManagedComponentCommand>(uuid, index, value), m_documentModel);
+    if (!command) {
+        return true;
+    }
     notifyDocumentChanged();
     return true;
 }
@@ -1135,6 +1161,7 @@ void EditorSession::handleBackendEvent(const BackendEventMessage& event)
         m_history.endMerge();
         m_transformDragging = false;
         notifyDocumentChanged();
+        m_events.publish(DocumentChangedEvent{String(m_documentModel.path().string())});
         return;
     }
     if (event.name == "selection_changed" || event.name == "selection_toggle" || event.name == "selection_add") {

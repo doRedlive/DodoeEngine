@@ -52,12 +52,14 @@ public:
 
     ScopedConnection subscribe(std::function<void()> onChange);
     void notifyChanged();
+    UInt64 revision() const { return m_revision; }
 
 private:
     EditorDocument m_document;
     FsPath m_path;
     bool m_hasDocument = false;
     bool m_dirty = false;
+    UInt64 m_revision = 0;
     Signal<> m_changed;
 };
 

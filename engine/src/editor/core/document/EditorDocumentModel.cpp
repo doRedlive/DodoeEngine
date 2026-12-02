@@ -375,6 +375,7 @@ ScopedConnection EditorDocumentModel::subscribe(std::function<void()> onChange) 
 }
 
 void EditorDocumentModel::notifyChanged() {
+    ++m_revision;
     m_changed.fire();
 }
 
