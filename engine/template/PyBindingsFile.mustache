@@ -12,7 +12,10 @@ void RegisterGeneratedComponents(py::module_& m) {
     py::class_<{{class_name}}>(m, "{{class_name}}")
         .def(py::init<>())
 {{#field_defines}}
-        .def_readwrite("{{field_name}}", &{{class_name}}::{{field_name}})
+{{#py_property}}        .def_property("{{field_name}}", &{{class_name}}::{{getter_name}}, &{{class_name}}::{{setter_name}})
+{{/py_property}}
+{{^py_property}}        .def_readwrite("{{field_name}}", &{{class_name}}::{{field_name}})
+{{/py_property}}
 {{/field_defines}}
         ;
 

@@ -58,7 +58,7 @@ public:
             new dodoe::FieldFuncTuple(
                 [](void* instance, void* value) {
                     using FieldType = std::remove_cv_t<std::remove_reference_t<decltype(static_cast<TransformComponent*>(instance)->position)>>;
-                    static_cast<TransformComponent*>(instance)->position = *static_cast<FieldType*>(value);
+                    static_cast<TransformComponent*>(instance)->setPosition(*static_cast<FieldType*>(value));
                 },
                 [](void* instance) -> void* {
                     return &(static_cast<TransformComponent*>(instance)->position);
@@ -78,7 +78,7 @@ public:
             new dodoe::FieldFuncTuple(
                 [](void* instance, void* value) {
                     using FieldType = std::remove_cv_t<std::remove_reference_t<decltype(static_cast<TransformComponent*>(instance)->rotation)>>;
-                    static_cast<TransformComponent*>(instance)->rotation = *static_cast<FieldType*>(value);
+                    static_cast<TransformComponent*>(instance)->setRotation(*static_cast<FieldType*>(value));
                 },
                 [](void* instance) -> void* {
                     return &(static_cast<TransformComponent*>(instance)->rotation);
@@ -98,7 +98,7 @@ public:
             new dodoe::FieldFuncTuple(
                 [](void* instance, void* value) {
                     using FieldType = std::remove_cv_t<std::remove_reference_t<decltype(static_cast<TransformComponent*>(instance)->scale)>>;
-                    static_cast<TransformComponent*>(instance)->scale = *static_cast<FieldType*>(value);
+                    static_cast<TransformComponent*>(instance)->setScale(*static_cast<FieldType*>(value));
                 },
                 [](void* instance) -> void* {
                     return &(static_cast<TransformComponent*>(instance)->scale);

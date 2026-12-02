@@ -1586,10 +1586,9 @@ namespace dodoe {
                 || transform.position.y != position.y
                 || transform.rotation.z != Math::Degrees(b2Rot_GetAngle(rotation));
             if (moved) {
-                transform.position.x = position.x;
-                transform.position.y = position.y;
-                transform.rotation.z = Math::Degrees(b2Rot_GetAngle(rotation));
-                transform.dirty = true;
+                transform.setPosition(Vector3f(position.x, position.y, transform.position.z));
+                transform.setRotation(Vector3f(transform.rotation.x, transform.rotation.y,
+                                               Math::Degrees(b2Rot_GetAngle(rotation))));
             }
         }
     }

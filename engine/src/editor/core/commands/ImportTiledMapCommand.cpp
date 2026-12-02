@@ -101,11 +101,10 @@ bool ImportTiledMapCommand::execute(EditorDocumentModel& model)
         if (tilemapEntity.hasComponent<dodoe::TransformComponent>()) {
             auto& tc = tilemapEntity.getComponent<dodoe::TransformComponent>();
             if (m_position.is_array() && m_position.size() >= 3) {
-                tc.position = dodoe::Vector3f(m_position[0].get<float>(),
-                                              m_position[1].get<float>(),
-                                              m_position[2].get<float>());
+                tc.setPosition(dodoe::Vector3f(m_position[0].get<float>(),
+                                               m_position[1].get<float>(),
+                                               m_position[2].get<float>()));
             }
-            tc.dirty = true;
         }
     }
 

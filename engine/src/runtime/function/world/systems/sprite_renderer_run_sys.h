@@ -12,6 +12,7 @@ namespace dodoe {
 
     class SpriteRendererRunSystem : public System {
         UnorderedSet<UUID> m_submitted_sprites{};
+        UnorderedMap<UUID, UInt32> m_transform_revisions{};
 
     public:
         ~SpriteRendererRunSystem() override;
@@ -24,7 +25,6 @@ namespace dodoe {
         bool syncSpriteRenderer(Entity entity);
         void pruneRemovedSprites(const UnorderedSet<UUID>& active_sprites);
         bool needsSync(Entity entity) const;
-        Matrix4f buildWorldMatrix(const TransformComponent& transform);
         Vector2f computeSpriteNaturalSize(const Sprite* sprite) const;
     };
 

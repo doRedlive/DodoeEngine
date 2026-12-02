@@ -37,8 +37,8 @@ namespace dodoe {
             active_objects.insert(id.id);
 
             syncFoliageRenderer(entity);
+            m_transform_revisions[id.id] = transform.world_revision;
 
-            transform.dirty = false;
             if (entity.hasComponent<HierarchyComponent>()) {
                 entity.getComponent<HierarchyComponent>().dirty = false;
             }
@@ -90,6 +90,7 @@ namespace dodoe {
         for (auto it = m_submitted_objects.begin(); it != m_submitted_objects.end();) {
             if (!active_objects.contains(*it)) {
                 RenderCommandQueue::RemovePrimitive(*it);
+                m_transform_revisions.erase(*it);
                 it = m_submitted_objects.erase(it);
                 continue;
             }
@@ -104,10 +105,13 @@ namespace dodoe {
         const bool hierarchy_dirty = entity.hasComponent<HierarchyComponent>() && entity.getComponent<HierarchyComponent>().dirty;
 
         const auto* render_object = GetRenderSystem()->getRenderScene()->findPrimitive(id.id);
+        const auto revision_it = m_transform_revisions.find(id.id);
+        const bool transform_changed = revision_it == m_transform_revisions.end() ||
+            revision_it->second != transform.world_revision;
         return !m_submitted_objects.contains(id.id) ||
             render_object == nullptr ||
             render_object->getRenderObjectType() != RenderObjectType::Foliage ||
-            transform.dirty ||
+            transform_changed ||
             hierarchy_dirty ||
             id.dirty ||
             foliage.dirty;
@@ -152,13 +156,7 @@ namespace dodoe {
     }
 
     Matrix4f FoliageRendererRunSystem::buildWorldMatrix(const TransformComponent& transform) {
-        Matrix4f world(1.0f);
-        world = Math::Translate(world, transform.position);
-        world = Math::Rotate(world, Math::Radians(transform.rotation.x), Vector3f(1.0f, 0.0f, 0.0f));
-        world = Math::Rotate(world, Math::Radians(transform.rotation.y), Vector3f(0.0f, 1.0f, 0.0f));
-        world = Math::Rotate(world, Math::Radians(transform.rotation.z), Vector3f(0.0f, 0.0f, 1.0f));
-        world = Math::Scale(world, transform.scale);
-        return world;
+        return transform.world_matrix;
     }
 
 } // dodoe

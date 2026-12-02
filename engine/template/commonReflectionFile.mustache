@@ -69,7 +69,7 @@ public:
             new dodoe::FieldFuncTuple(
                 [](void* instance, void* value) {
                     using FieldType = std::remove_cv_t<std::remove_reference_t<decltype(static_cast<{{class_name}}*>(instance)->{{class_field_name}})>>;
-                    static_cast<{{class_name}}*>(instance)->{{class_field_name}} = *static_cast<FieldType*>(value);
+                    {{#class_field_transform}}static_cast<{{class_name}}*>(instance)->{{class_field_setter_name}}(*static_cast<FieldType*>(value));{{/class_field_transform}}{{^class_field_transform}}static_cast<{{class_name}}*>(instance)->{{class_field_name}} = *static_cast<FieldType*>(value);{{/class_field_transform}}
                 },
                 [](void* instance) -> void* {
                     return &(static_cast<{{class_name}}*>(instance)->{{class_field_name}});

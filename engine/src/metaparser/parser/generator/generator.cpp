@@ -4,6 +4,8 @@
 #include "language_types/class.h"
 #include "language_types/enum_def.h"
 
+#include <cctype>
+
 namespace Generator
 {
     void GeneratorInterface::prepareStatus(std::string path)
@@ -114,6 +116,14 @@ namespace Generator
 
             filed_define.set("class_field_name", field->m_name);
             filed_define.set("class_field_type", field->m_type);
+            const bool is_transform = class_temp->getClassName() == "TransformComponent";
+            filed_define.set("class_field_transform", is_transform);
+            std::string setter_name = "set";
+            if (!field->m_name.empty()) {
+                setter_name.push_back(static_cast<char>(std::toupper(static_cast<unsigned char>(field->m_name.front()))));
+                setter_name += field->m_name.substr(1);
+            }
+            filed_define.set("class_field_setter_name", setter_name);
             filed_define.set("class_field_display_name", field->m_display_name);
             bool is_vector = field->m_type.find(vector_prefix) == 0;
             filed_define.set("class_field_is_vector", is_vector);

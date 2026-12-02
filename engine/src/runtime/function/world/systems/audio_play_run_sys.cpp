@@ -33,7 +33,7 @@ namespace dodoe {
                 continue;
             }
             auto& transform = entity.getComponent<TransformComponent>();
-            audio->setListenerPosition(transform.position);
+            audio->setListenerPosition(Vector3f(transform.world_matrix[3]));
             break;
         }
     }
@@ -83,7 +83,7 @@ namespace dodoe {
             audio->setSourceLoop(source_id, src.loop);
             audio->setSourceSpatialBlend(source_id, src.spatial_blend);
             if (src.spatial_blend > 0.0f) {
-                audio->setSourcePosition(source_id, transform.position);
+                audio->setSourcePosition(source_id, Vector3f(transform.world_matrix[3]));
             }
 
             if (src.dirty) {

@@ -16,7 +16,7 @@ namespace dodoe {
 	Entity CreateEntityByScene_Help(Scene* scene, entt::entity handle);
 	entt::entity GetEntityHandle_Help(const Entity& entity);
 
-	class Registry {
+	class DODOE_API Registry {
 	public:
 		Scene* scene_context{ nullptr };
 
@@ -102,6 +102,7 @@ namespace dodoe {
 
 		void destroy(const entt::entity entity) {
 			registry_.destroy(entity);
+			dirty_transform_set_.erase(entity);
 		}
 
 		[[nodiscard]]
@@ -119,6 +120,7 @@ namespace dodoe {
 
 		void clear() {
 			registry_.clear();
+			clearTransformDirtyQueue();
 		}
 
 		template<typename Component, typename Compare>
@@ -272,8 +274,16 @@ namespace dodoe {
 			return registry_;
 		}
 
+		void markTransformDirty(const Entity& entity);
+		void markTransformDirty(entt::entity entity);
+		[[nodiscard]] DynamicArray<Entity> dirtyTransformEntities() const;
+		void clearTransformDirtyQueue() { dirty_transforms_.clear(); dirty_transform_set_.clear(); }
+		void markAllTransformsDirty();
+
 	private:
 		entt::registry registry_{};
+		DynamicArray<entt::entity> dirty_transforms_{};
+		UnorderedSet<entt::entity> dirty_transform_set_{};
 	};
 
 } // dodoe

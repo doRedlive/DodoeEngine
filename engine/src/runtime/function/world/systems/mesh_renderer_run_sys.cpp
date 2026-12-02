@@ -34,8 +34,6 @@ namespace dodoe {
     void MeshRendererRunSystem::update(Registry& reg, float dt) {
         (void)dt;
         if (!GetRenderSystem()) { return; }
-        propagateHierarchyDirty(reg);
-
         auto mesh_view = reg.view<IDComponent, TransformComponent, MeshRendererComponent>();
         UnorderedSet<UUID> active_renderers{};
 
@@ -49,8 +47,8 @@ namespace dodoe {
             active_renderers.insert(id.id);
 
             syncRenderObject(entity);
+            m_transform_revisions[id.id] = transform.world_revision;
 
-            transform.dirty = false;
             if (entity.hasComponent<HierarchyComponent>()) {
                 entity.getComponent<HierarchyComponent>().dirty = false;
             }
@@ -108,6 +106,10 @@ namespace dodoe {
         auto& mesh = entity.getComponent<MeshRendererComponent>();
 
         if (!needsRenderObjectSync(entity, m_submitted_objects)) {
+            if (needsTransformSync(entity, m_submitted_objects)) {
+                RenderCommandQueue::UpdatePrimitiveTransform(id.id, buildWorldMatrix(entity));
+                return true;
+            }
             return false;
         }
 
@@ -158,6 +160,7 @@ namespace dodoe {
         for (auto it = m_submitted_objects.begin(); it != m_submitted_objects.end();) {
             if (active_renderers.find(*it) == active_renderers.end()) {
                 RenderCommandQueue::RemovePrimitive(*it);
+                m_transform_revisions.erase(*it);
                 it = m_submitted_objects.erase(it);
                 continue;
             }
@@ -167,114 +170,38 @@ namespace dodoe {
 
     bool MeshRendererRunSystem::needsRenderObjectSync(Entity entity, const UnorderedSet<UUID>& submitted) {
         const auto& id = entity.getComponent<IDComponent>();
-        const auto& transform = entity.getComponent<TransformComponent>();
         const auto& mesh = entity.getComponent<MeshRendererComponent>();
-        const bool hierarchy_dirty = entity.hasComponent<HierarchyComponent>() && entity.getComponent<HierarchyComponent>().dirty;
-
-        Entity current = entity;
-        while (current.valid() && current.hasComponent<HierarchyComponent>()) {
-            Entity parent = current.getComponent<HierarchyComponent>().parent;
-            if (!parent.valid()) {
-                break;
-            }
-            if (parent.hasComponent<TransformComponent>() && parent.getComponent<TransformComponent>().dirty) {
-                return true;
-            }
-            if (parent.hasComponent<HierarchyComponent>() && parent.getComponent<HierarchyComponent>().dirty) {
-                return true;
-            }
-            current = parent;
-        }
 
         const auto* render_object = GetRenderSystem()->getRenderScene()->findPrimitive(id.id);
         return submitted.find(id.id) == submitted.end() ||
             render_object == nullptr ||
             render_object->getRenderObjectType() != RenderObjectType::StaticMesh ||
             render_object->getMesh() != mesh.mesh.get() ||
-            transform.dirty ||
-            hierarchy_dirty ||
             id.dirty ||
             mesh.dirty;
     }
 
-    void MeshRendererRunSystem::propagateHierarchyDirty(Registry& reg) {
-        auto hier_view = reg.view<HierarchyComponent>();
-        for (auto entity : hier_view) {
-            if (!entity.valid()) {
-                continue;
-            }
-            auto& hier = entity.getComponent<HierarchyComponent>();
-            const bool transform_dirty = entity.hasComponent<TransformComponent>() &&
-                entity.getComponent<TransformComponent>().dirty;
-            if (!hier.dirty && !transform_dirty) {
-                continue;
-            }
+    bool MeshRendererRunSystem::needsTransformSync(Entity entity, const UnorderedSet<UUID>& submitted) const {
+        const auto& id = entity.getComponent<IDComponent>();
+        const auto& transform = entity.getComponent<TransformComponent>();
+        const auto& mesh = entity.getComponent<MeshRendererComponent>();
+        const bool hierarchy_dirty = entity.hasComponent<HierarchyComponent>() && entity.getComponent<HierarchyComponent>().dirty;
 
-            markSubtreeTransformDirty(hier.children, 0);
-
-            if (entity.hasComponent<MeshRendererComponent>() ||
-                entity.hasComponent<SpriteRendererComponent>() ||
-                entity.hasComponent<RectRendererComponent>() ||
-                entity.hasComponent<LineRendererComponent>() ||
-                entity.hasComponent<FoliageRendererComponent>() ||
-                entity.hasComponent<PointLightComponent>() ||
-                entity.hasComponent<SpotLightComponent>() ||
-                entity.hasComponent<DirectionalLightComponent>() ||
-                entity.hasComponent<CameraComponent>()) {
-                continue;
-            }
-
-            hier.dirty = false;
-            if (entity.hasComponent<TransformComponent>()) {
-                entity.getComponent<TransformComponent>().dirty = false;
-            }
+        const auto revision_it = m_transform_revisions.find(id.id);
+        const bool stale = revision_it == m_transform_revisions.end() ||
+            revision_it->second != transform.world_revision || hierarchy_dirty;
+        if (!stale || submitted.find(id.id) == submitted.end()) {
+            return false;
         }
-    }
 
-    void MeshRendererRunSystem::markSubtreeTransformDirty(const std::vector<Entity>& children, std::size_t depth) {
-        if (depth >= kMaxHierarchyDepth) {
-            return;
-        }
-        for (Entity child : children) {
-            if (!child.valid()) {
-                continue;
-            }
-            if (child.hasComponent<TransformComponent>()) {
-                child.getComponent<TransformComponent>().dirty = true;
-            }
-            if (child.hasComponent<HierarchyComponent>()) {
-                markSubtreeTransformDirty(child.getComponent<HierarchyComponent>().children, depth + 1);
-            }
-        }
+        const auto* render_object = GetRenderSystem()->getRenderScene()->findPrimitive(id.id);
+        return render_object != nullptr &&
+            render_object->getRenderObjectType() == RenderObjectType::StaticMesh &&
+            render_object->getMesh() == mesh.mesh.get();
     }
 
     Matrix4f MeshRendererRunSystem::buildWorldMatrix(Entity entity) {
-        std::array<const TransformComponent*, kMaxHierarchyDepth> chain{};
-        std::size_t depth = 0;
-        Entity current = entity;
-        while (current.valid() && current.hasComponent<TransformComponent>() && depth < kMaxHierarchyDepth) {
-            chain[depth++] = &current.getComponent<TransformComponent>();
-            if (!current.hasComponent<HierarchyComponent>()) {
-                break;
-            }
-            current = current.getComponent<HierarchyComponent>().parent;
-        }
-
-        Matrix4f world(1.0f);
-        for (std::size_t i = depth; i > 0; --i) {
-            world = world * buildLocalMatrix(*chain[i - 1]);
-        }
-        return world;
-    }
-
-    Matrix4f MeshRendererRunSystem::buildLocalMatrix(const TransformComponent& transform) {
-        Matrix4f world(1.0f);
-        world = Math::Translate(world, transform.position);
-        world = Math::Rotate(world, Math::Radians(transform.rotation.x), Vector3f(1.0f, 0.0f, 0.0f));
-        world = Math::Rotate(world, Math::Radians(transform.rotation.y), Vector3f(0.0f, 1.0f, 0.0f));
-        world = Math::Rotate(world, Math::Radians(transform.rotation.z), Vector3f(0.0f, 0.0f, 1.0f));
-        world = Math::Scale(world, transform.scale);
-        return world;
+        return entity.getComponent<TransformComponent>().world_matrix;
     }
 
     Scope<PrimitiveRenderObject> MeshRendererRunSystem::buildRenderObject(const MeshRendererComponent& mesh, const UInt32 skinning_offset) {

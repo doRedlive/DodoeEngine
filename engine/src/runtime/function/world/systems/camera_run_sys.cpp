@@ -55,7 +55,7 @@ namespace dodoe {
             auto& cam = reg.get<CameraComponent>(entity);
             auto& tf  = reg.get<TransformComponent>(entity);
 
-            const auto pos = tf.position;
+            const Vector3f pos = Vector3f(tf.world_matrix[3]);
             const auto rot = tf.rotation;
 
             if (cam.type == CameraType::Perspective) {
@@ -81,7 +81,6 @@ namespace dodoe {
             ++camera_index;
 
             cam.dirty = false;
-            tf.dirty = false;
         }
 
         registry.active_count = static_cast<UInt32>(camera_index);

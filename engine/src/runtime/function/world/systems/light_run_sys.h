@@ -11,6 +11,7 @@ namespace dodoe {
 
     class LightRunSystem : public System {
         std::unordered_map<UUID, LightType> m_submitted_lights;
+        UnorderedMap<UUID, UInt32> m_transform_revisions{};
 
     public:
         ~LightRunSystem() override;

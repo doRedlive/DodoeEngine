@@ -37,8 +37,8 @@ namespace dodoe {
             active_sprites.insert(id.id);
 
             syncSpriteRenderer(entity);
+            m_transform_revisions[id.id] = transform.world_revision;
 
-            transform.dirty = false;
             id.dirty = false;
             sr.dirty = false;
         }
@@ -83,11 +83,11 @@ namespace dodoe {
             }
             sprite_object->setSprite(PPtr<Sprite>(resolved));
             const Vector2f natural = computeSpriteNaturalSize(resolved);
-            Matrix4f world = Math::Scale(buildWorldMatrix(transform), Vector3f(natural.x, natural.y, 1.0f));
+            Matrix4f world = Math::Scale(transform.world_matrix, Vector3f(natural.x, natural.y, 1.0f));
             sprite_object->setWorldTransform(world);
         } else {
             sprite_object->setUVRect(0.0f, 0.0f, 1.0f, 1.0f);
-            sprite_object->setWorldTransform(buildWorldMatrix(transform));
+            sprite_object->setWorldTransform(transform.world_matrix);
         }
 
         sprite_object->setColor(sr.color.to_rgba32());
@@ -103,6 +103,7 @@ namespace dodoe {
         for (auto it = m_submitted_sprites.begin(); it != m_submitted_sprites.end();) {
             if (active_sprites.find(*it) == active_sprites.end()) {
                 RenderCommandQueue::RemoveSprite(*it);
+                m_transform_revisions.erase(*it);
                 it = m_submitted_sprites.erase(it);
                 continue;
             }
@@ -115,18 +116,13 @@ namespace dodoe {
         const auto& transform = entity.getComponent<TransformComponent>();
         const auto& sr = entity.getComponent<SpriteRendererComponent>();
 
+        const auto revision_it = m_transform_revisions.find(id.id);
+        const bool transform_changed = revision_it == m_transform_revisions.end() ||
+            revision_it->second != transform.world_revision;
         return m_submitted_sprites.find(id.id) == m_submitted_sprites.end() ||
-            transform.dirty ||
+            transform_changed ||
             id.dirty ||
             sr.dirty;
-    }
-
-    Matrix4f SpriteRendererRunSystem::buildWorldMatrix(const TransformComponent& transform) {
-        Matrix4f world(1.0f);
-        world = Math::Translate(world, Vector3f(transform.position.x, transform.position.y, transform.position.z));
-        world = Math::Rotate(world, Math::Radians(transform.rotation.z), Vector3f(0.0f, 0.0f, 1.0f));
-        world = Math::Scale(world, Vector3f(transform.scale.x, transform.scale.y, 1.0f));
-        return world;
     }
 
     Vector2f SpriteRendererRunSystem::computeSpriteNaturalSize(const Sprite* sprite) const {

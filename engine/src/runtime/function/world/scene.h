@@ -5,6 +5,7 @@
 
 #include "registry.h"
 #include "entity.h"
+#include "components/transform_component.h"
 
 #include "runtime/core/utils/uuid.h"
 
@@ -72,7 +73,14 @@ namespace dodoe {
 
     private:
         template<typename T>
-        void onComponentAdd(Entity entity, T& component) { }
+        void onComponentAdd(Entity entity, T& component) {
+            if constexpr (std::is_same_v<T, TransformComponent>) {
+                component.setDirtyCallback([this, handle = entity.handle()] {
+                    m_reg.markTransformDirty(handle);
+                });
+                m_reg.markTransformDirty(entity.handle());
+            }
+        }
 
         bool initialize(const SceneCreateInfo& info);
         void shutdown();

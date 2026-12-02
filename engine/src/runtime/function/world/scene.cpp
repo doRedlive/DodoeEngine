@@ -111,6 +111,7 @@ namespace dodoe {
                 }
 
                 (void)entry->readJson(component_ptr, component_json);
+                (void)component_db.markComponentDirty(entity, component_res.m_type_name);
             }
         }
 
@@ -617,10 +618,9 @@ namespace dodoe {
 
             if (root.hasComponent<TransformComponent>()) {
                 auto& tc = root.getComponent<TransformComponent>();
-                tc.position = inst.position;
-                tc.rotation = inst.rotation;
-                tc.scale = inst.scale;
-                tc.dirty = true;
+                tc.setPosition(inst.position);
+                tc.setRotation(inst.rotation);
+                tc.setScale(inst.scale);
             }
 
             if (marker.hasComponent<ActiveComponent>() && root.hasComponent<ActiveComponent>()) {
@@ -631,6 +631,8 @@ namespace dodoe {
 
             destroyEntity(marker);
         }
+
+        m_reg.markAllTransformsDirty();
     }
 
     Entity Scene::createEntity(const String& name) {

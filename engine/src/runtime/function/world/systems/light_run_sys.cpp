@@ -92,7 +92,7 @@ namespace dodoe {
         RenderCommandQueue::AddLight(std::move(info));
         m_submitted_lights[id.id] = LightType::Directional;
 
-        transform.dirty = false;
+        m_transform_revisions[id.id] = transform.world_revision;
         id.dirty = false;
         light.dirty = false;
         return true;
@@ -122,7 +122,7 @@ namespace dodoe {
         RenderCommandQueue::AddLight(std::move(info));
         m_submitted_lights[id.id] = LightType::Point;
 
-        transform.dirty = false;
+        m_transform_revisions[id.id] = transform.world_revision;
         id.dirty = false;
         light.dirty = false;
         return true;
@@ -154,7 +154,7 @@ namespace dodoe {
         RenderCommandQueue::AddLight(std::move(info));
         m_submitted_lights[id.id] = LightType::Spot;
 
-        transform.dirty = false;
+        m_transform_revisions[id.id] = transform.world_revision;
         id.dirty = false;
         light.dirty = false;
         return true;
@@ -164,6 +164,7 @@ namespace dodoe {
         for (auto it = m_submitted_lights.begin(); it != m_submitted_lights.end();) {
             if (!active_lights.contains(it->first)) {
                 RenderCommandQueue::RemoveLight(it->first);
+                m_transform_revisions.erase(it->first);
                 it = m_submitted_lights.erase(it);
                 continue;
             }
@@ -181,22 +182,19 @@ namespace dodoe {
                 : entity.getComponent<DirectionalLightComponent>().dirty;
 
         const auto submitted_it = m_submitted_lights.find(id.id);
+        const auto transform_revision_it = m_transform_revisions.find(id.id);
+        const bool transform_changed = transform_revision_it == m_transform_revisions.end() ||
+            transform_revision_it->second != transform.world_revision;
         return submitted_it == m_submitted_lights.end() ||
             submitted_it->second != kind ||
             !GetRenderSystem()->getRenderScene()->hasLight(id.id) ||
-            transform.dirty ||
+            transform_changed ||
             id.dirty ||
             light_dirty;
     }
 
     Matrix4f LightRunSystem::buildWorldMatrix(const TransformComponent& transform) {
-        Matrix4f world(1.0f);
-        world = Math::Translate(world, transform.position);
-        world = Math::Rotate(world, Math::Radians(transform.rotation.x), Vector3f(1.0f, 0.0f, 0.0f));
-        world = Math::Rotate(world, Math::Radians(transform.rotation.y), Vector3f(0.0f, 1.0f, 0.0f));
-        world = Math::Rotate(world, Math::Radians(transform.rotation.z), Vector3f(0.0f, 0.0f, 1.0f));
-        world = Math::Scale(world, transform.scale);
-        return world;
+        return transform.world_matrix;
     }
 
 } // dodoe

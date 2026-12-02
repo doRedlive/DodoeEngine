@@ -387,7 +387,7 @@ namespace dodoe {
             children.push_back(entity);
         }
         if (entity.hasComponent<TransformComponent>()) {
-            entity.getComponent<TransformComponent>().dirty = true;
+            entity.getComponent<TransformComponent>().markChanged();
         }
     }
 

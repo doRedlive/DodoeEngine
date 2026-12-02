@@ -194,10 +194,9 @@ namespace dodoe {
             auto node_entity = cur_scene->createEntity(node.name);
 
             auto& tc = node_entity.getComponent<TransformComponent>();
-            tc.position = node.position;
-            tc.rotation = node.rotation;
-            tc.scale = node.scale;
-            tc.dirty = true;
+            tc.setPosition(node.position);
+            tc.setRotation(node.rotation);
+            tc.setScale(node.scale);
 
             if (node.parent_index >= 0) {
                 AttachChild(node_entities[static_cast<Size_t>(node.parent_index)], node_entity);

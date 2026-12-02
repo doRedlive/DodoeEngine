@@ -37,7 +37,7 @@ namespace dodoe {
 
             auto& t = entity.getComponent<TransformComponent>();
             auto& lc = entity.getComponent<LineRendererComponent>();
-            t.dirty = false;
+            m_transform_revisions[id.id] = t.world_revision;
             id.dirty = false;
             lc.dirty = false;
         }
@@ -70,6 +70,7 @@ namespace dodoe {
         for (auto it = m_submitted.begin(); it != m_submitted.end();) {
             if (active.find(*it) == active.end()) {
                 RenderCommandQueue::RemoveSprite(*it);
+                m_transform_revisions.erase(*it);
                 it = m_submitted.erase(it);
                 continue;
             }
@@ -82,23 +83,20 @@ namespace dodoe {
         const auto& transform = entity.getComponent<TransformComponent>();
         const auto& line = entity.getComponent<LineRendererComponent>();
 
+        const auto revision_it = m_transform_revisions.find(id.id);
+        const bool transform_changed = revision_it == m_transform_revisions.end() ||
+            revision_it->second != transform.world_revision;
         return m_submitted.find(id.id) == m_submitted.end() ||
-            transform.dirty ||
+            transform_changed ||
             id.dirty ||
             line.dirty;
     }
 
     Matrix4f LineRendererRunSystem::buildWorldMatrix(const TransformComponent& transform, const LineRendererComponent& line) const {
-        const Float angle = Math::Radians(transform.rotation.z) + std::atan2(line.direction.y, line.direction.x);
-        const Float scaled_len = line.length * transform.scale.x;
-        const Float scaled_thick = line.thickness * transform.scale.y;
-        const Float half_len = scaled_len * 0.5f;
-
-        Matrix4f world(1.0f);
-        world = Math::Translate(world, Vector3f(transform.position.x, transform.position.y, transform.position.z));
-        world = Math::Rotate(world, angle, Vector3f(0.0f, 0.0f, 1.0f));
-        world = Math::Translate(world, Vector3f(half_len, 0.0f, 0.0f));
-        world = Math::Scale(world, Vector3f(scaled_len, scaled_thick, 1.0f));
+        Matrix4f world = transform.world_matrix;
+        world = Math::Rotate(world, std::atan2(line.direction.y, line.direction.x), Vector3f(0.0f, 0.0f, 1.0f));
+        world = Math::Translate(world, Vector3f(line.length * 0.5f, 0.0f, 0.0f));
+        world = Math::Scale(world, Vector3f(line.length, line.thickness, 1.0f));
         return world;
     }
 

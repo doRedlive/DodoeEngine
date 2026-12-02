@@ -12,6 +12,7 @@ namespace dodoe {
 
     class LineRendererRunSystem : public System {
         UnorderedSet<UUID> m_submitted{};
+        UnorderedMap<UUID, UInt32> m_transform_revisions{};
 
     public:
         ~LineRendererRunSystem() override;

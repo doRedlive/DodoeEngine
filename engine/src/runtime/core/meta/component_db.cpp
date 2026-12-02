@@ -145,7 +145,12 @@ namespace dodoe {
 
         if constexpr (HasDirtyFlag<T>) {
             entry.markDirty = +[](Entity& entity) -> void {
-                if (entity.hasComponent<T>()) {
+                if (!entity.hasComponent<T>()) {
+                    return;
+                }
+                if constexpr (std::is_same_v<T, TransformComponent>) {
+                    entity.getComponent<T>().markChanged();
+                } else {
                     entity.getComponent<T>().dirty = true;
                 }
             };

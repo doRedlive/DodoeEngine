@@ -38,7 +38,7 @@ namespace dodoe {
 
             auto& t = entity.getComponent<TransformComponent>();
             auto& rc = entity.getComponent<RectRendererComponent>();
-            t.dirty = false;
+            m_transform_revisions[id.id] = t.world_revision;
             id.dirty = false;
             rc.dirty = false;
         }
@@ -85,6 +85,7 @@ namespace dodoe {
         for (auto it = m_submitted.begin(); it != m_submitted.end();) {
             if (active.find(*it) == active.end()) {
                 RenderCommandQueue::RemoveSprite(*it);
+                m_transform_revisions.erase(*it);
                 it = m_submitted.erase(it);
                 continue;
             }
@@ -97,17 +98,19 @@ namespace dodoe {
         const auto& transform = entity.getComponent<TransformComponent>();
         const auto& rect = entity.getComponent<RectRendererComponent>();
 
+        const auto revision_it = m_transform_revisions.find(id.id);
+        const bool transform_changed = revision_it == m_transform_revisions.end() ||
+            revision_it->second != transform.world_revision;
         return m_submitted.find(id.id) == m_submitted.end() ||
-            transform.dirty ||
+            transform_changed ||
             id.dirty ||
             rect.dirty;
     }
 
     Matrix4f RectRendererRunSystem::buildWorldMatrix(const TransformComponent& transform, const RectRendererComponent& rect) const {
         Matrix4f world(1.0f);
-        world = Math::Translate(world, Vector3f(transform.position.x, transform.position.y, transform.position.z));
-        world = Math::Rotate(world, Math::Radians(transform.rotation.z), Vector3f(0.0f, 0.0f, 1.0f));
-        world = Math::Scale(world, Vector3f(rect.size.x * transform.scale.x, rect.size.y * transform.scale.y, 1.0f));
+        world = transform.world_matrix;
+        world = Math::Scale(world, Vector3f(rect.size.x, rect.size.y, 1.0f));
         return world;
     }
 

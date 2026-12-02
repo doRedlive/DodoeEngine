@@ -600,6 +600,9 @@ namespace Generator
                 fd.set("field_name", info.field_name);
                 fd.set("field_name_cs", info.field_name_cs);
                 fd.set("field_type_cs", info.field_type_cs);
+                fd.set("py_property", class_temp->getClassName() == "TransformComponent");
+                fd.set("getter_name", "get" + info.field_name_cs);
+                fd.set("setter_name", "set" + info.field_name_cs);
                 fd.set("getter_body", info.cs_proxy_getter);
                 fd.set("setter_body", info.cs_proxy_setter);
                 field_list.push_back(fd);
@@ -673,6 +676,7 @@ namespace Generator
 
             Mustache::data py_class;
             py_class.set("class_name", class_temp->getClassName());
+            py_class.set("is_transform", class_temp->getClassName() == "TransformComponent");
             py_class.set("field_defines", field_list);
             m_pybind_defines.push_back(py_class);
         }

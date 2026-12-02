@@ -662,8 +662,8 @@ namespace dodoe {
             }
 
             if (rb.type == RigidbodyComponent::BodyType::Dynamic) {
-                transform.position = world->getBodyPosition(body_it->second);
-                transform.rotation = Math::EulerAngles(world->getBodyRotation(body_it->second));
+                transform.setPosition(world->getBodyPosition(body_it->second));
+                transform.setRotation(Math::EulerAngles(world->getBodyRotation(body_it->second)));
             } else {
                 const auto last_it = state.last_transform_umap.find(key);
                 if (last_it != state.last_transform_umap.end()

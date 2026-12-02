@@ -30,6 +30,7 @@
 #include "systems/sprite_renderer_run_sys.h"
 #include "systems/mono_run_sys.h"
 #include "systems/tilemap_renderer_run_sys.h"
+#include "systems/transform_update_run_sys.h"
 #include "components/animator_component.h"
 #include "components/joint2d_component.h"
 
@@ -289,6 +290,7 @@ namespace dodoe {
         Ref<System> sky_light = is_2d_only ? nullptr : create_ref<SkyLightRunSystem>();
         Ref<System> physics2d = create_ref<Physics2DRunSystem>();
         Ref<System> physics3d = is_2d_only ? nullptr : create_ref<Physics3dRunSystem>();
+        Ref<System> transform_update = create_ref<TransformUpdateRunSystem>();
         Ref<System> audio_play = create_ref<AudioPlayRunSystem>();
         Ref<System> foliage_renderer = is_2d_only ? nullptr : create_ref<FoliageRendererRunSystem>();
         Ref<System> mesh_system = is_2d_only ? nullptr : create_ref<MeshRendererRunSystem>();
@@ -305,6 +307,7 @@ namespace dodoe {
         registerRuntimeSystem(sky_light);
         registerRuntimeSystem(physics2d);
         registerRuntimeSystem(physics3d);
+        registerRuntimeSystem(transform_update);
         registerRuntimeSystem(audio_play);
         registerRuntimeSystem(foliage_renderer);
         registerRuntimeSystem(mesh_system);
@@ -320,6 +323,7 @@ namespace dodoe {
         registerSimulationSystem(sky_light);
         registerSimulationSystem(physics2d);
         registerSimulationSystem(physics3d);
+        registerSimulationSystem(transform_update);
         registerSimulationSystem(audio_play);
         registerSimulationSystem(foliage_renderer);
         registerSimulationSystem(mesh_system);
