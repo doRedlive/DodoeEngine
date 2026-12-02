@@ -30,7 +30,8 @@ Matrix4f sceneEntityParentTransform(Entity entity)
 {
     // Sprites currently use the flat XY transform in SpriteRendererRunSystem.
     if (!entity || entity.hasComponent<SpriteRendererComponent>() ||
-        entity.hasComponent<RectRendererComponent>() || entity.hasComponent<LineRendererComponent>())
+        entity.hasComponent<RectRendererComponent>() || entity.hasComponent<LineRendererComponent>() ||
+        entity.hasComponent<CircleRendererComponent>())
         return Matrix4f(1.0f);
     std::array<const TransformComponent*, 256> chain{};
     Size_t count = 0;
@@ -48,17 +49,21 @@ Matrix4f sceneEntityTransform(Entity entity)
 {
     if (!entity || !entity.hasComponent<TransformComponent>()) return Matrix4f(1.0f);
     const auto& t = entity.getComponent<TransformComponent>();
-    if (entity.hasComponent<RectRendererComponent>() || entity.hasComponent<LineRendererComponent>()) {
-        // These renderer systems use flat XY coordinates and ignore parent/scale.
-        Matrix4f result = Math::Translate(Matrix4f(1.0f), Vector3f(t.position.x, t.position.y, 0.0f));
+    if (entity.hasComponent<RectRendererComponent>() || entity.hasComponent<LineRendererComponent>() ||
+        entity.hasComponent<CircleRendererComponent>()) {
+        // These renderer systems use flat XY coordinates and ignore parent transforms.
+        Matrix4f result = Math::Translate(Matrix4f(1.0f), Vector3f(t.position.x, t.position.y, t.position.z));
         if (entity.hasComponent<LineRendererComponent>()) {
             const auto& line = entity.getComponent<LineRendererComponent>();
-            return Math::Rotate(result, std::atan2(line.direction.y, line.direction.x), Vector3f(0, 0, 1));
+            const float angle = Math::Radians(t.rotation.z) + std::atan2(line.direction.y, line.direction.x);
+            result = Math::Rotate(result, angle, Vector3f(0, 0, 1));
+        } else {
+            result = Math::Rotate(result, Math::Radians(t.rotation.z), Vector3f(0, 0, 1));
         }
-        return Math::Rotate(result, Math::Radians(t.rotation.z), Vector3f(0, 0, 1));
+        return Math::Scale(result, Vector3f(t.scale.x, t.scale.y, 1.0f));
     }
     if (entity.hasComponent<SpriteRendererComponent>()) {
-        Matrix4f result = Math::Translate(Matrix4f(1.0f), Vector3f(t.position.x, t.position.y, 0.0f));
+        Matrix4f result = Math::Translate(Matrix4f(1.0f), Vector3f(t.position.x, t.position.y, t.position.z));
         result = Math::Rotate(result, Math::Radians(t.rotation.z), Vector3f(0, 0, 1));
         return Math::Scale(result, Vector3f(t.scale.x, t.scale.y, 1.0f));
     }

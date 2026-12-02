@@ -186,7 +186,7 @@ namespace dodoe {
         GfxDepthStencilState depth_stencil_state;
         depth_stencil_state.enableDepthTest().enableDepthWrite().setDepthFunc(GfxComparisonFunc::Greater).disableStencil();
         GfxRasterState raster_state;
-        raster_state.setCullBack();
+        raster_state.setCullBack().setFrontCounterClockwise(true);
         GfxRenderState render_state;
         render_state.setDepthStencilState(depth_stencil_state)
             .setRasterState(raster_state);

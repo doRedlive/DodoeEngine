@@ -60,7 +60,10 @@ namespace dodoe {
         auto pipeline_desc = MakeLitPipelineDesc(context, m_global_binding_layout,
             m_view_binding_layout, m_primitive_binding_layout, m_sampler_binding_layout);
         GfxDepthStencilState depth_stencil_state;
+        GfxRasterState raster_state;
+        raster_state.setFrontCounterClockwise(true);
         GfxRenderState render_state;
+        render_state.setRasterState(raster_state);
         if (getMeshPassType() == MeshPassType::Transparent) {
             depth_stencil_state.disableDepthTest().disableDepthWrite().disableStencil();
             GfxBlendState blend_state;

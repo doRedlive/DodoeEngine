@@ -2,6 +2,8 @@
 
 #include "line_renderer_run_sys.h"
 
+#include <cmath>
+
 #include "runtime/core/context/system_context.h"
 #include "runtime/function/render/render_command_queue.h"
 #include "runtime/function/render/render_pipeline/renderer.h"
@@ -87,14 +89,16 @@ namespace dodoe {
     }
 
     Matrix4f LineRendererRunSystem::buildWorldMatrix(const TransformComponent& transform, const LineRendererComponent& line) const {
-        const Float angle = std::atan2(line.direction.y, line.direction.x);
-        const Float half_len = line.length * 0.5f;
+        const Float angle = Math::Radians(transform.rotation.z) + std::atan2(line.direction.y, line.direction.x);
+        const Float scaled_len = line.length * transform.scale.x;
+        const Float scaled_thick = line.thickness * transform.scale.y;
+        const Float half_len = scaled_len * 0.5f;
 
         Matrix4f world(1.0f);
-        world = Math::Translate(world, Vector3f(transform.position.x, transform.position.y, 0.0f));
+        world = Math::Translate(world, Vector3f(transform.position.x, transform.position.y, transform.position.z));
         world = Math::Rotate(world, angle, Vector3f(0.0f, 0.0f, 1.0f));
         world = Math::Translate(world, Vector3f(half_len, 0.0f, 0.0f));
-        world = Math::Scale(world, Vector3f(line.length, line.thickness, 1.0f));
+        world = Math::Scale(world, Vector3f(scaled_len, scaled_thick, 1.0f));
         return world;
     }
 

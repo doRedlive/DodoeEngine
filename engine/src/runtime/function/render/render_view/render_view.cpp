@@ -123,7 +123,7 @@ namespace dodoe {
             } else {
                 const Vector2f position = sprite_info.getPosition();
                 const Vector2f scale = sprite_info.getScale();
-                world_center = Vector3f(position.x, position.y, 0.0f);
+                world_center = Vector3f(position.x, position.y, sprite_info.getPositionZ());
                 world_extents = Vector3f(scale.x * 0.5f, scale.y * 0.5f, 0.01f);
             }
 

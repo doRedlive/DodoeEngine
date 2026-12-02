@@ -542,6 +542,8 @@ namespace dodoe {
             info.setColor(sprite->getColor());
             info.setMaterialId(sprite->getMaterialId());
             info.setFlags(sprite->getFlags());
+            info.setPositionZ(sprite->getPositionZ());
+            info.setShapeParam(sprite->getShapeParam());
         }
 
         const RenderId key = ToRenderId(id);
@@ -886,7 +888,9 @@ namespace dodoe {
                 gpu_data.scale_x = info->getScale().x;
                 gpu_data.scale_y = info->getScale().y;
                 gpu_data.rotation = info->getRotation();
+                gpu_data.position_z = info->getPositionZ();
                 gpu_data.atlas_index = resolveSpriteAtlasIndex(*info);
+                gpu_data.shape_param = info->getShapeParam();
                 gpu_data.uv_min_x = info->getUVMinX();
                 gpu_data.uv_min_y = info->getUVMinY();
                 gpu_data.uv_max_x = info->getUVMaxX();

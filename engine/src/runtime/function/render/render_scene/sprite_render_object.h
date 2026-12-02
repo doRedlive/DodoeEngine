@@ -32,6 +32,8 @@ namespace dodoe {
         DynamicArray<PPtr<Texture2D>> m_batch_atlases{};
         Vector3f m_bounds_center{0.0f};
         Vector3f m_bounds_extents{0.0f};
+        Float m_position_z{0.0f};
+        Float m_shape_param{0.0f};
 
     public:
         SpriteRenderObject() = default;
@@ -69,6 +71,8 @@ namespace dodoe {
             m_bounds_center = center;
             m_bounds_extents = extents;
         }
+        void setPositionZ(Float position_z) { m_position_z = position_z; }
+        void setShapeParam(Float shape_param) { m_shape_param = shape_param; }
 
         [[nodiscard]] const PPtr<Sprite>& getSprite() const { return m_sprite; }
         [[nodiscard]] UInt32 getAtlasIndex() const { return m_atlas_index; }
@@ -87,6 +91,8 @@ namespace dodoe {
         [[nodiscard]] const DynamicArray<SpriteInstance>& getBatchInstances() const { return m_batch_instances; }
         [[nodiscard]] const Vector3f& getBoundsCenter() const { return m_bounds_center; }
         [[nodiscard]] const Vector3f& getBoundsExtents() const { return m_bounds_extents; }
+        [[nodiscard]] Float getPositionZ() const { return m_position_z; }
+        [[nodiscard]] Float getShapeParam() const { return m_shape_param; }
 
         [[nodiscard]] SpriteInstance buildSpriteInstance(const Vector2f& position, const Vector2f& scale, Float rotation, UInt32 sorting_key) const;
 

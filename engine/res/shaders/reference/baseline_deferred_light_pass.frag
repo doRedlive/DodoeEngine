@@ -11,6 +11,8 @@ const uint kBaselineLightTypeDirectional = 1u;
 const uint kBaselineLightTypePoint = 2u;
 const uint kBaselineLightTypeSpot = 3u;
 
+const float kBaselineIblMaxRadiance = 3.0;
+
 layout(set = DOE_SET_PASS, binding = DOE_PASS_BINDING_CONSTANTS) uniform BaselineDeferredLightUBO {
     vec4 u_LightColorIntensity;
     vec4 u_LightPositionRadius;
@@ -127,17 +129,19 @@ void main()
 
     if (light_type == kBaselineLightTypeAmbient) {
         float intensity = u_IblParams.x;
+        float specular_strength = intensity * u_IblParams.z * pow(1.0 - roughness, 2.0);
         float max_mip = max(u_IblParams.y, 1.0);
         float NoV = max(dot(n, v), 1e-4);
         vec3 f0 = mix(vec3(0.08 * specular), base_color, metallic);
         vec3 f = BaselineFSchlick(f0, NoV);
         vec3 kD = (vec3(1.0) - f) * (1.0 - metallic);
-        vec3 irradiance = evalIrradianceSH(n);
+        vec3 irradiance = min(evalIrradianceSH(n), vec3(kBaselineIblMaxRadiance));
         vec3 diffuse = kD * irradiance * base_color * intensity;
         vec3 R = reflect(-v, n);
         vec3 prefiltered = textureLod(samplerCube(u_SkyboxTexture, u_Sampler), R, roughness * max_mip).rgb;
+        prefiltered = min(prefiltered, vec3(kBaselineIblMaxRadiance));
         vec2 env_brdf = textureLod(sampler2D(u_BrdfLut, u_Sampler), vec2(NoV, roughness), 0.0).rg;
-        vec3 ibl_specular = prefiltered * (f * env_brdf.x + env_brdf.y) * intensity;
+        vec3 ibl_specular = prefiltered * (f * env_brdf.x + env_brdf.y) * specular_strength;
         color = (diffuse + ibl_specular) * ao;
     } else if (light_type == kBaselineLightTypeDirectional) {
         vec3 dir_to_light = normalize(-u_LightDirectionType.xyz);

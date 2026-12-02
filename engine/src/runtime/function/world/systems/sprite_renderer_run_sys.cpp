@@ -123,7 +123,7 @@ namespace dodoe {
 
     Matrix4f SpriteRendererRunSystem::buildWorldMatrix(const TransformComponent& transform) {
         Matrix4f world(1.0f);
-        world = Math::Translate(world, Vector3f(transform.position.x, transform.position.y, 0.0f));
+        world = Math::Translate(world, Vector3f(transform.position.x, transform.position.y, transform.position.z));
         world = Math::Rotate(world, Math::Radians(transform.rotation.z), Vector3f(0.0f, 0.0f, 1.0f));
         world = Math::Scale(world, Vector3f(transform.scale.x, transform.scale.y, 1.0f));
         return world;

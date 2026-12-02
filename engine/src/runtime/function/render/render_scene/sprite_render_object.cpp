@@ -41,6 +41,8 @@ namespace dodoe {
         }
         if (m_color != prev.m_color ||
             m_flags != prev.m_flags ||
+            m_position_z != prev.m_position_z ||
+            m_shape_param != prev.m_shape_param ||
             m_visible != prev.m_visible ||
             m_cast_shadow != prev.m_cast_shadow) {
             flags |= RenderObjectDirtyFlags::State;

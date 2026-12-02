@@ -11,6 +11,7 @@ namespace dodoe {
     void SpriteSceneInfo::setWorldTransform(const Matrix4f& transform) {
         m_world_transform = transform;
         m_position = Vector2f(transform[3]);
+        m_position_z = transform[3].z;
         const Float sx = std::hypot(transform[0][0], transform[0][1]);
         if (sx > 1e-8f) {
             const Float determinant = transform[0][0] * transform[1][1] - transform[1][0] * transform[0][1];
@@ -49,7 +50,9 @@ namespace dodoe {
         instance.scale_x = m_scale.x;
         instance.scale_y = m_scale.y;
         instance.rotation = m_rotation;
+        instance.position_z = m_position_z;
         instance.atlas_index = m_atlas_index;
+        instance.shape_param = m_shape_param;
         instance.uv_min_x = m_uv_min_x;
         instance.uv_min_y = m_uv_min_y;
         instance.uv_max_x = m_uv_max_x;

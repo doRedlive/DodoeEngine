@@ -22,8 +22,9 @@ namespace dodoe {
     struct alignas(16) SpriteGpuData {
         Float position_x, position_y;
         Float scale_x, scale_y;
-        Float rotation, _pad0;
-        UInt32 atlas_index, _pad1;
+        Float rotation, position_z;
+        UInt32 atlas_index;
+        Float shape_param;
         Float uv_min_x, uv_min_y;
         Float uv_max_x, uv_max_y;
         UInt32 color, sorting_key;

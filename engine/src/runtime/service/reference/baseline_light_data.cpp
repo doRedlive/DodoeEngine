@@ -15,6 +15,7 @@ namespace dodoe {
 
     namespace {
         constexpr Size_t kIrradianceShCoefficientCount = 9;
+        constexpr Float kIblSpecularScale = 0.35f;
     }
 
     void BaselineLightList::build(RenderView& view, RenderScene& scene,
@@ -71,7 +72,7 @@ namespace dodoe {
         if (!out.skybox_texture) {
             out.skybox_texture = scene.getTextureManager()->getFallbackCubemap()->getGpuHandle();
         }
-        ambient.ibl_params = Vector4f(sky_intensity, static_cast<Float>(sky_max_mip), 0.0f, 0.0f);
+        ambient.ibl_params = Vector4f(sky_intensity, static_cast<Float>(sky_max_mip), kIblSpecularScale, 0.0f);
         out.lights.push_back(ambient);
         out.shadow_maps.push_back(nullptr);
 

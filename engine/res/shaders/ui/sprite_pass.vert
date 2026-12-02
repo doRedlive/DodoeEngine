@@ -14,6 +14,8 @@ layout(location = 7) in vec4 i_ColorData;
 layout(location = 0) out vec2 v_UV;
 layout(location = 1) out vec4 v_Color;
 layout(location = 2) flat out uint v_TexIndex;
+layout(location = 3) flat out uint v_Flags;
+layout(location = 4) out float v_ShapeParam;
 
 layout(set = DOE_SET_VIEW, binding = DOE_VIEW_BINDING_CONSTANTS) uniform SpriteCameraUBO
 {
@@ -25,10 +27,13 @@ void main()
     vec2 position = i_Transform.xy;
     vec2 scale = i_Transform.zw;
     float rotation = i_RotationTexIndex.x;
+    float worldZ = i_RotationTexIndex.y;
     uint texIndex = floatBitsToUint(i_RotationTexIndex.z);
+    float shapeParam = i_RotationTexIndex.w;
     vec2 uvMin = i_UVRect.xy;
     vec2 uvMax = i_UVRect.zw;
     uint packedColor = floatBitsToUint(i_ColorData.x);
+    const uint flags = floatBitsToUint(i_ColorData.w);
 
     float c = cos(rotation);
     float s = sin(rotation);
@@ -36,7 +41,6 @@ void main()
     vec2 worldPosition = rotationMatrix * (a_Position.xy * scale) + position;
 
     vec2 uv = a_UV;
-    const uint flags = floatBitsToUint(i_ColorData.w);
     if ((flags & 1u) != 0u) { uv.x = 1.0 - uv.x; }  // kSpriteFlagFlipX
     if ((flags & 2u) != 0u) { uv.y = 1.0 - uv.y; }  // kSpriteFlagFlipY
 
@@ -47,5 +51,7 @@ void main()
         float((packedColor >> 8u) & 0xFFu) / 255.0,
         float((packedColor >> 0u) & 0xFFu) / 255.0);
     v_TexIndex = texIndex;
-    gl_Position = u_ViewProjection * vec4(worldPosition, 0.0, 1.0);
+    v_Flags = flags;
+    v_ShapeParam = shapeParam;
+    gl_Position = u_ViewProjection * vec4(worldPosition, worldZ, 1.0);
 }

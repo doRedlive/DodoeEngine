@@ -2,6 +2,9 @@
 
 #include "rect_renderer_run_sys.h"
 
+#include <algorithm>
+#include <cmath>
+
 #include "runtime/core/context/system_context.h"
 #include "runtime/function/render/render_command_queue.h"
 #include "runtime/function/render/render_pipeline/renderer.h"
@@ -52,11 +55,25 @@ namespace dodoe {
             return false;
         }
 
+        UInt32 flags = 0;
+        Float shape_param = 0.0f;
+        const Float scaled_w = rect.size.x * transform.scale.x;
+        const Float scaled_h = rect.size.y * transform.scale.y;
+        if (rect.thickness > 0.0f) {
+            flags |= kSpriteFlagOutline;
+            const Float min_half = 0.5f * std::min(scaled_w, scaled_h);
+            if (min_half > 1e-6f) {
+                shape_param = std::min(rect.thickness / min_half, 1.0f);
+            }
+        }
+
         auto sprite_object = create_scope<SpriteRenderObject>();
         sprite_object->setUUID(id.id);
         sprite_object->setColor(rect.color.to_rgba32());
         sprite_object->setUVRect(0.0f, 0.0f, 1.0f, 1.0f);
         sprite_object->setVisible(true);
+        sprite_object->setFlags(flags);
+        sprite_object->setShapeParam(shape_param);
         sprite_object->setWorldTransform(buildWorldMatrix(transform, rect));
 
         RenderCommandQueue::AddSprite(std::move(sprite_object));
@@ -88,9 +105,9 @@ namespace dodoe {
 
     Matrix4f RectRendererRunSystem::buildWorldMatrix(const TransformComponent& transform, const RectRendererComponent& rect) const {
         Matrix4f world(1.0f);
-        world = Math::Translate(world, Vector3f(transform.position.x, transform.position.y, 0.0f));
+        world = Math::Translate(world, Vector3f(transform.position.x, transform.position.y, transform.position.z));
         world = Math::Rotate(world, Math::Radians(transform.rotation.z), Vector3f(0.0f, 0.0f, 1.0f));
-        world = Math::Scale(world, Vector3f(rect.size.x, rect.size.y, 1.0f));
+        world = Math::Scale(world, Vector3f(rect.size.x * transform.scale.x, rect.size.y * transform.scale.y, 1.0f));
         return world;
     }
 

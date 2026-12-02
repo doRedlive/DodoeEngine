@@ -18,9 +18,9 @@ namespace dodoe {
         Float scale_x{1.0f};
         Float scale_y{1.0f};
         Float rotation{0.0f};
-        Float _pad0{0.0f};
+        Float position_z{0.0f};
         UInt32 atlas_index{0};
-        UInt32 _pad1{0};
+        Float shape_param{0.0f};
         Float uv_min_x{0.0f};
         Float uv_min_y{0.0f};
         Float uv_max_x{1.0f};
@@ -39,6 +39,8 @@ namespace dodoe {
     constexpr UInt32 kSpriteFlagHasNormalMap = 1 << 2;
     constexpr UInt32 kSpriteFlagCastShadow   = 1 << 3;
     constexpr UInt32 kSpriteFlagIsOpaque     = 1 << 4;
+    constexpr UInt32 kSpriteFlagShapeCircle  = 1 << 5;
+    constexpr UInt32 kSpriteFlagOutline      = 1 << 6;
 
     struct QuadVertex {
         Float px, py, pz;
@@ -67,12 +69,14 @@ namespace dodoe {
         void setRenderObject(const RenderObject* render_object) { m_render_object = render_object; }
         void setWorldTransform(const Matrix4f& world_transform);
         void setPosition(const Vector2f& position) { m_position = position; }
+        void setPositionZ(Float position_z) { m_position_z = position_z; }
         void setScale(const Vector2f& scale) { m_scale = scale; }
         void setRotation(Float rotation) { m_rotation = rotation; }
         void setColor(UInt32 color) { m_color = color; }
         void setSortingKey(UInt32 sorting_key) { m_sorting_key = sorting_key; }
         void setMaterialId(UInt32 material_id) { m_material_id = material_id; }
         void setFlags(UInt32 flags) { m_flags = flags; }
+        void setShapeParam(Float shape_param) { m_shape_param = shape_param; }
         void setVisible(Bool visible) { m_visible = visible; }
 
         void setBatchInstances(DynamicArray<SpriteInstance> instances) {
@@ -92,12 +96,14 @@ namespace dodoe {
         [[nodiscard]] const RenderObject* getRenderObject() const { return m_render_object; }
         [[nodiscard]] const Matrix4f& getWorldTransform() const { return m_world_transform; }
         [[nodiscard]] const Vector2f& getPosition() const { return m_position; }
+        [[nodiscard]] Float getPositionZ() const { return m_position_z; }
         [[nodiscard]] const Vector2f& getScale() const { return m_scale; }
         [[nodiscard]] Float getRotation() const { return m_rotation; }
         [[nodiscard]] UInt32 getColor() const { return m_color; }
         [[nodiscard]] UInt32 getSortingKey() const { return m_sorting_key; }
         [[nodiscard]] UInt32 getMaterialId() const { return m_material_id; }
         [[nodiscard]] UInt32 getFlags() const { return m_flags; }
+        [[nodiscard]] Float getShapeParam() const { return m_shape_param; }
         [[nodiscard]] const PPtr<Sprite>& getSprite() const { return m_sprite; }
         [[nodiscard]] UInt32 getAtlasIndex() const { return m_atlas_index; }
         [[nodiscard]] Float getUVMinX() const { return m_uv_min_x; }
@@ -119,12 +125,14 @@ namespace dodoe {
         const RenderObject* m_render_object{nullptr};
         Matrix4f m_world_transform{1.0f};
         Vector2f m_position{0.0f};
+        Float m_position_z{0.0f};
         Vector2f m_scale{1.0f};
         Float m_rotation{0.0f};
         UInt32 m_color{0xFFFFFFFF};
         UInt32 m_sorting_key{0};
         UInt32 m_material_id{0};
         UInt32 m_flags{0};
+        Float m_shape_param{0.0f};
         PPtr<Sprite> m_sprite{};
         Float m_uv_min_x{0.0f};
         Float m_uv_min_y{0.0f};
