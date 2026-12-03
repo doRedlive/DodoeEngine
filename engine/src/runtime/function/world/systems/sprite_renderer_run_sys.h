@@ -13,6 +13,8 @@ namespace dodoe {
     class SpriteRendererRunSystem : public System {
         UnorderedSet<UUID> m_submitted_sprites{};
         UnorderedMap<UUID, UInt32> m_transform_revisions{};
+        UnorderedMap<UUID, UInt32> m_sorting_keys{};
+        UnorderedMap<UUID, Float> m_depths{};
 
     public:
         ~SpriteRendererRunSystem() override;

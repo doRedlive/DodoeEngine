@@ -27,6 +27,10 @@ namespace dodoe {
         float depth{0.0f};
         META(Enable)
         Color color{ };
+        META(Enable)
+        Int32 sorting_layer{0};
+        META(Enable)
+        Int32 order_in_layer{0};
 
         bool dirty{ true };
 

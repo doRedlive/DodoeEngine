@@ -1634,6 +1634,22 @@ static void native_SpriteRendererComponent_color_set(uint64_t uuid, float r, flo
     if (auto* c = TryGetComponent<SpriteRendererComponent>(uuid)) c->color = {r, g, b, a}; else if (TryBufferComponentWrite([uuid, r, g, b, a] { native_SpriteRendererComponent_color_set(uuid, r, g, b, a); })) {}
 }
 
+static int native_SpriteRendererComponent_sorting_layer_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<SpriteRendererComponent>(uuid)) return c->sorting_layer; return {};
+}
+
+static void native_SpriteRendererComponent_sorting_layer_set(uint64_t uuid, int v) {
+    if (auto* c = TryGetComponent<SpriteRendererComponent>(uuid)) c->sorting_layer = v; else if (TryBufferComponentWrite([uuid, v] { native_SpriteRendererComponent_sorting_layer_set(uuid, v); })) {}
+}
+
+static int native_SpriteRendererComponent_order_in_layer_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<SpriteRendererComponent>(uuid)) return c->order_in_layer; return {};
+}
+
+static void native_SpriteRendererComponent_order_in_layer_set(uint64_t uuid, int v) {
+    if (auto* c = TryGetComponent<SpriteRendererComponent>(uuid)) c->order_in_layer = v; else if (TryBufferComponentWrite([uuid, v] { native_SpriteRendererComponent_order_in_layer_set(uuid, v); })) {}
+}
+
 static const char* native_TagComponent_tag_get(uint64_t uuid) {
     DEF_STR_RET(TagComponent_tag); auto* c = TryGetComponent<TagComponent>(uuid); if (c) { _s_TagComponent_tag = c->getTag(); return _s_TagComponent_tag.c_str(); } return "";
 }
@@ -1698,6 +1714,22 @@ static void native_TileLayerComponent_offset_y_set(uint64_t uuid, int v) {
     if (auto* c = TryGetComponent<TileLayerComponent>(uuid)) c->offset_y = v; else if (TryBufferComponentWrite([uuid, v] { native_TileLayerComponent_offset_y_set(uuid, v); })) {}
 }
 
+static int native_TileLayerComponent_sorting_layer_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<TileLayerComponent>(uuid)) return c->sorting_layer; return {};
+}
+
+static void native_TileLayerComponent_sorting_layer_set(uint64_t uuid, int v) {
+    if (auto* c = TryGetComponent<TileLayerComponent>(uuid)) c->sorting_layer = v; else if (TryBufferComponentWrite([uuid, v] { native_TileLayerComponent_sorting_layer_set(uuid, v); })) {}
+}
+
+static int native_TileLayerComponent_order_in_layer_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<TileLayerComponent>(uuid)) return c->order_in_layer; return {};
+}
+
+static void native_TileLayerComponent_order_in_layer_set(uint64_t uuid, int v) {
+    if (auto* c = TryGetComponent<TileLayerComponent>(uuid)) c->order_in_layer = v; else if (TryBufferComponentWrite([uuid, v] { native_TileLayerComponent_order_in_layer_set(uuid, v); })) {}
+}
+
 static uint native_TilemapComponent_map_width_get(uint64_t uuid) {
     if (auto* c = TryGetComponent<TilemapComponent>(uuid)) return c->map_width; return {};
 }
@@ -1728,6 +1760,14 @@ static uint native_TilemapComponent_tile_height_get(uint64_t uuid) {
 
 static void native_TilemapComponent_tile_height_set(uint64_t uuid, uint v) {
     if (auto* c = TryGetComponent<TilemapComponent>(uuid)) c->tile_height = v; else if (TryBufferComponentWrite([uuid, v] { native_TilemapComponent_tile_height_set(uuid, v); })) {}
+}
+
+static float native_TilemapComponent_pixels_per_unit_get(uint64_t uuid) {
+    if (auto* c = TryGetComponent<TilemapComponent>(uuid)) return c->getPixelsPerUnit(); return {};
+}
+
+static void native_TilemapComponent_pixels_per_unit_set(uint64_t uuid, float v) {
+    if (auto* c = TryGetComponent<TilemapComponent>(uuid)) c->pixels_per_unit = v; else if (TryBufferComponentWrite([uuid, v] { native_TilemapComponent_pixels_per_unit_set(uuid, v); })) {}
 }
 
 static void native_TransformComponent_position_get(uint64_t uuid, float* x, float* y, float* z) {

@@ -40,6 +40,7 @@ namespace dodoe {
             flags |= RenderObjectDirtyFlags::Materials;
         }
         if (m_color != prev.m_color ||
+            m_sorting_key != prev.m_sorting_key ||
             m_flags != prev.m_flags ||
             m_position_z != prev.m_position_z ||
             m_shape_param != prev.m_shape_param ||

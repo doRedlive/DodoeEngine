@@ -45,6 +45,12 @@ public:
             if (json_context.contains("offset_y")) {
                 dodoe::Serializer::read(json_context.at("offset_y"), obj->offset_y);
             }
+            if (json_context.contains("sorting_layer")) {
+                dodoe::Serializer::read(json_context.at("sorting_layer"), obj->sorting_layer);
+            }
+            if (json_context.contains("order_in_layer")) {
+                dodoe::Serializer::read(json_context.at("order_in_layer"), obj->order_in_layer);
+            }
         }
         return obj;
     }
@@ -60,6 +66,8 @@ public:
         j["opacity"] = dodoe::Serializer::write(obj->opacity);
         j["offset_x"] = dodoe::Serializer::write(obj->offset_x);
         j["offset_y"] = dodoe::Serializer::write(obj->offset_y);
+        j["sorting_layer"] = dodoe::Serializer::write(obj->sorting_layer);
+        j["order_in_layer"] = dodoe::Serializer::write(obj->order_in_layer);
         return j;
     }
 
@@ -225,6 +233,46 @@ public:
                 },
                 []() -> const char* { return "TileLayerComponent"; },
                 []() -> const char* { return "offset_y"; },
+                []() -> const char* { return "Int32"; },
+                []() -> bool { return false; },
+                []() -> dodoe::FieldType { return dodoe::FieldType::I32; },
+                [](std::vector<std::pair<const char*, const char*>>& out) {
+                    out.emplace_back("Enable", "");
+                }
+            )
+        );
+        dodoe::TypeMetaRegisterInterface::register2fieldmap(
+            TypeName(),
+            new dodoe::FieldFuncTuple(
+                [](void* instance, void* value) {
+                    using FieldType = std::remove_cv_t<std::remove_reference_t<decltype(static_cast<TileLayerComponent*>(instance)->sorting_layer)>>;
+                    static_cast<TileLayerComponent*>(instance)->sorting_layer = *static_cast<FieldType*>(value);
+                },
+                [](void* instance) -> void* {
+                    return &(static_cast<TileLayerComponent*>(instance)->sorting_layer);
+                },
+                []() -> const char* { return "TileLayerComponent"; },
+                []() -> const char* { return "sorting_layer"; },
+                []() -> const char* { return "Int32"; },
+                []() -> bool { return false; },
+                []() -> dodoe::FieldType { return dodoe::FieldType::I32; },
+                [](std::vector<std::pair<const char*, const char*>>& out) {
+                    out.emplace_back("Enable", "");
+                }
+            )
+        );
+        dodoe::TypeMetaRegisterInterface::register2fieldmap(
+            TypeName(),
+            new dodoe::FieldFuncTuple(
+                [](void* instance, void* value) {
+                    using FieldType = std::remove_cv_t<std::remove_reference_t<decltype(static_cast<TileLayerComponent*>(instance)->order_in_layer)>>;
+                    static_cast<TileLayerComponent*>(instance)->order_in_layer = *static_cast<FieldType*>(value);
+                },
+                [](void* instance) -> void* {
+                    return &(static_cast<TileLayerComponent*>(instance)->order_in_layer);
+                },
+                []() -> const char* { return "TileLayerComponent"; },
+                []() -> const char* { return "order_in_layer"; },
                 []() -> const char* { return "Int32"; },
                 []() -> bool { return false; },
                 []() -> dodoe::FieldType { return dodoe::FieldType::I32; },

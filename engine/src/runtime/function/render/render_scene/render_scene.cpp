@@ -572,6 +572,7 @@ namespace dodoe {
             }
             const Matrix4f& transform = sprite->getWorldTransform();
             info.setWorldTransform(transform);
+            info.setPositionZ(sprite->getPositionZ());
         }
     }
 

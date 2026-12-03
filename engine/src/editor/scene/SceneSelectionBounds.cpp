@@ -9,6 +9,7 @@
 #include "runtime/function/world/components/rect_renderer_component.h"
 #include "runtime/function/world/components/line_renderer_component.h"
 #include "runtime/function/world/components/circle_renderer_component.h"
+#include "runtime/function/world/components/tilemap/tilemap_component.h"
 #include "runtime/function/render/mesh_draw/mesh.h"
 #include <array>
 #include <algorithm>
@@ -81,6 +82,12 @@ SceneSelectionBounds sceneSelectionBounds(Entity entity)
         const Vector2f size = sprite ? sprite->getNaturalSize() : Vector2f(1.0f);
         result.minimum = Vector3f(-size.x * 0.5f, -size.y * 0.5f, 0.0f);
         result.maximum = -result.minimum;
+        result.planar = result.hasGeometry = true;
+    } else if (entity.hasComponent<TilemapComponent>()) {
+        const auto& map = entity.getComponent<TilemapComponent>();
+        const Vector2f size = map.getCellSize() * Vector2f(static_cast<float>(map.map_width), static_cast<float>(map.map_height));
+        result.minimum = Vector3f(0.0f);
+        result.maximum = Vector3f(size, 0.0f);
         result.planar = result.hasGeometry = true;
     } else if (entity.hasComponent<RectRendererComponent>()) {
         const auto& rect = entity.getComponent<RectRendererComponent>();

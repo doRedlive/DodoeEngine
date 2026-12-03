@@ -492,6 +492,10 @@ internal static unsafe partial class NativeCalls
         public delegate* unmanaged<ulong, float, void> native_SpriteRendererComponent_depth_set;
         public delegate* unmanaged<ulong, float*, float*, float*, float*, void> native_SpriteRendererComponent_color_get;
         public delegate* unmanaged<ulong, float, float, float, float, void> native_SpriteRendererComponent_color_set;
+        public delegate* unmanaged<ulong, int> native_SpriteRendererComponent_sorting_layer_get;
+        public delegate* unmanaged<ulong, int, void> native_SpriteRendererComponent_sorting_layer_set;
+        public delegate* unmanaged<ulong, int> native_SpriteRendererComponent_order_in_layer_get;
+        public delegate* unmanaged<ulong, int, void> native_SpriteRendererComponent_order_in_layer_set;
         public delegate* unmanaged<ulong, byte*> native_TagComponent_tag_get;
         public delegate* unmanaged<ulong, byte*, void> native_TagComponent_tag_set;
         public delegate* unmanaged<ulong, byte*> native_TileLayerComponent_layer_name_get;
@@ -508,6 +512,10 @@ internal static unsafe partial class NativeCalls
         public delegate* unmanaged<ulong, int, void> native_TileLayerComponent_offset_x_set;
         public delegate* unmanaged<ulong, int> native_TileLayerComponent_offset_y_get;
         public delegate* unmanaged<ulong, int, void> native_TileLayerComponent_offset_y_set;
+        public delegate* unmanaged<ulong, int> native_TileLayerComponent_sorting_layer_get;
+        public delegate* unmanaged<ulong, int, void> native_TileLayerComponent_sorting_layer_set;
+        public delegate* unmanaged<ulong, int> native_TileLayerComponent_order_in_layer_get;
+        public delegate* unmanaged<ulong, int, void> native_TileLayerComponent_order_in_layer_set;
         public delegate* unmanaged<ulong, uint> native_TilemapComponent_map_width_get;
         public delegate* unmanaged<ulong, uint, void> native_TilemapComponent_map_width_set;
         public delegate* unmanaged<ulong, uint> native_TilemapComponent_map_height_get;
@@ -516,6 +524,8 @@ internal static unsafe partial class NativeCalls
         public delegate* unmanaged<ulong, uint, void> native_TilemapComponent_tile_width_set;
         public delegate* unmanaged<ulong, uint> native_TilemapComponent_tile_height_get;
         public delegate* unmanaged<ulong, uint, void> native_TilemapComponent_tile_height_set;
+        public delegate* unmanaged<ulong, float> native_TilemapComponent_pixels_per_unit_get;
+        public delegate* unmanaged<ulong, float, void> native_TilemapComponent_pixels_per_unit_set;
         public delegate* unmanaged<ulong, float*, float*, float*, void> native_TransformComponent_position_get;
         public delegate* unmanaged<ulong, float, float, float, void> native_TransformComponent_position_set;
         public delegate* unmanaged<ulong, float*, float*, float*, void> native_TransformComponent_rotation_get;

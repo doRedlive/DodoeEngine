@@ -2581,6 +2581,30 @@ public sealed class SpriteRendererComponent : NativeComponent
         }
     }
 
+    public int SortingLayer
+    {
+        get
+        {
+            return NativeCalls.SpriteRendererComponent_SortingLayer_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.SpriteRendererComponent_SortingLayer_Set(Entity.ID, value);
+        }
+    }
+
+    public int OrderInLayer
+    {
+        get
+        {
+            return NativeCalls.SpriteRendererComponent_OrderInLayer_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.SpriteRendererComponent_OrderInLayer_Set(Entity.ID, value);
+        }
+    }
+
 }
 public sealed class TagComponent : NativeComponent
 {
@@ -2693,6 +2717,30 @@ public sealed class TileLayerComponent : NativeComponent
         }
     }
 
+    public int SortingLayer
+    {
+        get
+        {
+            return NativeCalls.TileLayerComponent_SortingLayer_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.TileLayerComponent_SortingLayer_Set(Entity.ID, value);
+        }
+    }
+
+    public int OrderInLayer
+    {
+        get
+        {
+            return NativeCalls.TileLayerComponent_OrderInLayer_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.TileLayerComponent_OrderInLayer_Set(Entity.ID, value);
+        }
+    }
+
 }
 public sealed class TilemapComponent : NativeComponent
 {
@@ -2746,6 +2794,18 @@ public sealed class TilemapComponent : NativeComponent
         set
         {
             NativeCalls.TilemapComponent_TileHeight_Set(Entity.ID, value);
+        }
+    }
+
+    public float PixelsPerUnit
+    {
+        get
+        {
+            return NativeCalls.TilemapComponent_PixelsPerUnit_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.TilemapComponent_PixelsPerUnit_Set(Entity.ID, value);
         }
     }
 

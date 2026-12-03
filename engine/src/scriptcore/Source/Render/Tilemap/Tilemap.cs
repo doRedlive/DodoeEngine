@@ -8,6 +8,7 @@ public class Tilemap
     public uint MapHeight { get; set; }
     public uint TileWidth { get; set; } = 16;
     public uint TileHeight { get; set; } = 16;
+    public float PixelsPerUnit { get; set; } = 1.0f;
     public List<Tileset> Tilesets { get; set; } = new();
     public List<TileLayer> Layers { get; set; } = new();
 
@@ -22,6 +23,7 @@ public class Tilemap
             mapEntity.ID,
             (int)MapWidth, (int)MapHeight,
             (int)TileWidth, (int)TileHeight);
+        mapEntity.GetComponent<TilemapComponent>().PixelsPerUnit = PixelsPerUnit;
 
         foreach (var tileset in Tilesets)
         {
@@ -43,6 +45,9 @@ public class Tilemap
                 layer.Opacity,
                 layer.OffsetX,
                 layer.OffsetY);
+            var component = layerEntity.GetComponent<TileLayerComponent>();
+            component.SortingLayer = layer.SortingLayer;
+            component.OrderInLayer = layer.OrderInLayer;
 
             NativeCalls.Native_EntitySetParent(layerEntity.ID, mapEntity.ID);
         }

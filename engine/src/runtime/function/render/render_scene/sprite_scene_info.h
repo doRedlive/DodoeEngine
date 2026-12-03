@@ -7,8 +7,16 @@
 #include "runtime/function/render/pixel2d/sprite.h"
 #include "runtime/core/math/math.h"
 #include "render_id.h"
+#include <algorithm>
 
 namespace dodoe {
+
+    constexpr UInt32 MakeSpriteSortingKey(Int32 layer, Int32 order) {
+        const auto encode = [](Int32 value) -> UInt32 {
+            return static_cast<UInt32>(std::clamp(value, -32768, 32767) + 32768);
+        };
+        return (encode(layer) << 16u) | encode(order);
+    }
 
     class RenderObject;
 
@@ -41,6 +49,8 @@ namespace dodoe {
     constexpr UInt32 kSpriteFlagIsOpaque     = 1 << 4;
     constexpr UInt32 kSpriteFlagShapeCircle  = 1 << 5;
     constexpr UInt32 kSpriteFlagOutline      = 1 << 6;
+    constexpr UInt32 kSpriteFlagFlipDiagonal = 1 << 7;
+    constexpr UInt32 kSpriteFlagShear        = 1 << 8;
 
     struct QuadVertex {
         Float px, py, pz;

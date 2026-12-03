@@ -804,7 +804,9 @@ namespace dodoe {
                     ref = ResourceManager::Self().getAssetManager()->resolvePathToRef(FileID(source));
                 }
                 if (ref.isValid()) {
-                    ts = Tileset::Create(ref, source);
+                    // The script payload below supplies the tileset data, not the source format.
+                    ts = Tileset::Create(ref, {});
+                    if (!ts) return;
                     ts->clear();
                 } else {
                     ts = Tileset::CreateTransient();
@@ -815,6 +817,8 @@ namespace dodoe {
                 if (j.contains("TileHeight")) ts->tile_height = j["TileHeight"].get<UInt32>();
                 if (j.contains("Columns")) ts->columns = j["Columns"].get<UInt32>();
                 if (j.contains("TileCount")) ts->tile_count = j["TileCount"].get<UInt32>();
+                if (j.contains("Margin")) ts->margin = j["Margin"].get<UInt32>();
+                if (j.contains("Spacing")) ts->spacing = j["Spacing"].get<UInt32>();
                 if (j.contains("ImagePath")) ts->image_path = j["ImagePath"].get<String>();
                 if (j.contains("TextureId")) ts->texture_id = j["TextureId"].get<UInt32>();
             } catch (...) { DO_ERROR("tilemap_add_tileset parse error"); return; }
@@ -1887,6 +1891,10 @@ X(native_AnimationDriveModeComponent_enabled_get, bool, (uint64_t e), e) \
     X(native_SpriteRendererComponent_depth_set, void, (uint64_t e, float v), e, v) \
     X(native_SpriteRendererComponent_color_get, void, (uint64_t e, float* r, float* g, float* b, float* a), e, r, g, b, a) \
     X(native_SpriteRendererComponent_color_set, void, (uint64_t e, float r, float g, float b, float a), e, r, g, b, a) \
+    X(native_SpriteRendererComponent_sorting_layer_get, int, (uint64_t e), e) \
+    X(native_SpriteRendererComponent_sorting_layer_set, void, (uint64_t e, int v), e, v) \
+    X(native_SpriteRendererComponent_order_in_layer_get, int, (uint64_t e), e) \
+    X(native_SpriteRendererComponent_order_in_layer_set, void, (uint64_t e, int v), e, v) \
     X(native_TagComponent_tag_get, const char*, (uint64_t e), e) \
     X(native_TagComponent_tag_set, void, (uint64_t e, const char* v), e, v) \
     X(native_TileLayerComponent_layer_name_get, const char*, (uint64_t e), e) \
@@ -1903,6 +1911,10 @@ X(native_AnimationDriveModeComponent_enabled_get, bool, (uint64_t e), e) \
     X(native_TileLayerComponent_offset_x_set, void, (uint64_t e, int v), e, v) \
     X(native_TileLayerComponent_offset_y_get, int, (uint64_t e), e) \
     X(native_TileLayerComponent_offset_y_set, void, (uint64_t e, int v), e, v) \
+    X(native_TileLayerComponent_sorting_layer_get, int, (uint64_t e), e) \
+    X(native_TileLayerComponent_sorting_layer_set, void, (uint64_t e, int v), e, v) \
+    X(native_TileLayerComponent_order_in_layer_get, int, (uint64_t e), e) \
+    X(native_TileLayerComponent_order_in_layer_set, void, (uint64_t e, int v), e, v) \
     X(native_TilemapComponent_map_width_get, uint, (uint64_t e), e) \
     X(native_TilemapComponent_map_width_set, void, (uint64_t e, uint v), e, v) \
     X(native_TilemapComponent_map_height_get, uint, (uint64_t e), e) \
@@ -1911,6 +1923,8 @@ X(native_AnimationDriveModeComponent_enabled_get, bool, (uint64_t e), e) \
     X(native_TilemapComponent_tile_width_set, void, (uint64_t e, uint v), e, v) \
     X(native_TilemapComponent_tile_height_get, uint, (uint64_t e), e) \
     X(native_TilemapComponent_tile_height_set, void, (uint64_t e, uint v), e, v) \
+    X(native_TilemapComponent_pixels_per_unit_get, float, (uint64_t e), e) \
+    X(native_TilemapComponent_pixels_per_unit_set, void, (uint64_t e, float v), e, v) \
     X(native_TransformComponent_position_get, void, (uint64_t e, float* x, float* y, float* z), e, x, y, z) \
     X(native_TransformComponent_position_set, void, (uint64_t e, float x, float y, float z), e, x, y, z) \
     X(native_TransformComponent_rotation_get, void, (uint64_t e, float* x, float* y, float* z), e, x, y, z) \

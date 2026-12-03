@@ -3,6 +3,9 @@
 #include "TilemapOverlay.h"
 #include "SceneOverlayGeometry.h"
 #include "services/TilePaintService.h"
+#include "services/TileCoord.h"
+#include "runtime/function/world/scene.h"
+#include "runtime/function/world/components/tilemap/tile_layer_component.h"
 #include "runtime/function/world/entity.h"
 #include "runtime/function/world/components/tilemap/tilemap_component.h"
 #include <algorithm>
@@ -14,8 +17,19 @@ using namespace scene_overlay;
 void drawTilemapOverlay(GizmoChannelData& data, const TilePaintService& paint, Entity tilemap)
 {
     const auto& comp = tilemap.getComponent<TilemapComponent>();
-    const float mapW = static_cast<float>(comp.map_width * comp.tile_width);
-    const float mapH = static_cast<float>(comp.map_height * comp.tile_height);
+    Entity layer = tilemap.getScene()->tryGetEntityByUUID(paint.activeLayer());
+    const auto* layerComp = layer.valid() && layer.hasComponent<TileLayerComponent>()
+        ? &layer.getComponent<TileLayerComponent>() : nullptr;
+    const int gw = static_cast<int>(layerComp ? layerComp->layer_width : comp.map_width);
+    const int gh = static_cast<int>(layerComp ? layerComp->layer_height : comp.map_height);
+    const Vector2f cellSize = comp.getCellSize();
+    const float mapW = static_cast<float>(gw) * cellSize.x;
+    const float mapH = static_cast<float>(gh) * cellSize.y;
+    const Matrix4f grid = TileCoord::gridToWorld(tilemap, layer);
+    auto addLine = [&data, &grid](const Vector3f& a, const Vector3f& b, const Color& color) {
+        scene_overlay::AddLine(data, Vector3f(grid * Vector4f(a, 1.0f)),
+                               Vector3f(grid * Vector4f(b, 1.0f)), color);
+    };
 
     const Color borderColor{1.0f, 1.0f, 1.0f, 0.9f};
     const Color gridColor{1.0f, 1.0f, 1.0f, 0.10f};
@@ -23,33 +37,31 @@ void drawTilemapOverlay(GizmoChannelData& data, const TilePaintService& paint, E
     const Color selectColor{1.0f, 0.82f, 0.3f, 1.0f};
 
 
-    auto addCellRect = [&data, &comp](int cellX, int cellY, int cellsW, int cellsH,
+    auto addCellRect = [&addLine, &cellSize](int cellX, int cellY, int cellsW, int cellsH,
                                       const Color& color) {
-        const float x0 = static_cast<float>(cellX * comp.tile_width);
-        const float y0 = static_cast<float>(cellY * comp.tile_height);
-        const float x1 = x0 + static_cast<float>(cellsW * comp.tile_width);
-        const float y1 = y0 + static_cast<float>(cellsH * comp.tile_height);
-        AddLine(data, Vector3f(x0, y0, 0.0f), Vector3f(x1, y0, 0.0f), color);
-        AddLine(data, Vector3f(x1, y0, 0.0f), Vector3f(x1, y1, 0.0f), color);
-        AddLine(data, Vector3f(x1, y1, 0.0f), Vector3f(x0, y1, 0.0f), color);
-        AddLine(data, Vector3f(x0, y1, 0.0f), Vector3f(x0, y0, 0.0f), color);
+        const float x0 = static_cast<float>(cellX) * cellSize.x;
+        const float y0 = static_cast<float>(cellY) * cellSize.y;
+        const float x1 = x0 + static_cast<float>(cellsW) * cellSize.x;
+        const float y1 = y0 + static_cast<float>(cellsH) * cellSize.y;
+        addLine(Vector3f(x0, y0, 0.0f), Vector3f(x1, y0, 0.0f), color);
+        addLine(Vector3f(x1, y0, 0.0f), Vector3f(x1, y1, 0.0f), color);
+        addLine(Vector3f(x1, y1, 0.0f), Vector3f(x0, y1, 0.0f), color);
+        addLine(Vector3f(x0, y1, 0.0f), Vector3f(x0, y0, 0.0f), color);
     };
 
-    AddLine(data, Vector3f(0.0f, 0.0f, 0.0f), Vector3f(mapW, 0.0f, 0.0f), borderColor);
-    AddLine(data, Vector3f(mapW, 0.0f, 0.0f), Vector3f(mapW, mapH, 0.0f), borderColor);
-    AddLine(data, Vector3f(mapW, mapH, 0.0f), Vector3f(0.0f, mapH, 0.0f), borderColor);
-    AddLine(data, Vector3f(0.0f, mapH, 0.0f), Vector3f(0.0f, 0.0f, 0.0f), borderColor);
+    addLine(Vector3f(0.0f, 0.0f, 0.0f), Vector3f(mapW, 0.0f, 0.0f), borderColor);
+    addLine(Vector3f(mapW, 0.0f, 0.0f), Vector3f(mapW, mapH, 0.0f), borderColor);
+    addLine(Vector3f(mapW, mapH, 0.0f), Vector3f(0.0f, mapH, 0.0f), borderColor);
+    addLine(Vector3f(0.0f, mapH, 0.0f), Vector3f(0.0f, 0.0f, 0.0f), borderColor);
 
-    const int gw = static_cast<int>(comp.map_width);
-    const int gh = static_cast<int>(comp.map_height);
     if (gw <= 256 && gh <= 256) {
         for (int x = 1; x < gw; ++x) {
-            const float px = static_cast<float>(x * comp.tile_width);
-            AddLine(data, Vector3f(px, 0.0f, 0.0f), Vector3f(px, mapH, 0.0f), gridColor);
+            const float px = static_cast<float>(x) * cellSize.x;
+            addLine(Vector3f(px, 0.0f, 0.0f), Vector3f(px, mapH, 0.0f), gridColor);
         }
         for (int y = 1; y < gh; ++y) {
-            const float py = static_cast<float>(y * comp.tile_height);
-            AddLine(data, Vector3f(0.0f, py, 0.0f), Vector3f(mapW, py, 0.0f), gridColor);
+            const float py = static_cast<float>(y) * cellSize.y;
+            addLine(Vector3f(0.0f, py, 0.0f), Vector3f(mapW, py, 0.0f), gridColor);
         }
     }
 

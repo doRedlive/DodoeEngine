@@ -47,6 +47,12 @@ public class TiledTilesetEntry
     [JsonPropertyName("tilecount")]
     public int? TileCount { get; set; }
 
+    [JsonPropertyName("margin")]
+    public int Margin { get; set; }
+
+    [JsonPropertyName("spacing")]
+    public int Spacing { get; set; }
+
     [JsonPropertyName("image")]
     public string? Image { get; set; }
 

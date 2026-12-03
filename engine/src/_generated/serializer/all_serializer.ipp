@@ -1478,6 +1478,8 @@ Json Serializer::write(const SpriteRendererComponent& instance) {
     j["pivot"] = Serializer::write(instance.pivot);
     j["depth"] = Serializer::write(instance.depth);
     j["color"] = Serializer::write(instance.color);
+    j["sorting_layer"] = Serializer::write(instance.sorting_layer);
+    j["order_in_layer"] = Serializer::write(instance.order_in_layer);
     return j;
 }
 
@@ -1498,6 +1500,12 @@ SpriteRendererComponent& Serializer::read(const Json& json_context, SpriteRender
         }
         if (json_context.contains("color")) {
             Serializer::read(json_context.at("color"), instance.color);
+        }
+        if (json_context.contains("sorting_layer")) {
+            Serializer::read(json_context.at("sorting_layer"), instance.sorting_layer);
+        }
+        if (json_context.contains("order_in_layer")) {
+            Serializer::read(json_context.at("order_in_layer"), instance.order_in_layer);
         }
     }
     return instance;
@@ -1529,6 +1537,8 @@ Json Serializer::write(const TileLayerComponent& instance) {
     j["opacity"] = Serializer::write(instance.opacity);
     j["offset_x"] = Serializer::write(instance.offset_x);
     j["offset_y"] = Serializer::write(instance.offset_y);
+    j["sorting_layer"] = Serializer::write(instance.sorting_layer);
+    j["order_in_layer"] = Serializer::write(instance.order_in_layer);
     return j;
 }
 
@@ -1559,6 +1569,12 @@ TileLayerComponent& Serializer::read(const Json& json_context, TileLayerComponen
         if (json_context.contains("offset_y")) {
             Serializer::read(json_context.at("offset_y"), instance.offset_y);
         }
+        if (json_context.contains("sorting_layer")) {
+            Serializer::read(json_context.at("sorting_layer"), instance.sorting_layer);
+        }
+        if (json_context.contains("order_in_layer")) {
+            Serializer::read(json_context.at("order_in_layer"), instance.order_in_layer);
+        }
     }
     return instance;
 }
@@ -1569,6 +1585,7 @@ Json Serializer::write(const TilemapComponent& instance) {
     j["map_height"] = Serializer::write(instance.map_height);
     j["tile_width"] = Serializer::write(instance.tile_width);
     j["tile_height"] = Serializer::write(instance.tile_height);
+    j["pixels_per_unit"] = Serializer::write(instance.pixels_per_unit);
     j["tilesets"] = Serializer::write(instance.tilesets);
     return j;
 }
@@ -1587,6 +1604,9 @@ TilemapComponent& Serializer::read(const Json& json_context, TilemapComponent& i
         }
         if (json_context.contains("tile_height")) {
             Serializer::read(json_context.at("tile_height"), instance.tile_height);
+        }
+        if (json_context.contains("pixels_per_unit")) {
+            Serializer::read(json_context.at("pixels_per_unit"), instance.pixels_per_unit);
         }
         if (json_context.contains("tilesets")) {
             Serializer::read(json_context.at("tilesets"), instance.tilesets);

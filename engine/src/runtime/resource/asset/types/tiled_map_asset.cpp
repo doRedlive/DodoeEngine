@@ -241,6 +241,14 @@ namespace dodoe {
             if (it != tilesetAttrs.end()) {
                 data.tile_count = static_cast<UInt32>(std::strtoul(it->second.c_str(), nullptr, 10));
             }
+            it = tilesetAttrs.find("margin");
+            if (it != tilesetAttrs.end()) {
+                data.margin = static_cast<UInt32>(std::strtoul(it->second.c_str(), nullptr, 10));
+            }
+            it = tilesetAttrs.find("spacing");
+            if (it != tilesetAttrs.end()) {
+                data.spacing = static_cast<UInt32>(std::strtoul(it->second.c_str(), nullptr, 10));
+            }
 
             const auto imageAttrs = ExtractXmlTagAttrs(content, "image");
             it = imageAttrs.find("source");

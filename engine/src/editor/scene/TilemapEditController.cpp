@@ -357,6 +357,7 @@ bool TilemapEditController::queryState(const String& tilemapUuid, Json& out) con
     tilemap["map_height"] = comp.map_height;
     tilemap["tile_width"] = comp.tile_width;
     tilemap["tile_height"] = comp.tile_height;
+    tilemap["pixels_per_unit"] = comp.getPixelsPerUnit();
 
     Json layers = Json::array();
     if (tm.hasComponent<HierarchyComponent>()) {
@@ -368,6 +369,8 @@ bool TilemapEditController::queryState(const String& tilemapUuid, Json& out) con
             item["name"] = child.name();
             item["visible"] = layer.visible;
             item["opacity"] = layer.opacity;
+            item["sorting_layer"] = layer.sorting_layer;
+            item["order_in_layer"] = layer.order_in_layer;
             item["active"] = child.uuid() == m_paint->activeLayer();
             layers.push_back(std::move(item));
         }
@@ -469,14 +472,21 @@ void TilemapEditController::activateEdit(const UUID& tilemapUuid, const UUID& la
         Entity tm = scene ? ResolveEntity(scene, tilemapUuid) : Entity();
         if (tm.valid() && tm.hasComponent<TilemapComponent>()) {
             const auto& comp = tm.getComponent<TilemapComponent>();
-            const Vector3f center{
-                static_cast<float>(comp.map_width * comp.tile_width) * 0.5f,
-                static_cast<float>(comp.map_height * comp.tile_height) * 0.5f,
-                0.0f};
-            const float radius = std::max(static_cast<float>(comp.map_width * comp.tile_width),
-                                          static_cast<float>(comp.map_height * comp.tile_height)) * 0.5f;
-            m_camera->focusOn(center, radius);
+            Entity layer = ResolveEntity(scene, m_paint->activeLayer());
+            const auto* layerComp = layer.valid() && layer.hasComponent<TileLayerComponent>()
+                ? &layer.getComponent<TileLayerComponent>() : nullptr;
+            const Vector2f size = comp.getCellSize() * Vector2f(
+                static_cast<float>(layerComp ? layerComp->layer_width : comp.map_width),
+                static_cast<float>(layerComp ? layerComp->layer_height : comp.map_height));
+            const Matrix4f grid = TileCoord::gridToWorld(tm, layer);
+            const Vector3f a = Vector3f(grid * Vector4f(0, 0, 0, 1));
+            const Vector3f b = Vector3f(grid * Vector4f(size.x, 0, 0, 1));
+            const Vector3f c = Vector3f(grid * Vector4f(0, size.y, 0, 1));
+            const Vector3f d = Vector3f(grid * Vector4f(size.x, size.y, 0, 1));
+            const Vector3f minimum = glm::min(glm::min(a, b), glm::min(c, d));
+            const Vector3f maximum = glm::max(glm::max(a, b), glm::max(c, d));
             m_camera->setMode(EditorCamera::Mode::Ortho2D);
+            m_camera->focusOn((minimum + maximum) * 0.5f, glm::length(maximum - minimum) * 0.5f);
         }
     }
     publish(BackendEventMessage{"camera_mode_changed", "2d"});
@@ -493,12 +503,20 @@ bool TilemapEditController::screenToCell(float screenX, float screenY, int& outX
 
     Vector3f origin, dir;
     m_camera->screenToRay(screenX, screenY, origin, dir);
-    if (std::abs(dir.z) < 1e-6f) return false;
-    const float t = -origin.z / dir.z;
+    Entity layer = ResolveEntity(scene, m_paint->activeLayer());
+    const Matrix4f grid = TileCoord::gridToWorld(tm, layer);
+    if (std::abs(glm::determinant(grid)) < 1e-8f) return false;
+    const Matrix4f inverse = glm::inverse(grid);
+    const Vector3f localOrigin = Vector3f(inverse * Vector4f(origin, 1.0f));
+    const Vector3f localDir = Vector3f(inverse * Vector4f(dir, 0.0f));
+    if (std::abs(localDir.z) < 1e-6f) return false;
+    const float t = -localOrigin.z / localDir.z;
     if (t < 0.0f) return false;
     const Vector3f worldPos = origin + dir * t;
     return TileCoord::worldToCell(tm.getComponent<TilemapComponent>(),
-                                  Matrix4f(1.0f), worldPos, outX, outY);
+                                  grid, worldPos, outX, outY,
+                                  layer.valid() && layer.hasComponent<TileLayerComponent>()
+                                      ? &layer.getComponent<TileLayerComponent>() : nullptr);
 }
 
 void TilemapEditController::executeLayerField(dodoe::UUID layer, const String& field,

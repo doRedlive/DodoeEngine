@@ -22,7 +22,7 @@ namespace dodoe {
         UInt32 m_color{0xFFFFFFFF};
         UInt8 m_sorting_layer{0};
         UInt16 m_order_in_layer{0};
-        UInt32 m_sorting_key{0};
+        UInt32 m_sorting_key{MakeSpriteSortingKey(0, 0)};
         UInt32 m_material_id{0};
         UInt32 m_flags{0};
         Bool m_visible{true};

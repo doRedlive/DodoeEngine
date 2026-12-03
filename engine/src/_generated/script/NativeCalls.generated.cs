@@ -1935,6 +1935,26 @@ internal static unsafe partial class NativeCalls
         b->native_SpriteRendererComponent_color_set(entityId, v.r, v.g, v.b, v.a);
     }
 
+    internal static int SpriteRendererComponent_SortingLayer_Get(ulong entityId)
+    {
+        return b->native_SpriteRendererComponent_sorting_layer_get(entityId);
+    }
+
+    internal static void SpriteRendererComponent_SortingLayer_Set(ulong entityId, int v)
+    {
+        b->native_SpriteRendererComponent_sorting_layer_set(entityId, v);
+    }
+
+    internal static int SpriteRendererComponent_OrderInLayer_Get(ulong entityId)
+    {
+        return b->native_SpriteRendererComponent_order_in_layer_get(entityId);
+    }
+
+    internal static void SpriteRendererComponent_OrderInLayer_Set(ulong entityId, int v)
+    {
+        b->native_SpriteRendererComponent_order_in_layer_set(entityId, v);
+    }
+
     internal static string TagComponent_Tag_Get(ulong entityId)
     {
         return PtrToStr(b->native_TagComponent_tag_get(entityId));
@@ -2015,6 +2035,26 @@ internal static unsafe partial class NativeCalls
         b->native_TileLayerComponent_offset_y_set(entityId, v);
     }
 
+    internal static int TileLayerComponent_SortingLayer_Get(ulong entityId)
+    {
+        return b->native_TileLayerComponent_sorting_layer_get(entityId);
+    }
+
+    internal static void TileLayerComponent_SortingLayer_Set(ulong entityId, int v)
+    {
+        b->native_TileLayerComponent_sorting_layer_set(entityId, v);
+    }
+
+    internal static int TileLayerComponent_OrderInLayer_Get(ulong entityId)
+    {
+        return b->native_TileLayerComponent_order_in_layer_get(entityId);
+    }
+
+    internal static void TileLayerComponent_OrderInLayer_Set(ulong entityId, int v)
+    {
+        b->native_TileLayerComponent_order_in_layer_set(entityId, v);
+    }
+
     internal static uint TilemapComponent_MapWidth_Get(ulong entityId)
     {
         return b->native_TilemapComponent_map_width_get(entityId);
@@ -2053,6 +2093,16 @@ internal static unsafe partial class NativeCalls
     internal static void TilemapComponent_TileHeight_Set(ulong entityId, uint v)
     {
         b->native_TilemapComponent_tile_height_set(entityId, v);
+    }
+
+    internal static float TilemapComponent_PixelsPerUnit_Get(ulong entityId)
+    {
+        return b->native_TilemapComponent_pixels_per_unit_get(entityId);
+    }
+
+    internal static void TilemapComponent_PixelsPerUnit_Set(ulong entityId, float v)
+    {
+        b->native_TilemapComponent_pixels_per_unit_set(entityId, v);
     }
 
     internal static Vector3f TransformComponent_Position_Get(ulong entityId)

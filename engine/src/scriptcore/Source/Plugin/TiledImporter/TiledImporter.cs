@@ -50,15 +50,33 @@ public static class TiledImporter
                 Name = layer.Name,
                 Width = (uint)layer.Width,
                 Height = (uint)layer.Height,
-                Tiles = layer.Data ?? Array.Empty<uint>(),
+                Tiles = ConvertLayerTiles(layer),
                 Visible = layer.Visible,
                 Opacity = layer.Opacity,
                 OffsetX = layer.OffsetX,
-                OffsetY = layer.OffsetY
+                OffsetY = checked(-layer.OffsetY)
             });
         }
 
         return tilemap;
+    }
+
+    private static uint[] ConvertLayerTiles(TiledLayerData layer)
+    {
+        if (layer.Width <= 0 || layer.Height <= 0)
+            return Array.Empty<uint>();
+        var result = new uint[checked(layer.Width * layer.Height)];
+        var source = layer.Data ?? Array.Empty<uint>();
+        for (int y = 0; y < layer.Height; ++y)
+        {
+            for (int x = 0; x < layer.Width; ++x)
+            {
+                int input = (layer.Height - 1 - y) * layer.Width + x;
+                if (input < source.Length)
+                    result[y * layer.Width + x] = source[input] & 0xEFFFFFFFu;
+            }
+        }
+        return result;
     }
 
     private static Tileset BuildTilesetFromEntry(TiledTilesetEntry entry, string baseDir)
@@ -74,6 +92,8 @@ public static class TiledImporter
             TileHeight = (uint)(entry.TileHeight ?? 16),
             Columns = (uint)(entry.Columns ?? 0),
             TileCount = (uint)(entry.TileCount ?? 0),
+            Margin = (uint)Math.Max(entry.Margin, 0),
+            Spacing = (uint)Math.Max(entry.Spacing, 0),
             ImagePath = imageAbsPath
         };
     }

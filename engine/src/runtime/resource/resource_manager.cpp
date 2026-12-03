@@ -219,7 +219,9 @@ namespace dodoe {
         if (!asset) {
             return nullptr;
         }
-        return Tileset::Create(ObjectID{asset_id, local_id}, asset->getSourcePath());
+        const FsPath source(asset->getSourcePath());
+        const FsPath absolute = source.is_absolute() ? source : m_assetManager->getAssetDir() / source;
+        return Tileset::Create(ObjectID{asset_id, local_id}, String(absolute.generic_string()));
     }
 
     Mesh* ResourceManager::loadMesh(const UUID& asset_id, UInt32 local_id) {

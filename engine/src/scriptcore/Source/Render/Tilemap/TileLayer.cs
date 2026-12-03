@@ -10,4 +10,6 @@ public class TileLayer
     public float Opacity { get; set; } = 1.0f;
     public int OffsetX { get; set; }
     public int OffsetY { get; set; }
+    public int SortingLayer { get; set; } = -1;
+    public int OrderInLayer { get; set; }
 }

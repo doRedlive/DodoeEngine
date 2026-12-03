@@ -38,6 +38,8 @@ namespace dodoe {
 
             syncSpriteRenderer(entity);
             m_transform_revisions[id.id] = transform.world_revision;
+            m_sorting_keys[id.id] = MakeSpriteSortingKey(sr.sorting_layer, sr.order_in_layer);
+            m_depths[id.id] = sr.depth;
 
             id.dirty = false;
             sr.dirty = false;
@@ -91,6 +93,8 @@ namespace dodoe {
         }
 
         sprite_object->setColor(sr.color.to_rgba32());
+        sprite_object->setSortingKey(MakeSpriteSortingKey(sr.sorting_layer, sr.order_in_layer));
+        sprite_object->setPositionZ(transform.world_matrix[3].z + sr.depth);
         sprite_object->setFlags(flags);
         sprite_object->setVisible(true);
 
@@ -104,6 +108,8 @@ namespace dodoe {
             if (active_sprites.find(*it) == active_sprites.end()) {
                 RenderCommandQueue::RemoveSprite(*it);
                 m_transform_revisions.erase(*it);
+                m_sorting_keys.erase(*it);
+                m_depths.erase(*it);
                 it = m_submitted_sprites.erase(it);
                 continue;
             }
@@ -119,7 +125,11 @@ namespace dodoe {
         const auto revision_it = m_transform_revisions.find(id.id);
         const bool transform_changed = revision_it == m_transform_revisions.end() ||
             revision_it->second != transform.world_revision;
+        const auto sorting_it = m_sorting_keys.find(id.id);
+        const auto depth_it = m_depths.find(id.id);
         return m_submitted_sprites.find(id.id) == m_submitted_sprites.end() ||
+            sorting_it == m_sorting_keys.end() || sorting_it->second != MakeSpriteSortingKey(sr.sorting_layer, sr.order_in_layer) ||
+            depth_it == m_depths.end() || depth_it->second != sr.depth ||
             transform_changed ||
             id.dirty ||
             sr.dirty;

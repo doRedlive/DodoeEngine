@@ -36,6 +36,12 @@ public:
             if (json_context.contains("color")) {
                 dodoe::Serializer::read(json_context.at("color"), obj->color);
             }
+            if (json_context.contains("sorting_layer")) {
+                dodoe::Serializer::read(json_context.at("sorting_layer"), obj->sorting_layer);
+            }
+            if (json_context.contains("order_in_layer")) {
+                dodoe::Serializer::read(json_context.at("order_in_layer"), obj->order_in_layer);
+            }
         }
         return obj;
     }
@@ -48,6 +54,8 @@ public:
         j["pivot"] = dodoe::Serializer::write(obj->pivot);
         j["depth"] = dodoe::Serializer::write(obj->depth);
         j["color"] = dodoe::Serializer::write(obj->color);
+        j["sorting_layer"] = dodoe::Serializer::write(obj->sorting_layer);
+        j["order_in_layer"] = dodoe::Serializer::write(obj->order_in_layer);
         return j;
     }
 
@@ -156,6 +164,46 @@ public:
                 []() -> const char* { return "Color"; },
                 []() -> bool { return false; },
                 []() -> dodoe::FieldType { return dodoe::FieldType::Color; },
+                [](std::vector<std::pair<const char*, const char*>>& out) {
+                    out.emplace_back("Enable", "");
+                }
+            )
+        );
+        dodoe::TypeMetaRegisterInterface::register2fieldmap(
+            TypeName(),
+            new dodoe::FieldFuncTuple(
+                [](void* instance, void* value) {
+                    using FieldType = std::remove_cv_t<std::remove_reference_t<decltype(static_cast<SpriteRendererComponent*>(instance)->sorting_layer)>>;
+                    static_cast<SpriteRendererComponent*>(instance)->sorting_layer = *static_cast<FieldType*>(value);
+                },
+                [](void* instance) -> void* {
+                    return &(static_cast<SpriteRendererComponent*>(instance)->sorting_layer);
+                },
+                []() -> const char* { return "SpriteRendererComponent"; },
+                []() -> const char* { return "sorting_layer"; },
+                []() -> const char* { return "Int32"; },
+                []() -> bool { return false; },
+                []() -> dodoe::FieldType { return dodoe::FieldType::I32; },
+                [](std::vector<std::pair<const char*, const char*>>& out) {
+                    out.emplace_back("Enable", "");
+                }
+            )
+        );
+        dodoe::TypeMetaRegisterInterface::register2fieldmap(
+            TypeName(),
+            new dodoe::FieldFuncTuple(
+                [](void* instance, void* value) {
+                    using FieldType = std::remove_cv_t<std::remove_reference_t<decltype(static_cast<SpriteRendererComponent*>(instance)->order_in_layer)>>;
+                    static_cast<SpriteRendererComponent*>(instance)->order_in_layer = *static_cast<FieldType*>(value);
+                },
+                [](void* instance) -> void* {
+                    return &(static_cast<SpriteRendererComponent*>(instance)->order_in_layer);
+                },
+                []() -> const char* { return "SpriteRendererComponent"; },
+                []() -> const char* { return "order_in_layer"; },
+                []() -> const char* { return "Int32"; },
+                []() -> bool { return false; },
+                []() -> dodoe::FieldType { return dodoe::FieldType::I32; },
                 [](std::vector<std::pair<const char*, const char*>>& out) {
                     out.emplace_back("Enable", "");
                 }

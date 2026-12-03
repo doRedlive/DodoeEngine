@@ -33,6 +33,9 @@ public:
             if (json_context.contains("tile_height")) {
                 dodoe::Serializer::read(json_context.at("tile_height"), obj->tile_height);
             }
+            if (json_context.contains("pixels_per_unit")) {
+                dodoe::Serializer::read(json_context.at("pixels_per_unit"), obj->pixels_per_unit);
+            }
             if (json_context.contains("tilesets")) {
                 dodoe::Serializer::read(json_context.at("tilesets"), obj->tilesets);
             }
@@ -47,6 +50,7 @@ public:
         j["map_height"] = dodoe::Serializer::write(obj->map_height);
         j["tile_width"] = dodoe::Serializer::write(obj->tile_width);
         j["tile_height"] = dodoe::Serializer::write(obj->tile_height);
+        j["pixels_per_unit"] = dodoe::Serializer::write(obj->pixels_per_unit);
         j["tilesets"] = dodoe::Serializer::write(obj->tilesets);
         return j;
     }
@@ -136,6 +140,26 @@ public:
                 []() -> const char* { return "UInt32"; },
                 []() -> bool { return false; },
                 []() -> dodoe::FieldType { return dodoe::FieldType::U32; },
+                [](std::vector<std::pair<const char*, const char*>>& out) {
+                    out.emplace_back("Enable", "");
+                }
+            )
+        );
+        dodoe::TypeMetaRegisterInterface::register2fieldmap(
+            TypeName(),
+            new dodoe::FieldFuncTuple(
+                [](void* instance, void* value) {
+                    using FieldType = std::remove_cv_t<std::remove_reference_t<decltype(static_cast<TilemapComponent*>(instance)->pixels_per_unit)>>;
+                    static_cast<TilemapComponent*>(instance)->pixels_per_unit = *static_cast<FieldType*>(value);
+                },
+                [](void* instance) -> void* {
+                    return &(static_cast<TilemapComponent*>(instance)->pixels_per_unit);
+                },
+                []() -> const char* { return "TilemapComponent"; },
+                []() -> const char* { return "pixels_per_unit"; },
+                []() -> const char* { return "Float"; },
+                []() -> bool { return false; },
+                []() -> dodoe::FieldType { return dodoe::FieldType::F32; },
                 [](std::vector<std::pair<const char*, const char*>>& out) {
                     out.emplace_back("Enable", "");
                 }

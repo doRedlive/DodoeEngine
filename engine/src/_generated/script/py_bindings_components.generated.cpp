@@ -588,6 +588,10 @@ void RegisterGeneratedComponents(py::module_& m) {
         .def_readwrite("depth", &SpriteRendererComponent::depth)
 
         .def_readwrite("color", &SpriteRendererComponent::color)
+
+        .def_readwrite("sorting_layer", &SpriteRendererComponent::sorting_layer)
+
+        .def_readwrite("order_in_layer", &SpriteRendererComponent::order_in_layer)
         ;
 
     RegisterComponentType<SpriteRendererComponent>("SpriteRendererComponent");
@@ -616,6 +620,10 @@ void RegisterGeneratedComponents(py::module_& m) {
         .def_readwrite("offset_x", &TileLayerComponent::offset_x)
 
         .def_readwrite("offset_y", &TileLayerComponent::offset_y)
+
+        .def_readwrite("sorting_layer", &TileLayerComponent::sorting_layer)
+
+        .def_readwrite("order_in_layer", &TileLayerComponent::order_in_layer)
         ;
 
     RegisterComponentType<TileLayerComponent>("TileLayerComponent");
@@ -630,6 +638,8 @@ void RegisterGeneratedComponents(py::module_& m) {
         .def_readwrite("tile_width", &TilemapComponent::tile_width)
 
         .def_readwrite("tile_height", &TilemapComponent::tile_height)
+
+        .def_readwrite("pixels_per_unit", &TilemapComponent::pixels_per_unit)
         ;
 
     RegisterComponentType<TilemapComponent>("TilemapComponent");

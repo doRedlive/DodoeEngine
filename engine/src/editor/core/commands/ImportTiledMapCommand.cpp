@@ -235,7 +235,7 @@ bool ImportTiledMapCommand::execute(EditorDocumentModel& model)
                 layer.visible = layerData.visible;
                 layer.opacity = layerData.opacity;
                 layer.offset_x = layerData.offset_x;
-                layer.offset_y = layerData.offset_y;
+                layer.offset_y = -layerData.offset_y;
                 const dodoe::UInt32 w = layerData.width;
                 const dodoe::UInt32 h = layerData.height;
                 const dodoe::Size_t count = layerData.tiles.size();
@@ -265,7 +265,7 @@ bool ImportTiledMapCommand::execute(EditorDocumentModel& model)
                 (*value)["visible"] = layerData.visible;
                 (*value)["opacity"] = layerData.opacity;
                 (*value)["offset_x"] = layerData.offset_x;
-                (*value)["offset_y"] = layerData.offset_y;
+                (*value)["offset_y"] = -layerData.offset_y;
             }
         }
         m_created = true;
