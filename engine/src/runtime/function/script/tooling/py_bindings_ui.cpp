@@ -198,7 +198,7 @@ void RegisterUI(py::module_& m) {
             return ui ? ui->loadLayout(filePath) : false;
         },
         py::arg("file_path"),
-        "Load a .ui layout file");
+        "Load a .doui layout file");
 
     m.def("ui_clear_all", []() {
             auto* ui = GetUI();

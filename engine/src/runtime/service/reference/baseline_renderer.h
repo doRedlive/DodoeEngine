@@ -24,6 +24,7 @@
 #include "passes/baseline_exposure_pass.h"
 #include "passes/baseline_post_process_pass.h"
 #include "passes/baseline_present_pass.h"
+#include "passes/baseline_ui_pass.h"
 
 namespace dodoe {
 
@@ -56,6 +57,7 @@ namespace dodoe {
         Scope<BaselineTemporalAAPass> m_temporal_aa_pass{};
         Scope<BaselineExposurePass> m_exposure_pass{};
         Scope<BaselinePostProcessPass> m_post_process_pass{};
+        Scope<BaselineUIPass> m_ui_pass{};
 #if defined(DODOE_DEBUG_ENABLED) && defined(DODOE_IMGUI_ENABLED)
         Scope<BaselineImGuiPass> m_imgui_pass{};
         Scope<BaselinePickPass> m_pick_pass{};

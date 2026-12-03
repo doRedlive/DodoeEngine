@@ -164,6 +164,7 @@ namespace dodoe {
             return;
         }
 
+        m_command_list->beginMarker("Baseline.ImGui");
         m_command_list->setBufferState(m_vertex_buffer.Get(), GfxResourceStates::CopyDest);
         m_command_list->setBufferState(m_index_buffer.Get(), GfxResourceStates::CopyDest);
         m_command_list->setBufferState(m_constant_buffer.Get(), GfxResourceStates::CopyDest);
@@ -265,6 +266,7 @@ namespace dodoe {
             global_vertex_offset += static_cast<UInt32>(list.vertices.size() * sizeof(ImDrawVert));
             global_index_offset += static_cast<UInt32>(list.indices.size() * sizeof(ImDrawIdx));
         }
+        m_command_list->endMarker();
     }
 
 } // namespace dodoe

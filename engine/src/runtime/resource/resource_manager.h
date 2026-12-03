@@ -6,6 +6,7 @@
 
 #include "runtime/core/utils/util.h"
 #include "runtime/core/object/object.h"
+#include "runtime/core/object/pptr.h"
 #include "asset/asset_manager.h"
 
 namespace dodoe {
@@ -22,6 +23,7 @@ namespace dodoe {
     class AudioClip;
     class Prefab;
     class TextureCubemap;
+    class UIDocument;
 
     namespace detail {
 
@@ -54,6 +56,8 @@ namespace dodoe {
         struct ObjectTypeName<Prefab> { static constexpr const char* kValue = "Prefab"; };
         template<>
         struct ObjectTypeName<TextureCubemap> { static constexpr const char* kValue = "TextureCubemap"; };
+        template<>
+        struct ObjectTypeName<UIDocument> { static constexpr const char* kValue = "UIDocument"; };
 
     } // namespace detail
 
@@ -125,6 +129,8 @@ namespace dodoe {
                 return loadPrefab(asset_id, local_id);
             } else if constexpr (std::is_same_v<T, TextureCubemap>) {
                 return loadCubemapTexture(asset_id, local_id);
+            } else if constexpr (std::is_same_v<T, UIDocument>) {
+                return loadUIDocument(asset_id, local_id);
             } else {
                 static_assert(detail::always_false<T>::value, "ResourceManager::loadObject: unsupported type");
             }
@@ -150,11 +156,13 @@ namespace dodoe {
         [[nodiscard]] AssetHandle<TextureAsset> getTexture(const String& path);
         [[nodiscard]] AssetHandle<MeshAsset> getMesh(const String& path);
         [[nodiscard]] AssetHandle<SceneAsset> loadScene(const String& name);
+        [[nodiscard]] UIDocument* resolveUIDocument(PPtr<UIDocument>& reference);
 
     private:
         ResourceManager() = default;
         Scope<AssetManager> m_assetManager{nullptr};
         UnorderedMap<InstanceID, Scope<TextureCubemap>> m_cubemap_textures{};
+        UnorderedMap<InstanceID, Scope<UIDocument>> m_ui_documents{};
 
         DODOE_API Texture2D* loadTexture2D(const UUID& asset_id, UInt32 local_id);
         Sprite* loadSprite(const UUID& asset_id, UInt32 local_id);
@@ -168,6 +176,7 @@ namespace dodoe {
         AudioClip* loadAudioClip(const UUID& asset_id, UInt32 local_id);
         Prefab* loadPrefab(const UUID& asset_id, UInt32 local_id);
         TextureCubemap* loadCubemapTexture(const UUID& asset_id, UInt32 local_id);
+        UIDocument* loadUIDocument(const UUID& asset_id, UInt32 local_id);
     };
 
     template<typename T>

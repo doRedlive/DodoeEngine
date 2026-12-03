@@ -25,6 +25,9 @@ namespace dodoe {
     public:
         void beginFrame();
         void update(Float delta_time);
+        void setPointerInputHandler(std::function<Bool(const InputRawState&)> handler) {
+            m_pointer_input_handler_ = std::move(handler);
+        }
         void setHostFocused(Bool focused);
         void submitHostKey(KeyCode key, Bool down);
         void submitHostMouseButton(MouseCode button, Bool down);
@@ -169,6 +172,7 @@ namespace dodoe {
         void shutdown();
 
         InputRawState m_raw_state_{};
+        std::function<Bool(const InputRawState&)> m_pointer_input_handler_{};
         InputBackend* m_backend_{nullptr};
         InputBackendQt* m_host_backend_{nullptr};
         Bool m_has_focus_{true};

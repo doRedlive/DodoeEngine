@@ -129,6 +129,11 @@ namespace dodoe {
         if (m_backend_) m_backend_->poll(m_raw_state_);
         updateRebindSession_();
 
+        Bool pointer_consumed = false;
+        if (m_pointer_input_handler_) {
+            pointer_consumed = m_pointer_input_handler_(m_raw_state_);
+        }
+
         DynamicArray<ActionMap*> maps;
         maps.reserve(context_stack_.size());
         for (auto it = context_stack_.rbegin(); it != context_stack_.rend(); ++it) {
@@ -137,7 +142,6 @@ namespace dodoe {
         }
 
         std::unordered_set<UInt32> consumed_controls;
-        Bool pointer_consumed = false;
 
         for (ActionMap* map_ptr : maps) {
             ActionMap& map = *map_ptr;
@@ -802,6 +806,7 @@ namespace dodoe {
         context_stack_.clear();
         subscriptions_.clear();
         overrides_.clear();
+        m_pointer_input_handler_ = {};
 
         EventSystem::Unsubscribe<WindowLostFocusEvent, &InputManager::on_window_lost_focus_>(this);
 
@@ -1011,13 +1016,19 @@ namespace dodoe {
                                           Bool pointer) const {
         switch (binding.type) {
         case InputBindingType::Key:
-        case InputBindingType::MouseButton:
         case InputBindingType::GamepadButton:
         case InputBindingType::GamepadAxis:
             return controls.contains(controlKey(binding));
-        default:
+        case InputBindingType::MouseButton:
+            return pointer || controls.contains(controlKey(binding));
+        case InputBindingType::MouseDelta:
+        case InputBindingType::MouseWheel:
             return pointer;
+        case InputBindingType::Composite:
+            return std::any_of(binding.composite_parts.begin(), binding.composite_parts.end(),
+                [&](const InputBinding& part) { return isBindingConsumed_(part, controls, pointer); });
         }
+        return false;
     }
 
     Bool InputManager::isTypeCompatible_(InputActionValueType action_type, InputBindingType binding_type) const {

@@ -24,7 +24,11 @@ namespace dodoe {
         void setBackgroundColor(Color color) { m_bg_color = color; }
         [[nodiscard]] Color getBackgroundColor() const { return m_bg_color; }
         void setBackgroundImage(Texture2D* texture, Rect uv = {0, 0, 1, 1}) { m_bg_texture = texture; m_bg_uv_rect = uv; }
-        void setNineSlice(NineSliceMargins margins) { m_nine_slice = margins; }
+        void setNineSlice(NineSliceMargins margins) {
+            m_nine_slice = margins;
+            m_use_nine_slice = margins.left > 0.0f || margins.top > 0.0f ||
+                               margins.right > 0.0f || margins.bottom > 0.0f;
+        }
         void setClipChildren(Bool clip) { m_clip_children = clip; }
         [[nodiscard]] Bool isClipChildrenEnabled() const { return m_clip_children; }
 

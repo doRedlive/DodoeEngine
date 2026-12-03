@@ -38,7 +38,7 @@ bool HasKnownAssetExtension(const FsPath& path)
         ".png", ".jpg", ".jpeg", ".bmp", ".gif", ".tga", ".psd", ".hdr",
         ".obj", ".fbx", ".gltf", ".glb", ".tmj", ".tsx", ".doscn", ".domat",
         ".doaniclip", ".doanim", ".doinput", ".shader", ".cs", ".prefab",
-        ".wav", ".ogg", ".mp3", ".flac",
+        ".wav", ".ogg", ".mp3", ".flac", ".doui", ".ui",
     };
     return kExtensions.find(LowerExtension(path)) != kExtensions.end();
 }

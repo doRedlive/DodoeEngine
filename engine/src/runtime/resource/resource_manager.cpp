@@ -18,6 +18,8 @@
 #include "runtime/function/render/pixel2d/sprite_manager.h"
 #include "runtime/function/world/prefab.h"
 #include "runtime/function/render/texture/texture.h"
+#include "runtime/function/ui/ui_document.h"
+#include "runtime/resource/asset/types/ui_document_asset.h"
 #include "runtime/resource/asset/types/audio_clip_asset.h"
 #include "runtime/resource/asset/types/cubemap_asset.h"
 #include "runtime/resource/asset/types/mesh_asset.h"
@@ -46,6 +48,7 @@ namespace dodoe {
         AnimatorController::Shutdown();
         Tileset::Shutdown();
         Prefab::Shutdown();
+        m_ui_documents.clear();
         AssetManager::Destroy(m_assetManager);
     }
 
@@ -79,6 +82,32 @@ namespace dodoe {
         }
         (void)m_assetManager->loadAssetSync<SceneAsset>(handle.getObjectID().asset_id);
         return handle;
+    }
+
+    UIDocument* ResourceManager::resolveUIDocument(PPtr<UIDocument>& reference) {
+        UIDocument* document = reference.get();
+        const ObjectID& object_id = reference.getObjectID();
+        if (!document && object_id.isValid()) {
+            document = loadObject<UIDocument>(object_id.asset_id, object_id.local_id);
+        }
+
+        const String legacy_path = reference.getLegacyPath();
+        if (!document && !legacy_path.empty() && m_assetManager) {
+            const FsPath absolute_path =
+                (Project::AssetDirectory() / FsPath(legacy_path)).lexically_normal();
+            const ObjectID imported_id = m_assetManager->ensureImported(absolute_path.generic_string());
+            if (imported_id.isValid()) {
+                document = loadObject<UIDocument>(imported_id.asset_id, imported_id.local_id);
+            }
+        }
+
+        if (document) {
+            reference = PPtr<UIDocument>(document);
+            if (!legacy_path.empty()) {
+                reference.setLegacyPath(legacy_path);
+            }
+        }
+        return document;
     }
 
     Texture2D* ResourceManager::loadTexture2D(const UUID& asset_id, UInt32 local_id) {
@@ -230,6 +259,23 @@ namespace dodoe {
         texture_raw->setFacePaths(cubemap_asset->getFacePaths());
         m_cubemap_textures.emplace(texture_raw->getInstanceID(), std::move(texture));
         return texture_raw;
+    }
+
+    UIDocument* ResourceManager::loadUIDocument(const UUID& asset_id, UInt32 local_id) {
+        if (local_id != 0) {
+            return nullptr;
+        }
+        auto* asset = m_assetManager->loadAssetSync<UIDocumentAsset>(asset_id);
+        if (!asset) {
+            return nullptr;
+        }
+
+        auto document = create_scope<UIDocument>(ObjectID{asset_id, local_id});
+        UIDocument* document_raw = document.get();
+        document->setName(asset->getName());
+        document->setDocument(asset->getDocument());
+        m_ui_documents.emplace(document_raw->getInstanceID(), std::move(document));
+        return document_raw;
     }
 
 } // dodoe

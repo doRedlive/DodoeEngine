@@ -37,6 +37,7 @@
 #include "_generated\reflection\tilemap_component.reflection.gen.h"
 #include "_generated\reflection\tileset_asset.reflection.gen.h"
 #include "_generated\reflection\transform_component.reflection.gen.h"
+#include "_generated\reflection\ui_document_component.reflection.gen.h"
 
 namespace dodoe::TypeFieldReflectionOperator {
 
@@ -78,6 +79,7 @@ inline void RegisterAllReflection() {
     RegisterAllTilemapComponentReflection();
     RegisterAllTilesetAssetReflection();
     RegisterAllTransformComponentReflection();
+    RegisterAllUiDocumentComponentReflection();
 }
 
 } // namespace dodoe::TypeFieldReflectionOperator

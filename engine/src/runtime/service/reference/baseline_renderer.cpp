@@ -51,6 +51,7 @@ namespace dodoe {
         m_temporal_aa_pass = create_scope<BaselineTemporalAAPass>();
         m_exposure_pass = create_scope<BaselineExposurePass>();
         m_post_process_pass = create_scope<BaselinePostProcessPass>();
+        m_ui_pass = create_scope<BaselineUIPass>();
 #if defined(DODOE_DEBUG_ENABLED) && defined(DODOE_IMGUI_ENABLED)
         m_imgui_pass = create_scope<BaselineImGuiPass>();
         m_pick_pass = create_scope<BaselinePickPass>();
@@ -60,7 +61,7 @@ namespace dodoe {
         BaselineRenderPass* passes[] = {
             m_gbuffer_pass.get(), m_lighting_pass.get(), m_shadow_pass.get(), m_sky_pass.get(),
             m_sprite_pass.get(), m_outline_pass.get(), m_temporal_aa_pass.get(), m_exposure_pass.get(),
-            m_post_process_pass.get(),
+            m_post_process_pass.get(), m_ui_pass.get(),
 #if defined(DODOE_DEBUG_ENABLED) && defined(DODOE_IMGUI_ENABLED)
             m_imgui_pass.get(), m_pick_pass.get(),
 #endif
@@ -70,6 +71,7 @@ namespace dodoe {
                 return false;
             }
         }
+        m_present_pass->setUIPass(m_ui_pass.get());
 #if defined(DODOE_DEBUG_ENABLED) && defined(DODOE_IMGUI_ENABLED)
         m_present_pass->setImGuiPass(m_imgui_pass.get());
 #endif
@@ -82,6 +84,7 @@ namespace dodoe {
             m_context.device->waitForIdle();
         }
         m_present_pass.reset();
+        m_ui_pass.reset();
 #if defined(DODOE_DEBUG_ENABLED) && defined(DODOE_IMGUI_ENABLED)
         m_pick_pass.reset();
         m_imgui_pass.reset();
@@ -189,6 +192,7 @@ namespace dodoe {
         m_temporal_aa_pass->ensurePipelines(textures.getTemporalAAFramebufferInfo());
         m_exposure_pass->ensurePipelines();
         m_post_process_pass->ensurePipelines(textures.getLdrFramebufferInfo());
+        m_ui_pass->ensurePipeline(swapchain_framebuffer_info);
 #if defined(DODOE_DEBUG_ENABLED) && defined(DODOE_IMGUI_ENABLED)
         m_imgui_pass->ensurePipeline(swapchain_framebuffer_info);
         m_pick_pass->ensurePipeline(textures.getPickFramebufferInfo());
@@ -326,7 +330,7 @@ namespace dodoe {
 
         const GfxTextureHandle present_color = ResolvePresentColor();
         m_context.command_list->beginMarker("Baseline.Present");
-        m_present_pass->render(gfx, swapchain_image_index, m_textures.getExtent(), present_color);
+        m_present_pass->render(gfx, swapchain_image_index, m_textures.getExtent(), present_color, scene);
         m_context.command_list->endMarker();
 
         m_context.command_list->close();

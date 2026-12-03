@@ -124,7 +124,7 @@ namespace dodoe {
             }
 
             if (!RenderSettings::IsBindlessActive() &&
-                (entry.name == "GBufferPS" || entry.name == "SpritePS" || entry.name == "UIPS" ||
+                (entry.name == "GBufferPS" || entry.name == "SpritePS" ||
                  entry.name == "ForwardLitPS")) {
                 continue;
             }

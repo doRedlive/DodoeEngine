@@ -18,13 +18,18 @@ namespace dodoe {
             info.setSize(screen_rect.size);
             info.setUV({m_bg_uv_rect.pos.x, m_bg_uv_rect.pos.y},
                         {m_bg_uv_rect.pos.x + m_bg_uv_rect.size.x, m_bg_uv_rect.pos.y + m_bg_uv_rect.size.y});
-            info.setColor(m_bg_color.to_rgba32());
+            const Color tint = m_bg_texture && m_bg_color.a == 0.0f ? Color::white() : m_bg_color;
+            info.setColor(tint.to_rgba32());
             if (m_bg_texture) info.setTexture(PPtr<Texture2D>(m_bg_texture));
             info.setDepth(getDepth());
             info.setFlags(0);
             info.setClipRect({});
 
-            batch.addQuad(info);
+            if (m_use_nine_slice && m_bg_texture) {
+                batch.addNineSlice(info, m_nine_slice);
+            } else {
+                batch.addQuad(info);
+            }
         }
 
         if (m_clip_children) {

@@ -109,6 +109,13 @@ namespace dodoe {
                 if (!ParseJsonText(component_res.m_component, component_json)) {
                     continue;
                 }
+                if (component_res.m_type_name == "UIDocumentComponent" &&
+                    component_json.is_object() && component_json.contains("layout_path") &&
+                    component_json["layout_path"].is_string() && !component_json.contains("document")) {
+                    Json document_ref = Json::object();
+                    document_ref["legacy_path"] = component_json["layout_path"];
+                    component_json["document"] = std::move(document_ref);
+                }
 
                 (void)entry->readJson(component_ptr, component_json);
                 (void)component_db.markComponentDirty(entity, component_res.m_type_name);

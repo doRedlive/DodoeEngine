@@ -11,11 +11,43 @@
 #include "ui_grid_layout.h"
 
 #include "runtime/core/utils/util.h"
-
-#include <fstream>
-#include <sstream>
+#include "runtime/resource/file/file_id.h"
+#include "runtime/resource/resource_manager.h"
+#include "runtime/function/render/texture/texture.h"
 
 namespace dodoe {
+
+    const Json* UILayoutLoader::findProperty(const Json& node, const char* key, const char* legacy_key) {
+        if (node.contains("props") && node["props"].is_object()) {
+            const Json& props = node["props"];
+            if (props.contains(key)) return &props[key];
+            if (legacy_key && props.contains(legacy_key)) return &props[legacy_key];
+        }
+        if (node.contains(key)) return &node[key];
+        if (legacy_key && node.contains(legacy_key)) return &node[legacy_key];
+        return nullptr;
+    }
+
+    Texture2D* UILayoutLoader::loadTextureAsset(const Json& reference) {
+        ResourceManager& resources = ResourceManager::Self();
+        if (!resources.getAssetManager()) return nullptr;
+
+        if (reference.is_object() && reference.contains("assetId") && reference["assetId"].is_string()) {
+            const UUID asset_id = UUID::FromString(reference["assetId"].get<String>());
+            if (asset_id.isValid()) {
+                if (Texture2D* texture = resources.loadObject<Texture2D>(asset_id, 0)) return texture;
+            }
+        }
+
+        String asset_path;
+        if (reference.is_string()) {
+            asset_path = reference.get<String>();
+        } else if (reference.is_object() && reference.contains("asset") && reference["asset"].is_string()) {
+            asset_path = reference["asset"].get<String>();
+        }
+        if (asset_path.empty()) return nullptr;
+        return resources.loadObjectByPath<Texture2D>(FileID(asset_path));
+    }
 
     Scope<UIElement> UILayoutLoader::LoadFromJson(const Json& json) {
         return LoadFromJson(json, nullptr);
@@ -76,56 +108,90 @@ namespace dodoe {
         if (node.contains("pivot") && node["pivot"].is_array() && node["pivot"].size() == 2) {
             element->setPivot({node["pivot"][0].get<Float>(), node["pivot"][1].get<Float>()});
         }
+        if (node.contains("depth") && node["depth"].is_number()) {
+            element->setDepth(node["depth"].get<Float>());
+        }
 
         if (auto* panel = dynamic_cast<UIPanel*>(element.get())) {
-            if (node.contains("background_color") && node["background_color"].is_array() && node["background_color"].size() >= 4) {
+            const Json* background_color = findProperty(node, "backgroundColor", "background_color");
+            if (background_color && background_color->is_array() && background_color->size() >= 4) {
                 panel->setBackgroundColor(Color(
-                    node["background_color"][0].get<Float>(),
-                    node["background_color"][1].get<Float>(),
-                    node["background_color"][2].get<Float>(),
-                    node["background_color"][3].get<Float>()));
+                    (*background_color)[0].get<Float>(), (*background_color)[1].get<Float>(),
+                    (*background_color)[2].get<Float>(), (*background_color)[3].get<Float>()));
             }
             if (node.contains("clip_children")) {
                 panel->setClipChildren(node["clip_children"].get<Bool>());
             }
+            const Json* background_image = findProperty(node, "backgroundImage", "background_image");
+            if (!background_image) background_image = findProperty(node, "background_texture");
+            if (background_image) {
+                if (Texture2D* texture = loadTextureAsset(*background_image)) {
+                    panel->setBackgroundImage(texture);
+                } else {
+                    panel->setBackgroundColor(Color::white());
+                    DO_WARN("UILayoutLoader: panel background texture could not be loaded; using white fallback");
+                }
+            }
+            const Json* nine_slice = findProperty(node, "nineSlice", "nine_slice");
+            if (nine_slice && nine_slice->is_number()) {
+                const Float margin = nine_slice->get<Float>();
+                panel->setNineSlice({margin, margin, margin, margin});
+            } else if (nine_slice && nine_slice->is_array() && nine_slice->size() == 4) {
+                panel->setNineSlice({
+                    (*nine_slice)[0].get<Float>(), (*nine_slice)[1].get<Float>(),
+                    (*nine_slice)[2].get<Float>(), (*nine_slice)[3].get<Float>()});
+            }
         }
 
         if (auto* label = dynamic_cast<UILabel*>(element.get())) {
-            if (node.contains("text")) {
-                label->setText(node["text"].get<String>());
+            if (const Json* text = findProperty(node, "text")) {
+                if (text->is_string()) label->setText(text->get<String>());
             }
-            if (node.contains("font_size")) {
-                label->setFontSize(node["font_size"].get<Int>());
+            if (const Json* font_size = findProperty(node, "fontSize", "font_size")) {
+                if (font_size->is_number_integer()) label->setFontSize(font_size->get<Int>());
             }
-            if (node.contains("color") && node["color"].is_array() && node["color"].size() >= 4) {
+            if (const Json* line_spacing = findProperty(node, "lineSpacing", "line_spacing")) {
+                if (line_spacing->is_number()) label->setLineSpacing(line_spacing->get<Float>());
+            }
+            const Json* color = findProperty(node, "color");
+            if (color && color->is_array() && color->size() >= 4) {
                 label->setColor(Color(
-                    node["color"][0].get<Float>(),
-                    node["color"][1].get<Float>(),
-                    node["color"][2].get<Float>(),
-                    node["color"][3].get<Float>()));
+                    (*color)[0].get<Float>(), (*color)[1].get<Float>(),
+                    (*color)[2].get<Float>(), (*color)[3].get<Float>()));
             }
-            if (node.contains("alignment")) {
-                String align = node["alignment"].get<String>();
-                if (align == "UpperLeft") label->setTextAlignment(TextAnchor::UpperLeft);
-                else if (align == "UpperCenter") label->setTextAlignment(TextAnchor::UpperCenter);
-                else if (align == "UpperRight") label->setTextAlignment(TextAnchor::UpperRight);
-                else if (align == "MiddleLeft") label->setTextAlignment(TextAnchor::MiddleLeft);
-                else if (align == "MiddleCenter") label->setTextAlignment(TextAnchor::MiddleCenter);
-                else if (align == "MiddleRight") label->setTextAlignment(TextAnchor::MiddleRight);
-                else if (align == "LowerLeft") label->setTextAlignment(TextAnchor::LowerLeft);
-                else if (align == "LowerCenter") label->setTextAlignment(TextAnchor::LowerCenter);
-                else if (align == "LowerRight") label->setTextAlignment(TextAnchor::LowerRight);
+            if (const Json* alignment = findProperty(node, "alignment")) {
+                if (alignment->is_string()) {
+                    const String align = alignment->get<String>();
+                    if (align == "UpperLeft") label->setTextAlignment(TextAnchor::UpperLeft);
+                    else if (align == "UpperCenter") label->setTextAlignment(TextAnchor::UpperCenter);
+                    else if (align == "UpperRight") label->setTextAlignment(TextAnchor::UpperRight);
+                    else if (align == "MiddleLeft") label->setTextAlignment(TextAnchor::MiddleLeft);
+                    else if (align == "MiddleCenter") label->setTextAlignment(TextAnchor::MiddleCenter);
+                    else if (align == "MiddleRight") label->setTextAlignment(TextAnchor::MiddleRight);
+                    else if (align == "LowerLeft") label->setTextAlignment(TextAnchor::LowerLeft);
+                    else if (align == "LowerCenter") label->setTextAlignment(TextAnchor::LowerCenter);
+                    else if (align == "LowerRight") label->setTextAlignment(TextAnchor::LowerRight);
+                }
             }
         }
 
         if (auto* image = dynamic_cast<UIImage*>(element.get())) {
-            if (node.contains("uv_rect") && node["uv_rect"].is_array() && node["uv_rect"].size() == 4) {
+            const Json* uv_rect = findProperty(node, "uvRect", "uv_rect");
+            if (uv_rect && uv_rect->is_array() && uv_rect->size() == 4) {
                 image->setUVRect(Rect(
-                    node["uv_rect"][0].get<Float>(), node["uv_rect"][1].get<Float>(),
-                    node["uv_rect"][2].get<Float>(), node["uv_rect"][3].get<Float>()));
+                    (*uv_rect)[0].get<Float>(), (*uv_rect)[1].get<Float>(),
+                    (*uv_rect)[2].get<Float>(), (*uv_rect)[3].get<Float>()));
             }
-            if (node.contains("preserve_aspect")) {
-                image->setPreserveAspect(node["preserve_aspect"].get<Bool>());
+            const Json* preserve_aspect = findProperty(node, "preserveAspect", "preserve_aspect");
+            if (preserve_aspect && preserve_aspect->is_boolean()) {
+                image->setPreserveAspect(preserve_aspect->get<Bool>());
+            }
+            if (const Json* texture_ref = findProperty(node, "texture")) {
+                if (Texture2D* texture = loadTextureAsset(*texture_ref)) {
+                    image->setTexture(texture);
+                } else {
+                    DO_WARN("UILayoutLoader: image texture could not be loaded; using white fallback");
+                }
             }
         }
 

@@ -1666,6 +1666,22 @@ TransformComponent& Serializer::read(const Json& json_context, TransformComponen
     }
     return instance;
 }
+template<>
+Json Serializer::write(const UIDocumentComponent& instance) {
+    Json j = Json::object();
+    j["document"] = Serializer::write(instance.document);
+    return j;
+}
+
+template<>
+UIDocumentComponent& Serializer::read(const Json& json_context, UIDocumentComponent& instance) {
+    if (json_context.is_object()) {
+        if (json_context.contains("document")) {
+            Serializer::read(json_context.at("document"), instance.document);
+        }
+    }
+    return instance;
+}
 
 } // namespace dodoe
 

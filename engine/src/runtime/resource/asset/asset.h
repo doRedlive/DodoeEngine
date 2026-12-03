@@ -27,6 +27,7 @@ namespace dodoe {
         InputAction,
         TiledMap,
         Cubemap,
+        UIDocument,
         Count
     };
 

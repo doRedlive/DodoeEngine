@@ -12,6 +12,8 @@
 namespace dodoe {
 
     class WindowManager;
+    class UIDocument;
+    struct InputRawState;
 
     struct UIManagerCreateInfo {
         WindowManager* window_manager{nullptr};
@@ -32,6 +34,7 @@ namespace dodoe {
         void shutdown();
 
         void update(Float deltaTime);
+        Bool processInput(const InputRawState& input);
 
         void setRoot(Scope<UIElement> root);
         [[nodiscard]] UIElement* getRoot() const { return m_root.get(); }
@@ -39,6 +42,7 @@ namespace dodoe {
         [[nodiscard]] UIPresetManager* getPresetManager() const { return m_preset_manager.get(); }
 
         Bool loadLayout(const String& filePath);
+        Bool loadDocument(const UIDocument& document);
         void unloadLayout();
         void clearAll();
         [[nodiscard]] UIElement* findElementById(const String& id) const;

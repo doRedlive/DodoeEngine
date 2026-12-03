@@ -5,6 +5,19 @@
 
 namespace dodoe {
 
+    void UIInputRouter::setRoot(UIElement* root) {
+        if (m_root == root) return;
+        if (m_hovered) {
+            m_hovered->onMouseExit();
+            m_hovered = nullptr;
+        }
+        if (m_pressed) {
+            m_pressed->onMouseUp(false);
+            m_pressed = nullptr;
+        }
+        m_root = root;
+    }
+
     UIInteractive* UIInputRouter::hitTest(UIElement* element, Vector2f screen_pos) const {
         if (!element || !element->isVisible()) return nullptr;
 
@@ -24,7 +37,7 @@ namespace dodoe {
         return interactive;
     }
 
-    void UIInputRouter::processMouseMove(Vector2f screen_pos) {
+    Bool UIInputRouter::processMouseMove(Vector2f screen_pos) {
         m_last_mouse_pos = screen_pos;
 
         auto* hit = hitTest(m_root, screen_pos);
@@ -34,9 +47,10 @@ namespace dodoe {
             m_hovered = hit;
             if (m_hovered) m_hovered->onMouseEnter();
         }
+        return hit != nullptr || m_pressed != nullptr;
     }
 
-    void UIInputRouter::processMouseDown(Vector2f screen_pos) {
+    Bool UIInputRouter::processMouseDown(Vector2f screen_pos) {
         m_last_mouse_pos = screen_pos;
         auto* hit = hitTest(m_root, screen_pos);
 
@@ -44,24 +58,28 @@ namespace dodoe {
             m_pressed = hit;
             hit->onMouseDown();
         }
+        return hit != nullptr;
     }
 
-    void UIInputRouter::processMouseUp(Vector2f screen_pos) {
+    Bool UIInputRouter::processMouseUp(Vector2f screen_pos) {
         m_last_mouse_pos = screen_pos;
         auto* hit = hitTest(m_root, screen_pos);
+        const Bool consumed = hit != nullptr || m_pressed != nullptr;
 
         if (m_pressed) {
             m_pressed->onMouseUp(hit == m_pressed);
             m_pressed = nullptr;
         }
+        return consumed;
     }
 
-    void UIInputRouter::processScroll(Vector2f screen_pos, Float delta) {
+    Bool UIInputRouter::processScroll(Vector2f screen_pos, Float delta) {
         m_last_mouse_pos = screen_pos;
         auto* hit = hitTest(m_root, screen_pos);
         if (hit) {
             hit->onScroll(delta);
         }
+        return hit != nullptr;
     }
 
 } // namespace dodoe

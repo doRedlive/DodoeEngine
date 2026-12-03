@@ -8,13 +8,10 @@
 
 namespace dodoe {
 
-    class Texture2D;
-
     class UILabel : public UIWidget {
     private:
         String m_text{};
         Int m_font_size{16};
-        Texture2D* m_font_atlas{nullptr};
         TextAnchor m_alignment{TextAnchor::MiddleCenter};
         Float m_line_spacing{1};
 
@@ -23,9 +20,11 @@ namespace dodoe {
         [[nodiscard]] const String& getText() const { return m_text; }
         void setFontSize(Int size) { m_font_size = size; }
         [[nodiscard]] Int getFontSize() const { return m_font_size; }
-        void setFontAtlas(Texture2D* atlas) { m_font_atlas = atlas; }
         void setTextAlignment(TextAnchor alignment) { m_alignment = alignment; }
         void setLineSpacing(Float spacing) { m_line_spacing = spacing; }
+
+    private:
+        [[nodiscard]] static const char* getGlyphPattern(UInt8 character);
 
     protected:
         void onCollectRenderData(class UIRenderBatch& batch) override;

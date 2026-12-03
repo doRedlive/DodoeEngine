@@ -39,5 +39,6 @@
 #include "_generated\serializer\tilemap_component.serializer.gen.h"
 #include "_generated\serializer\tileset_asset.serializer.gen.h"
 #include "_generated\serializer\transform_component.serializer.gen.h"
+#include "_generated\serializer\ui_document_component.serializer.gen.h"
 
 

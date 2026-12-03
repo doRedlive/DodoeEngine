@@ -134,6 +134,9 @@ namespace dodoe {
             input_init_info.native_window = m_window_manager->getWindow()->getNativeWindow();
             input_init_info.host_mode = m_window_manager->getWindow()->isHostMode();
             m_input_manager = InputManager::Create(input_init_info);
+            m_input_manager->setPointerInputHandler([this](const InputRawState& input) {
+                return m_ui_manager && m_ui_manager->processInput(input);
+            });
             DO_INFO("InputManager initialized.");
 
             if (engine_mode != EngineMode::GUI) {
@@ -168,7 +171,12 @@ namespace dodoe {
         DO_PROFILE_SCOPE_CATEGORY("SystemContext::startRuntime", "startup");
         DO_PROFILE_MARK("SystemContext::startRuntime.acquireGraphicsContext", "startup");
 
+        const auto active_project = Project::ActiveProject();
         if (m_init_info.spec.engine_mode == EngineMode::GUI) {
+            if (active_project) {
+                DO_ASSERT(ResourceManager::Self().loadAssets(), "Failed to load GUI asset database");
+                DO_PROFILE_MARK("SystemContext::startRuntime.assetsReady", "startup");
+            }
             DO_INFO("Runtime startup completed (GUI mode, no world).");
             return;
         }
@@ -176,7 +184,6 @@ namespace dodoe {
         DO_ASSERT(ResourceManager::Self().loadAssets(), "Failed to load asset database");
         DO_PROFILE_MARK("SystemContext::startRuntime.assetsReady", "startup");
 
-        const auto active_project = Project::ActiveProject();
         DO_ASSERT(active_project, "No active project when starting runtime");
         const auto& start_scene_name = active_project->config().start_scene_name;
         DO_ASSERT(!start_scene_name.empty(), "StartSceneName is empty!");

@@ -14,12 +14,14 @@
 #include "runtime/resource/asset/importer/tiled_map_importer.h"
 #include "runtime/resource/asset/importer/audio_importer.h"
 #include "runtime/resource/asset/importer/cubemap_importer.h"
+#include "runtime/resource/asset/importer/ui_document_importer.h"
 #include "runtime/resource/asset/types/animator_controller_asset.h"
 #include "runtime/resource/asset/types/tileset_asset.h"
 #include "runtime/resource/asset/types/input_action_asset.h"
 #include "runtime/resource/asset/types/tiled_map_asset.h"
 #include "runtime/resource/asset/types/audio_clip_asset.h"
 #include "runtime/resource/asset/types/cubemap_asset.h"
+#include "runtime/resource/asset/types/ui_document_asset.h"
 
 namespace dodoe {
     namespace {
@@ -42,6 +44,8 @@ namespace dodoe {
                     return "InputActionImporter";
                 case AssetType::Cubemap:
                     return "CubemapImporter";
+                case AssetType::UIDocument:
+                    return "UIDocumentImporter";
                 default:
                     return "";
             }
@@ -71,6 +75,8 @@ namespace dodoe {
         const String kTilesetExt = ".tsx";
         const String kInputActionExt = ".doinput";
         const String kCubemapExt = ".docubemap";
+        const String kUIDocumentExt = ".doui";
+        const String kLegacyUIDocumentExt = ".ui";
     }
 
     Bool AssetManager::initialize(const AssetManagerCreateInfo& info) {
@@ -140,6 +146,7 @@ namespace dodoe {
             case AssetType::TiledMap:        return create_scope<TiledMapAsset>();
             case AssetType::Audio:           return create_scope<AudioClipAsset>();
             case AssetType::Cubemap:         return create_scope<CubemapAsset>();
+            case AssetType::UIDocument:      return create_scope<UIDocumentAsset>();
             default:                         return nullptr;
         }
     }
@@ -332,7 +339,9 @@ namespace dodoe {
         if (std::ranges::find(kImageExts, ext) == kImageExts.end()
             && std::ranges::find(kModelExts, ext) == kModelExts.end()
             && std::ranges::find(kTiledMapExts, ext) == kTiledMapExts.end()
-            && ext != kCubemapExt) {
+            && ext != kCubemapExt
+            && ext != kUIDocumentExt
+            && ext != kLegacyUIDocumentExt) {
             DO_ERROR("AssetManager::ensureImported: unsupported format '{}'", ext);
             return {};
         }
@@ -560,6 +569,8 @@ namespace dodoe {
 
         auto& registry = ImporterRegistry::Self();
         registry.registerImporter(kCubemapExt, create_scope<CubemapImporter>());
+        registry.registerImporter(kUIDocumentExt, create_scope<UIDocumentImporter>());
+        registry.registerImporter(kLegacyUIDocumentExt, create_scope<UIDocumentImporter>());
         for (const auto& ext : kImageExts) {
             registry.registerImporter(ext, create_scope<TextureImporter>());
         }
@@ -703,7 +714,8 @@ namespace dodoe {
 
         const bool is_importer_asset = std::ranges::find(kImageExts, ext) != kImageExts.end()
             || std::ranges::find(kModelExts, ext) != kModelExts.end()
-            || ext == kCubemapExt;
+            || ext == kCubemapExt
+            || ext == kUIDocumentExt || ext == kLegacyUIDocumentExt;
         if (!is_importer_asset) {
             return false;
         }
@@ -727,7 +739,8 @@ namespace dodoe {
             return std::ranges::find(kImageExts, ext) != kImageExts.end()
                 || std::ranges::find(kModelExts, ext) != kModelExts.end()
                 || std::ranges::find(kTiledMapExts, ext) != kTiledMapExts.end()
-                || std::ranges::find(kAudioExts, ext) != kAudioExts.end();
+                || std::ranges::find(kAudioExts, ext) != kAudioExts.end()
+                || ext == kUIDocumentExt || ext == kLegacyUIDocumentExt;
         };
 
         const auto text_asset_type_for = [](const String& ext) -> AssetType {

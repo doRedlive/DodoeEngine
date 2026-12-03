@@ -31,6 +31,7 @@
 #include "systems/mono_run_sys.h"
 #include "systems/tilemap_renderer_run_sys.h"
 #include "systems/transform_update_run_sys.h"
+#include "systems/ui_document_run_sys.h"
 #include "components/animator_component.h"
 #include "components/joint2d_component.h"
 
@@ -160,6 +161,7 @@ namespace dodoe {
             reg.ensurePoolExists<SpriteRendererComponent>();
             reg.ensurePoolExists<TagComponent>();
             reg.ensurePoolExists<TransformComponent>();
+            reg.ensurePoolExists<UIDocumentComponent>();
             reg.ensurePoolExists<HierarchyComponent>();
             reg.ensurePoolExists<PrefabInstanceComponent>();
             reg.ensurePoolExists<TilemapComponent>();
@@ -299,6 +301,7 @@ namespace dodoe {
         Ref<System> rect_renderer = create_ref<RectRendererRunSystem>();
         Ref<System> line_renderer = create_ref<LineRendererRunSystem>();
         Ref<System> circle_renderer = create_ref<CircleRendererRunSystem>();
+        Ref<System> ui_documents = create_ref<UIDocumentRunSystem>();
 
         registerGameplaySystem(mono);
         registerRuntimeSystem(animator);
@@ -316,6 +319,7 @@ namespace dodoe {
         registerRuntimeSystem(rect_renderer);
         registerRuntimeSystem(line_renderer);
         registerRuntimeSystem(circle_renderer);
+        registerRuntimeSystem(ui_documents);
 
         registerSimulationSystem(animator);
         registerSimulationSystem(camera_system);
@@ -332,6 +336,7 @@ namespace dodoe {
         registerSimulationSystem(rect_renderer);
         registerSimulationSystem(line_renderer);
         registerSimulationSystem(circle_renderer);
+        registerSimulationSystem(ui_documents);
 
         return true;
     }

@@ -17,12 +17,12 @@ namespace dodoe {
         Vector2f m_last_mouse_pos{0, 0};
 
     public:
-        void setRoot(UIElement* root) { m_root = root; }
+        void setRoot(UIElement* root);
 
-        void processMouseMove(Vector2f screen_pos);
-        void processMouseDown(Vector2f screen_pos);
-        void processMouseUp(Vector2f screen_pos);
-        void processScroll(Vector2f screen_pos, Float delta);
+        Bool processMouseMove(Vector2f screen_pos);
+        Bool processMouseDown(Vector2f screen_pos);
+        Bool processMouseUp(Vector2f screen_pos);
+        Bool processScroll(Vector2f screen_pos, Float delta);
 
     private:
         [[nodiscard]] UIInteractive* hitTest(UIElement* element, Vector2f screen_pos) const;

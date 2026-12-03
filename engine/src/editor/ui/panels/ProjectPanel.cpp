@@ -1283,7 +1283,7 @@ void ProjectPanel::onImportAsset()
     const QString source = QFileDialog::getOpenFileName(
         this, tr("Import Asset"), QString(),
         tr("Assets (*.png *.jpg *.jpeg *.bmp *.gif *.tga *.psd *.hdr *.obj *.fbx *.gltf *.glb "
-           "*.tmj *.tsx *.wav *.ogg *.mp3 *.flac *.shader *.cs *.prefab);;All Files (*)"));
+           "*.tmj *.tsx *.wav *.ogg *.mp3 *.flac *.shader *.cs *.prefab *.doui *.ui);;All Files (*)"));
     if (source.isEmpty() || m_viewModel->root().empty()) {
         return;
     }

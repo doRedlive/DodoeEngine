@@ -3,6 +3,7 @@
 #include "ui_manager.h"
 
 #include "ui_layout_loader.h"
+#include "ui_document.h"
 #include "ui_render_batch.h"
 #include "ui_panel.h"
 #include "ui_label.h"
@@ -10,6 +11,8 @@
 #include "ui_button.h"
 #include "ui_stack_layout.h"
 #include "ui_grid_layout.h"
+#include "runtime/function/input/input_types.h"
+#include "runtime/function/input/mouse_code.h"
 #include "runtime/function/window/window.h"
 #include "runtime/function/window/window_manager.h"
 
@@ -24,6 +27,7 @@ namespace dodoe {
     }
 
     void UIManager::shutdown() {
+        if (m_input_router) m_input_router->setRoot(nullptr);
         m_root.reset();
         m_input_router.reset();
         m_render_batch.reset();
@@ -33,25 +37,42 @@ namespace dodoe {
     void UIManager::update(Float deltaTime) {
         DO_PROFILE_SCOPE_CATEGORY("UIManager::update", "ui");
         (void)deltaTime;
-        if (!m_root) return;
-
-        m_root->ensureLayout();
-
         m_render_batch->clear();
-
-        m_root->onCollectRenderData(*m_render_batch);
-
+        if (m_root) {
+            m_root->ensureLayout();
+            m_root->onCollectRenderData(*m_render_batch);
+        }
         m_render_batch->submit();
     }
 
+    Bool UIManager::processInput(const InputRawState& input) {
+        if (!m_root || !m_input_router) return false;
+
+        m_root->ensureLayout();
+        Bool consumed = m_input_router->processMouseMove(input.mouse_position);
+
+        const Size_t primary_button = static_cast<Size_t>(MouseCode::ButtonLeft);
+        if (primary_button < input.mouse_buttons.size()) {
+            const InputButtonState& button = input.mouse_buttons[primary_button];
+            if (button.pressed_this_frame) {
+                consumed = m_input_router->processMouseDown(input.mouse_position) || consumed;
+            }
+            if (button.released_this_frame) {
+                consumed = m_input_router->processMouseUp(input.mouse_position) || consumed;
+            }
+        }
+
+        if (input.mouse_wheel.x != 0.0f || input.mouse_wheel.y != 0.0f) {
+            consumed = m_input_router->processScroll(input.mouse_position, input.mouse_wheel.y) || consumed;
+        }
+        return consumed;
+    }
+
     void UIManager::setRoot(Scope<UIElement> root) {
+        if (m_input_router) m_input_router->setRoot(nullptr);
         m_root = std::move(root);
-        if (m_input_router) {
-            m_input_router->setRoot(m_root.get());
-        }
-        if (m_root) {
-            m_root->invalidateLayout();
-        }
+        if (m_input_router) m_input_router->setRoot(m_root.get());
+        if (m_root) m_root->invalidateLayout();
     }
 
     void UIManager::onMouseMove(Vector2f pos) {
@@ -80,11 +101,19 @@ namespace dodoe {
         return true;
     }
 
-    void UIManager::unloadLayout() {
-        m_root.reset();
-        if (m_input_router) {
-            m_input_router->setRoot(nullptr);
+    Bool UIManager::loadDocument(const UIDocument& document) {
+        auto root = UILayoutLoader::LoadFromJson(document.getDocument(), m_preset_manager.get());
+        if (!root) {
+            LOG_ERROR("UIManager: Failed to load UIDocument '{}'", document.getName());
+            return false;
         }
+        setRoot(std::move(root));
+        return true;
+    }
+
+    void UIManager::unloadLayout() {
+        if (m_input_router) m_input_router->setRoot(nullptr);
+        m_root.reset();
     }
 
     void UIManager::clearAll() {
@@ -143,14 +172,15 @@ namespace dodoe {
         if (!elem) return false;
 
         auto* parent = elem->getParent();
+        if (m_input_router) m_input_router->setRoot(nullptr);
         if (!parent) {
             m_root.reset();
-            if (m_input_router) m_input_router->setRoot(nullptr);
             return true;
         }
 
         parent->removeChild(elem);
         parent->invalidateLayout();
+        if (m_input_router) m_input_router->setRoot(m_root.get());
         return true;
     }
 

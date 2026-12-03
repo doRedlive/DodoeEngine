@@ -29,6 +29,7 @@
 #include "runtime/function/world/components/sprite_renderer_component.h"
 #include "runtime/function/world/components/tag_component.h"
 #include "runtime/function/world/components/transform_component.h"
+#include "runtime/function/world/components/ui_document_component.h"
 #include "runtime/function/world/components/hierarchy_component.h"
 #include "runtime/function/world/components/prefab_instance_component.h"
 #include "runtime/function/world/components/tilemap/tilemap_component.h"

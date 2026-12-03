@@ -9,6 +9,8 @@
 #include "runtime/function/render/shader/shader_parameter.h"
 #include "runtime/function/render/render_service/shared_render_service.h"
 #include "runtime/function/render/render_service/binding_resource_cache.h"
+#include "baseline_ui_pass.h"
+#include "runtime/function/render/render_scene/render_scene.h"
 
 #if defined(DODOE_DEBUG_ENABLED) && defined(DODOE_IMGUI_ENABLED)
 #include "baseline_imgui_pass.h"
@@ -89,7 +91,7 @@ namespace dodoe {
     }
 
     void BaselinePresentPass::render(GfxContext& gfx, UInt32 swapchain_image_index,
-                                     const Vector2i& extent, const GfxTextureHandle& scene_color) {
+                                     const Vector2i& extent, const GfxTextureHandle& scene_color, RenderScene& scene) {
         const auto framebuffer = gfx.getSwapchainFramebuffer(swapchain_image_index);
         if (!framebuffer || !framebuffer->isGpuReady()) {
             DO_ERROR("BaselinePresentPass: swapchain framebuffer is unavailable, index={}", swapchain_image_index);
@@ -127,6 +129,10 @@ namespace dodoe {
             present_state.addBindingSet(present_binding_set.Get());
             m_command_list->setGraphicsState(present_state);
             RenderFrameCounters::Self().addDrawCall(1); m_command_list->draw(GfxDrawArguments().setVertexCount(6).setInstanceCount(1));
+        }
+
+        if (m_ui_pass && color_attachment) {
+            m_ui_pass->render(scene, framebuffer->getRHI(), extent);
         }
 
 #if defined(DODOE_DEBUG_ENABLED) && defined(DODOE_IMGUI_ENABLED)

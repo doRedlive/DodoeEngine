@@ -192,6 +192,7 @@ namespace dodoe {
         registerComponent<ActiveComponent>("ActiveComponent", false);
         registerComponent<HierarchyComponent>("HierarchyComponent", false);
         registerComponent<PrefabInstanceComponent>("PrefabInstanceComponent");
+        registerComponent<UIDocumentComponent>("UIDocumentComponent");
 
         registerComponent<AnimatorComponent>("AnimatorComponent");
         registerComponent<AnimationDriveModeComponent>("AnimationDriveModeComponent");

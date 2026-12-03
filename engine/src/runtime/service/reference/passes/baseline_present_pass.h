@@ -10,6 +10,8 @@ namespace dodoe {
 
     class GfxContext;
     class BaselineImGuiPass;
+    class BaselineUIPass;
+    class RenderScene;
 
     class BaselinePresentPass final : public BaselineRenderPass {
         GfxDeviceHandle m_device{};
@@ -20,6 +22,7 @@ namespace dodoe {
 
         cutie::GraphicsPipelineHandle m_pipeline{};
         GfxBindingLayoutHandle m_binding_layout{};
+        BaselineUIPass* m_ui_pass{nullptr};
 #ifdef DODOE_DEBUG_ENABLED
         BaselineImGuiPass* m_imgui_pass{nullptr};
 #endif
@@ -29,9 +32,10 @@ namespace dodoe {
         void shutdown() override;
 
         void ensurePipeline(const cutie::FramebufferInfo& framebuffer_info);
+        void setUIPass(BaselineUIPass* ui_pass) { m_ui_pass = ui_pass; }
         void setImGuiPass(BaselineImGuiPass* imgui_pass);
         void render(GfxContext& gfx, UInt32 swapchain_image_index,
-                    const Vector2i& extent, const GfxTextureHandle& scene_color);
+                    const Vector2i& extent, const GfxTextureHandle& scene_color, RenderScene& scene);
     };
 
 } // namespace dodoe
