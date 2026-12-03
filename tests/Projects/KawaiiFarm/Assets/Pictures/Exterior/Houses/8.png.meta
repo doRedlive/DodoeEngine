@@ -1,0 +1,25 @@
+{
+  "guid": 3016804311510001461,
+  "importer": "TextureImporter",
+  "settings": {
+    "flipVertical": true,
+    "pixelsPerUnit": 1.0
+  },
+  "sprites": [
+    {
+      "name": "8_1",
+      "local_id": 1,
+      "ppu": 1.0,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "slice": [
+        0.0,
+        0.0,
+        128.0,
+        128.0
+      ]
+    }
+  ]
+}

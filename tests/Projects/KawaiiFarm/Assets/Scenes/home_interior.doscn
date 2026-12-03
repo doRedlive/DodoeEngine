@@ -1,0 +1,225 @@
+{
+  "m_entities": [
+    {
+      "m_managed_components": [],
+      "m_name": "Main Camera",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":7389956087106593454,\"name\":\"Main Camera\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"PrimaryCamera\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[120.0,120.0,100.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"aspect_ratio\":1.7777777777777777,\"background\":[0.15,0.16,0.2,1.0],\"far_plane\":1000.0,\"fov\":60.0,\"near_plane\":0.01,\"type\":2,\"zoom\":1.4249999999999998}",
+          "m_type_name": "CameraComponent"
+        }
+      ],
+      "m_parent": 0,
+      "m_uuid": 7389956087106593454
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "home_interior",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":17971654573006964931,\"name\":\"home_interior\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"default\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[0.0,0.0,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"child_count\":5,\"parent_uuid\":0}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"map_width\":15,\"map_height\":15,\"tile_width\":16,\"tile_height\":16,\"tilesets\":[{\"asset_id\":17838207020786424909,\"sub_object_id\":0},{\"asset_id\":6185267342064229913,\"sub_object_id\":0},{\"asset_id\":4701688478583895596,\"sub_object_id\":0}]}",
+          "m_type_name": "TilemapComponent"
+        }
+      ],
+      "m_parent": 0,
+      "m_uuid": 17971654573006964931
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "ground",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":10363906702552530076,\"name\":\"ground\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"default\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[0.0,0.0,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"child_count\":0,\"parent_uuid\":17971654573006964931}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"layer_name\":\"ground\",\"layer_width\":15,\"layer_height\":15,\"tiles\":[123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123,123],\"visible\":true,\"opacity\":1.0,\"offset_x\":0,\"offset_y\":0}",
+          "m_type_name": "TileLayerComponent"
+        }
+      ],
+      "m_parent": 0,
+      "m_uuid": 10363906702552530076
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "wall",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":5945009496333966011,\"name\":\"wall\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"default\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[0.0,0.0,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"child_count\":0,\"parent_uuid\":17971654573006964931}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"layer_name\":\"wall\",\"layer_width\":15,\"layer_height\":15,\"tiles\":[106,159,159,159,159,160,0,0,158,159,159,159,159,159,108,53,0,0,0,0,0,0,0,0,0,0,0,0,0,53,53,0,0,0,0,0,0,0,0,0,0,0,0,0,53,53,0,0,0,0,0,0,0,0,0,0,0,0,0,53,53,0,0,0,0,0,0,0,0,0,0,0,0,0,53,53,0,0,0,0,0,0,0,0,0,0,0,0,0,53,53,0,0,0,0,0,0,0,0,0,0,0,0,0,53,53,0,0,0,0,0,0,0,0,0,0,0,0,0,53,53,0,0,0,0,0,0,0,0,0,0,0,0,0,53,53,0,0,0,0,0,0,0,0,0,0,0,0,0,53,53,0,0,0,0,0,0,0,0,0,0,0,0,0,53,53,0,0,0,0,0,0,0,0,0,0,0,0,0,53,53,268,268,268,268,268,268,268,268,268,268,268,268,268,53,53,319,319,319,319,319,319,319,319,319,319,319,319,319,53,2,159,159,159,159,159,159,159,159,159,159,159,159,159,4],\"visible\":true,\"opacity\":1.0,\"offset_x\":0,\"offset_y\":0}",
+          "m_type_name": "TileLayerComponent"
+        }
+      ],
+      "m_parent": 0,
+      "m_uuid": 5945009496333966011
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "prop",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":2469556645098978840,\"name\":\"prop\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"default\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[0.0,0.0,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"child_count\":0,\"parent_uuid\":17971654573006964931}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"layer_name\":\"prop\",\"layer_width\":15,\"layer_height\":15,\"tiles\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1338,1339,0,0,1407,1409,1410,1408,0,0,0,0,0,0,0,1326,1327,0,0,1395,1397,1398,1396,0,0,0,0,0,0,0,1314,1315,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1411,1340,1341,0,0,0,0,0,0,0,0,0,0,0,0,1399,1328,1329,0,0,0,0,1345,0,1345,0,0,0,0,1321,1322,1316,1317,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"visible\":true,\"opacity\":1.0,\"offset_x\":0,\"offset_y\":0}",
+          "m_type_name": "TileLayerComponent"
+        }
+      ],
+      "m_parent": 0,
+      "m_uuid": 2469556645098978840
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "solid",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":3976506340869345287,\"name\":\"solid\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"default\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[0.0,0.0,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"child_count\":0,\"parent_uuid\":17971654573006964931}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"layer_name\":\"solid\",\"layer_width\":15,\"layer_height\":15,\"tiles\":[1262,1262,1262,1262,1262,1262,0,0,1262,1262,1262,1262,1262,1262,1262,1262,0,0,0,0,0,0,0,0,0,0,0,0,0,1262,1262,0,0,0,0,0,0,0,0,0,0,0,0,0,1262,1262,0,0,0,0,0,0,0,0,0,0,0,0,0,1262,1262,0,0,0,0,0,0,0,0,0,0,0,0,0,1262,1262,0,0,0,0,0,0,0,0,0,0,0,0,0,1262,1262,0,0,0,0,0,0,0,0,0,0,0,0,0,1262,1262,0,0,0,0,0,0,0,0,0,0,0,0,0,1262,1262,0,0,0,0,0,0,0,0,0,0,0,0,0,1262,1262,0,0,0,0,0,0,0,0,0,0,0,0,0,1262,1262,0,0,0,0,0,0,0,0,0,0,0,0,0,1262,1262,0,0,0,0,0,0,0,0,0,0,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"visible\":true,\"opacity\":1.0,\"offset_x\":0,\"offset_y\":0}",
+          "m_type_name": "TileLayerComponent"
+        }
+      ],
+      "m_parent": 0,
+      "m_uuid": 3976506340869345287
+    },
+    {
+      "m_managed_components": [],
+      "m_name": "prop_fg",
+      "m_native_components": [
+        {
+          "m_component": "{\"id\":9512336003793305303,\"name\":\"prop_fg\"}",
+          "m_type_name": "IDComponent"
+        },
+        {
+          "m_component": "{\"tag\":\"default\"}",
+          "m_type_name": "TagComponent"
+        },
+        {
+          "m_component": "{\"position\":[0.0,0.0,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
+          "m_type_name": "TransformComponent"
+        },
+        {
+          "m_component": "{\"active_self\":true}",
+          "m_type_name": "ActiveComponent"
+        },
+        {
+          "m_component": "{\"child_count\":0,\"parent_uuid\":17971654573006964931}",
+          "m_type_name": "HierarchyComponent"
+        },
+        {
+          "m_component": "{\"layer_name\":\"prop_fg\",\"layer_width\":15,\"layer_height\":15,\"tiles\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1395,1397,1398,1396,0,0,0,0,0,0,0,1314,1315,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"visible\":true,\"opacity\":1.0,\"offset_x\":0,\"offset_y\":0}",
+          "m_type_name": "TileLayerComponent"
+        }
+      ],
+      "m_parent": 0,
+      "m_uuid": 9512336003793305303
+    }
+  ],
+  "m_name": "home_interior"
+}

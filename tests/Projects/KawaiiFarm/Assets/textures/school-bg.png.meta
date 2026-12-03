@@ -1,0 +1,25 @@
+{
+  "guid": 15044807453081297989,
+  "importer": "TextureImporter",
+  "settings": {
+    "flipVertical": true,
+    "pixelsPerUnit": 1.0
+  },
+  "sprites": [
+    {
+      "name": "school-bg",
+      "local_id": 1,
+      "ppu": 1.0,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "slice": [
+        0.0,
+        0.0,
+        480.0,
+        272.0
+      ]
+    }
+  ]
+}

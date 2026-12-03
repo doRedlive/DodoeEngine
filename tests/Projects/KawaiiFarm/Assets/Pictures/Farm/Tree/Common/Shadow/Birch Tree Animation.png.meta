@@ -1,0 +1,40 @@
+{
+  "guid": 11693292354980356110,
+  "importer": "TextureImporter",
+  "settings": {
+    "flipVertical": true,
+    "pixelsPerUnit": 1.0
+  },
+  "sprites": [
+    {
+      "name": "Birch Tree Animation_5",
+      "local_id": 5,
+      "ppu": 1.0,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "slice": [
+        0.0,
+        48.0,
+        32.0,
+        96.0
+      ]
+    },
+    {
+      "name": "Birch Tree Animation_1",
+      "local_id": 1,
+      "ppu": 1.0,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "slice": [
+        0.0,
+        96.0,
+        32.0,
+        144.0
+      ]
+    }
+  ]
+}

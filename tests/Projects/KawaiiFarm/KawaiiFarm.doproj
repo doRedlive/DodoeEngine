@@ -8,7 +8,7 @@
         "ProjectPath": "KawaiiFarm.doproj",
         "RestoreLastScene": true,
         "SandboxMode": false,
-        "StartSceneName": "Main",
+        "StartSceneName": "FarmWorld",
         "Version": "1.0"
     }
 }

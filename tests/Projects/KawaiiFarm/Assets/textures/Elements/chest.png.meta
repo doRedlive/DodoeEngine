@@ -1,0 +1,25 @@
+{
+  "guid": 13701905076335715807,
+  "importer": "TextureImporter",
+  "settings": {
+    "flipVertical": true,
+    "pixelsPerUnit": 1.0
+  },
+  "sprites": [
+    {
+      "name": "chest_1",
+      "local_id": 1,
+      "ppu": 1.0,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "slice": [
+        0.0,
+        16.0,
+        16.0,
+        32.0
+      ]
+    }
+  ]
+}

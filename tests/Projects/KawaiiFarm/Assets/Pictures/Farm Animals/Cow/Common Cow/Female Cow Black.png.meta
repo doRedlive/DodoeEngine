@@ -1,0 +1,25 @@
+{
+  "guid": 8814871258220152279,
+  "importer": "TextureImporter",
+  "settings": {
+    "flipVertical": true,
+    "pixelsPerUnit": 1.0
+  },
+  "sprites": [
+    {
+      "name": "cow_idle",
+      "local_id": 1,
+      "ppu": 1.0,
+      "pivot": [
+        0.5,
+        0.906
+      ],
+      "slice": [
+        0.0,
+        256.0,
+        32.0,
+        288.0
+      ]
+    }
+  ]
+}
