@@ -15,13 +15,13 @@
 namespace dodoe {
 
     namespace {
-        Bool primitiveUpdateRequiresUpsert(const PrimitiveUpdateType update_type) {
+        Bool PrimitiveUpdateRequiresUpsert(const PrimitiveUpdateType update_type) {
             return HasAnyFlags(
                 update_type,
                 PrimitiveUpdateType::Added | PrimitiveUpdateType::MeshChanged | PrimitiveUpdateType::MaterialChanged | PrimitiveUpdateType::ProxyChanged);
         }
 
-        Bool spriteUpdateRequiresUpsert(const SpriteUpdateType update_type) {
+        Bool SpriteUpdateRequiresUpsert(const SpriteUpdateType update_type) {
             return HasAnyFlags(
                 update_type,
                 SpriteUpdateType::Added | SpriteUpdateType::TextureChanged | SpriteUpdateType::MaterialChanged | SpriteUpdateType::StateChanged);
@@ -627,7 +627,7 @@ namespace dodoe {
                 continue;
             }
 
-            if (primitiveUpdateRequiresUpsert(it->second)) {
+            if (PrimitiveUpdateRequiresUpsert(it->second)) {
                 if (upsert_budget == 0) {
                     remaining.push_back(id);
                     continue;
@@ -658,7 +658,7 @@ namespace dodoe {
                 continue;
             }
 
-            if (spriteUpdateRequiresUpsert(it->second)) {
+            if (SpriteUpdateRequiresUpsert(it->second)) {
                 if (upsert_budget == 0) {
                     remaining.push_back(id);
                     continue;

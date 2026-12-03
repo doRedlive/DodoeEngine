@@ -53,13 +53,15 @@ namespace dodoe {
         UInt64 material_revision{0};
         Size_t pass_hash{0};
         Size_t pipeline_hash{0};
+        Size_t processor_state_hash{0};
 
         Bool operator==(const MeshDrawCommandCacheKey& other) const {
             return batch_hash == other.batch_hash &&
                    material_hash == other.material_hash &&
                    material_revision == other.material_revision &&
                    pass_hash == other.pass_hash &&
-                   pipeline_hash == other.pipeline_hash;
+                   pipeline_hash == other.pipeline_hash &&
+                   processor_state_hash == other.processor_state_hash;
         }
     };
 
@@ -156,14 +158,9 @@ namespace dodoe {
 
     struct MeshDrawInstance {
         UInt32 cmd_index{0};
-        UInt32 shader_data_index{std::numeric_limits<UInt32>::max()};
         UInt64 instance_offset{0};
         Float sort_depth{0.0f};
         UInt32 depth_bucket{0};
-
-        [[nodiscard]] Bool hasShaderData() const {
-            return shader_data_index != std::numeric_limits<UInt32>::max();
-        }
     };
 
     struct MeshDrawCommandSource {
@@ -183,6 +180,7 @@ struct std::hash<dodoe::MeshDrawCommandCacheKey> {
     dodoe::Size_t operator()(const dodoe::MeshDrawCommandCacheKey& k) const {
         return k.batch_hash ^ (k.material_hash << 1) ^
             static_cast<dodoe::Size_t>(k.material_revision << 2) ^
-            (k.pass_hash << 3) ^ (k.pipeline_hash << 5);
+            (k.pass_hash << 3) ^ (k.pipeline_hash << 5) ^
+            (k.processor_state_hash << 7);
     }
 };

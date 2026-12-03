@@ -116,7 +116,7 @@ namespace dodoe {
                         cascade, shadow_width, shadow_height);
                     SubmitMeshDrawSources(draw_list.sources, {}, fb, viewport_state,
                         resolved_instances, nullptr, command_list,
-                        static_cast<UInt8>(1u << cascade));
+                        static_cast<UInt8>(1u << cascade), draw_list.cached_commands);
                 }
             }
         );

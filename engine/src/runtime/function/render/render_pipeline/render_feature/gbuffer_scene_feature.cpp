@@ -133,7 +133,8 @@ namespace dodoe {
 
         const auto& draw_list = draw_lists[context.getViewIndex()];
         SubmitMeshDrawSources(draw_list.sources, processor->getPrimitiveConstantBuffer(),
-            context.getFramebuffer(), viewport_state, resolved_instance_buffer, nullptr, command_list);
+            context.getFramebuffer(), viewport_state, resolved_instance_buffer, nullptr, command_list,
+            0, draw_list.cached_commands);
     }
 
     GfxShaderHandle GBufferSceneFeature::getPixelShader(const ShaderLibrary& shader_library) const {

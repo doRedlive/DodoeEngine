@@ -42,6 +42,7 @@ namespace dodoe {
         void setSkinningBuffer(const GfxBufferHandle& buffer);
         [[nodiscard]] GfxGraphicsPipelineDesc buildPipelineDescription(
             const MeshPassPipelineContext& context) const override;
+        [[nodiscard]] Size_t getCommandCacheStateHash() const override;
 
         [[nodiscard]] const GfxBindingLayoutHandle& getGlobalBindingLayout() const override { return m_global_binding_layout; }
         [[nodiscard]] const GfxBindingLayoutHandle& getViewBindingLayout() const override { return m_view_binding_layout; }

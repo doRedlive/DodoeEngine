@@ -20,22 +20,27 @@ namespace dodoe {
     class MeshPassCommandStorage {
         MeshDrawCommandCache m_cached_commands{};
         GfxGraphicsPipelineHandle m_pipeline{};
+        Size_t m_processor_state_hash{0};
         DynamicArray<MeshDrawList> m_draw_lists{};
 
     public:
         void reset() {
             m_cached_commands.invalidate();
             m_pipeline = nullptr;
+            m_processor_state_hash = 0;
             m_draw_lists.clear();
         }
 
         void prepare(const GfxGraphicsPipelineHandle& pipeline,
                      const Size_t view_count,
-                     const UInt64 /*content_revision*/ = 0) {
-            if (m_pipeline.get() != pipeline.get()) {
+                     const Size_t processor_state_hash = 0) {
+            if (m_pipeline.get() != pipeline.get() ||
+                m_processor_state_hash != processor_state_hash) {
                 m_cached_commands.invalidate();
                 m_pipeline = pipeline;
+                m_processor_state_hash = processor_state_hash;
             }
+            m_cached_commands.beginFrame();
             m_draw_lists.resize(view_count);
         }
 

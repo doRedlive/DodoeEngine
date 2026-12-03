@@ -183,7 +183,8 @@ namespace dodoe {
             DO_ERROR("ShadowSceneFeature: mesh pass definition is unavailable");
             return;
         }
-        command_storage->prepare(shadow_pipeline, view_family.getSize());
+        command_storage->prepare(
+            shadow_pipeline, view_family.getSize(), processor->getCommandCacheStateHash());
 
         for (Size_t view_index = 0; view_index < view_family.getSize(); view_index++) {
             auto& view = view_family.getView(view_index);
@@ -222,7 +223,8 @@ namespace dodoe {
                         chunk_indices, &shadow_ext->getData().shadow_caster_instance_offsets,
                         shadow_ext->getData().cascade_view_projections[0], view.getViewMatrix(),
                         shadow_pipeline, local.sources,
-                        &cascade_culling, &shadow_ext->getData().shadow_caster_cascade_masks};
+                        &cascade_culling, &shadow_ext->getData().shadow_caster_cascade_masks,
+                        &command_storage->getCache()};
                     processor->buildMeshDrawCommands(context);
                 });
                 command_storage->mergeThreadLocal(view_index, local_storages);
@@ -232,7 +234,8 @@ namespace dodoe {
                     primitive_indices, &shadow_ext->getData().shadow_caster_instance_offsets,
                     shadow_ext->getData().cascade_view_projections[0], view.getViewMatrix(),
                     shadow_pipeline, shadow_list.sources,
-                    &cascade_culling, &shadow_ext->getData().shadow_caster_cascade_masks};
+                    &cascade_culling, &shadow_ext->getData().shadow_caster_cascade_masks,
+                    &command_storage->getCache()};
                 processor->buildMeshDrawCommands(context);
             }
         }

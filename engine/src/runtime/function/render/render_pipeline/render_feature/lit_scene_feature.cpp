@@ -218,7 +218,8 @@ namespace dodoe {
             DO_ERROR("LitSceneFeature: mesh pass command storage is unavailable");
             return;
         }
-        command_storage->prepare(pipeline, view_family.getSize());
+        command_storage->prepare(
+            pipeline, view_family.getSize(), processor->getCommandCacheStateHash());
         const auto pass_type = getMeshPassType();
 
         for (Size_t view_index = 0; view_index < view_family.getSize(); view_index++) {
@@ -244,7 +245,7 @@ namespace dodoe {
                         mesh_ext.visible_primitives, mesh_ext.primitive_mesh_pass_relevance,
                         chunk_indices, &mesh_ext.primitive_instance_offsets,
                         view.getViewProjectionMatrix(), view.getViewMatrix(), pipeline,
-                        local.sources};
+                        local.sources, nullptr, nullptr, &command_storage->getCache()};
                     processor->buildMeshDrawCommands(context);
                 });
                 command_storage->mergeThreadLocal(view_index, local_storages);
@@ -253,7 +254,7 @@ namespace dodoe {
                     mesh_ext.visible_primitives, mesh_ext.primitive_mesh_pass_relevance,
                     primitive_indices, &mesh_ext.primitive_instance_offsets,
                     view.getViewProjectionMatrix(), view.getViewMatrix(), pipeline,
-                    draw_list.sources};
+                    draw_list.sources, nullptr, nullptr, &command_storage->getCache()};
                 processor->buildMeshDrawCommands(context);
             }
         }

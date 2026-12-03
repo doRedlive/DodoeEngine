@@ -173,13 +173,29 @@ namespace dodoe {
                         continue;
                     }
 
-                    auto command = BuildDrawCommand(element, context.pipeline);
                     const auto* material = batch.getMaterialInstance();
-                    command.setMaterialSortId(material
-                        ? static_cast<Size_t>(std::hash<String>{}(material->desc.name)) : 0);
+                    MeshDrawCommandCacheKey cache_key{};
+                    UInt32 cached_command_index = 0;
+                    const Bool can_cache = lifetime == CommandLifetime::Cached && context.command_cache;
+                    if (can_cache) {
+                        cache_key = CacheHashUtils::MakeCacheKey(
+                            element, material, m_pass_type, context.pipeline, getCommandCacheStateHash());
+                    }
+                    const Bool cache_hit = can_cache &&
+                        context.command_cache->tryGetIndex(cache_key, cached_command_index);
+
+                    MeshDrawCommand command{};
                     PrimitiveMeshDrawShaderData draw_shader_data{};
-                    if (!setupMeshDrawCommand(batch, element, command, draw_shader_data)) {
-                        continue;
+                    if (cache_hit) {
+                        command = context.command_cache->getCommand(cached_command_index);
+                        draw_shader_data = context.command_cache->getShaderData(cached_command_index);
+                    } else {
+                        command = BuildDrawCommand(element, context.pipeline);
+                        command.setMaterialSortId(material
+                            ? static_cast<Size_t>(std::hash<String>{}(material->desc.name)) : 0);
+                        if (!setupMeshDrawCommand(batch, element, command, draw_shader_data)) {
+                            continue;
+                        }
                     }
 
                     MeshDrawCommandSource source{};
@@ -202,9 +218,8 @@ namespace dodoe {
                     source.instance.depth_bucket = static_cast<UInt32>(normalized_depth * 1024.0f);
                     source.shader_data = draw_shader_data;
                     source.lifetime = lifetime;
-                    if (lifetime == CommandLifetime::Cached) {
-                        source.cache_key = CacheHashUtils::MakeCacheKey(
-                            element, batch.getMaterialInstance(), m_pass_type, context.pipeline);
+                    if (can_cache) {
+                        source.cache_key = cache_key;
                         source.has_cache_key = true;
                     }
                     source.instance.cmd_index = static_cast<UInt32>(context.command_sources.size());
@@ -222,7 +237,8 @@ namespace dodoe {
         const GfxBufferHandle& primitive_scene_buffer,
         const GfxBindingSetHandle* pass_binding_set,
         DrawCommandList& command_list,
-        UInt8 cascade_mask)
+        UInt8 cascade_mask,
+        const DynamicArray<MeshDrawCommand>* cached_commands)
     {
         if (sources.empty()) {
             return;
@@ -230,7 +246,12 @@ namespace dodoe {
 
         for (Size_t source_index = 0; source_index < sources.size(); ++source_index) {
             const auto& source = sources[source_index];
-            const auto& cmd = source.command;
+            const MeshDrawCommand* command = &source.command;
+            if (source.lifetime == CommandLifetime::Cached && source.has_cache_key && cached_commands &&
+                source.instance.cmd_index < cached_commands->size()) {
+                command = &(*cached_commands)[source.instance.cmd_index];
+            }
+            const auto& cmd = *command;
             if (!cmd.getPipeline()) {
                 continue;
             }

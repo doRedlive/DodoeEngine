@@ -194,6 +194,20 @@ namespace dodoe {
             m_view_binding_layout);
     }
 
+    Size_t LitMeshProcessor::getCommandCacheStateHash() const {
+        Size_t hash = 0;
+        const auto combine = [&hash](const GfxBindingSetHandle& binding_set) {
+            hash ^= reinterpret_cast<Size_t>(binding_set.get()) +
+                static_cast<Size_t>(0x9e3779b9) + (hash << 6) + (hash >> 2);
+        };
+        combine(m_global_binding_set);
+        combine(m_view_binding_set);
+        combine(m_primitive_binding_set);
+        combine(m_sampler_binding_set);
+        combine(m_descriptor_binding_set);
+        return hash;
+    }
+
     Bool LitMeshProcessor::shouldDrawPrimitive(const PrimitiveSceneInfo& primitive) const {
         return primitive.isVisible();
     }

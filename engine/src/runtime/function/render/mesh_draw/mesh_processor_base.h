@@ -48,6 +48,7 @@ namespace dodoe {
         DynamicArray<MeshDrawCommandSource>& command_sources;
         const MeshPassCascadeCullingData* cascade_culling{nullptr};
         const DynamicArray<UInt8>* primitive_cascade_masks{nullptr};
+        MeshDrawCommandCache* command_cache{nullptr};
     };
 
     class MeshPassProcessor {
@@ -60,6 +61,7 @@ namespace dodoe {
         void buildMeshDrawCommands(const MeshPassCommandBuildContext& context) const;
         [[nodiscard]] virtual GfxGraphicsPipelineDesc buildPipelineDescription(
             const MeshPassPipelineContext&) const { return {}; }
+        [[nodiscard]] virtual Size_t getCommandCacheStateHash() const { return 0; }
 
         [[nodiscard]] MeshPassType getMeshPassType() const { return m_pass_type; }
         [[nodiscard]] virtual const GfxBindingLayoutHandle& getGlobalBindingLayout() const = 0;
@@ -97,6 +99,7 @@ namespace dodoe {
         const GfxBufferHandle& primitive_scene_buffer,
         const GfxBindingSetHandle* pass_binding_set,
         DrawCommandList& command_list,
-        UInt8 cascade_mask = 0);
+        UInt8 cascade_mask = 0,
+        const DynamicArray<MeshDrawCommand>* cached_commands = nullptr);
 
 } // namespace dodoe

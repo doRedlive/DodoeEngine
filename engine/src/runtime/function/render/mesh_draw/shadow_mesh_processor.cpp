@@ -109,6 +109,15 @@ namespace dodoe {
             m_view_binding_layout);
     }
 
+    Size_t ShadowMeshProcessor::getCommandCacheStateHash() const {
+        Size_t hash = 0;
+        hash ^= reinterpret_cast<Size_t>(m_global_binding_set.get()) +
+            static_cast<Size_t>(0x9e3779b9) + (hash << 6) + (hash >> 2);
+        hash ^= reinterpret_cast<Size_t>(m_view_binding_set.get()) +
+            static_cast<Size_t>(0x9e3779b9) + (hash << 6) + (hash >> 2);
+        return hash;
+    }
+
     Bool ShadowMeshProcessor::shouldDrawPrimitive(const PrimitiveSceneInfo& primitive) const {
         return primitive.isVisible() && primitive.castsShadow();
     }

@@ -153,7 +153,8 @@ namespace dodoe {
                 const auto fb = ctx.getFramebuffer();
                 const auto& draw_list = feature->getLitDrawLists()[ctx.getViewIndex()];
                 SubmitMeshDrawSources(draw_list.sources, processor->getPrimitiveConstantBuffer(),
-                    fb, viewport_state, resolved_psb, &pass_binding_set, command_list);
+                    fb, viewport_state, resolved_psb, &pass_binding_set, command_list,
+                    0, draw_list.cached_commands);
             });
     }
 

@@ -50,13 +50,14 @@ namespace dodoe {
                 const Bool canMergeIndexRange = contiguous_index_range &&
                     source.instance.instance_offset == previous.instance.instance_offset &&
                     previous_args.instanceCount == current_args.instanceCount;
-                if (previous.command.canMergeWith(source.command) &&
+                const Bool has_frame_lifetime = previous.lifetime == CommandLifetime::Frame ||
+                    source.lifetime == CommandLifetime::Frame;
+                if (has_frame_lifetime && previous.command.canMergeWith(source.command) &&
                     IsSamePrimitiveShaderData(previous.shader_data, source.shader_data) &&
                     (canMergeInstances || canMergeIndexRange)) {
                     previous.command.mergeDrawArguments(source.command);
-                    if (previous.lifetime != source.lifetime) {
-                        previous.lifetime = CommandLifetime::Frame;
-                    }
+                    previous.lifetime = CommandLifetime::Frame;
+                    previous.has_cache_key = false;
                     continue;
                 }
             }
@@ -72,36 +73,16 @@ namespace dodoe {
     struct MeshDrawList {
         DynamicArray<MeshDrawCommandSource> sources;
         DynamicArray<MeshDrawGpuBucket> gpu_buckets;
-        DynamicArray<MeshDrawInstance> cached_instances;
-        DynamicArray<MeshDrawInstance> dynamic_instances;
-        DynamicArray<MeshDrawCommand> frame_commands;
-        DynamicArray<PrimitiveMeshDrawShaderData> cached_shader_data;
-        DynamicArray<PrimitiveMeshDrawShaderData> dynamic_shader_data;
         const DynamicArray<MeshDrawCommand>* cached_commands{nullptr};
         UInt32 pre_merge_source_count{0};
         UInt32 merge_saved_count{0};
 
         void materializeSources(MeshDrawCommandCache& cache) {
-            cached_instances.clear();
-            dynamic_instances.clear();
-            frame_commands.clear();
-            cached_shader_data.clear();
-            dynamic_shader_data.clear();
             cached_commands = &cache.getCommands();
-
             for (auto& source : sources) {
                 if (source.lifetime == CommandLifetime::Cached && source.has_cache_key) {
                     source.instance.cmd_index = cache.findOrCreate(
-                        source.cache_key, MeshDrawCommand(source.command));
-                    source.instance.shader_data_index = static_cast<UInt32>(cached_shader_data.size());
-                    cached_shader_data.push_back(source.shader_data);
-                    cached_instances.push_back(source.instance);
-                } else {
-                    source.instance.cmd_index = static_cast<UInt32>(frame_commands.size());
-                    frame_commands.push_back(source.command);
-                    source.instance.shader_data_index = static_cast<UInt32>(dynamic_shader_data.size());
-                    dynamic_shader_data.push_back(source.shader_data);
-                    dynamic_instances.push_back(source.instance);
+                        source.cache_key, MeshDrawCommand(source.command), source.shader_data);
                 }
             }
         }
@@ -109,11 +90,6 @@ namespace dodoe {
         void reset() {
             sources.clear();
             gpu_buckets.clear();
-            cached_instances.clear();
-            dynamic_instances.clear();
-            frame_commands.clear();
-            cached_shader_data.clear();
-            dynamic_shader_data.clear();
             cached_commands = nullptr;
             pre_merge_source_count = 0;
             merge_saved_count = 0;
