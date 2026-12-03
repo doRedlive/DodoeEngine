@@ -35,6 +35,7 @@
 
 | 文档 | 内容 |
 |---|---|
+| [tilemap.md](tilemap.md) | Tilemap 的像素单位、图块尺寸、坐标转换、排序、分块更新与验收场景 |
 | [rhi.md](rhi.md) | RHI 层:cutie-rhi(NVRHI fork)接口体系、GfxContext/GfxBackend、gfx.h Proxy 资源、DrawCommandList 双模式命令录制 |
 | [cutie-rhi.md](cutie-rhi.md) | cutie-rhi 库内部:基础设施(引用计数/格式/状态追踪)、IDevice 内存与上传机制、三后端命令列表实现对比、validation 层、OpenGL 后端详解 |
 | [threading.md](threading.md) | 渲染多线程模型:双线程/单线程模式(Debug 开关)、RenderThread/TaskScheduler/ThreadPool、OpenGL 上下文所有权转移、GfxRenderScope 与资源创建时序 |
