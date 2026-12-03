@@ -1,161 +1,161 @@
 {
-  "m_entities": [
-    {
-      "m_managed_components": [],
-      "m_name": "Main Camera",
-      "m_native_components": [
+    "m_entities": [
         {
-          "m_component": "{\"id\":619277735371780333,\"name\":\"Main Camera\"}",
-          "m_type_name": "IDComponent"
+            "m_managed_components": [],
+            "m_name": "Main Camera",
+            "m_native_components": [
+                {
+                    "m_component": "{\"id\":619277735371780333,\"name\":\"Main Camera\"}",
+                    "m_type_name": "IDComponent"
+                },
+                {
+                    "m_component": "{\"tag\":\"PrimaryCamera\"}",
+                    "m_type_name": "TagComponent"
+                },
+                {
+                    "m_component": "{\"position\":[240.0,136.0,100.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
+                    "m_type_name": "TransformComponent"
+                },
+                {
+                    "m_component": "{\"active_self\":true}",
+                    "m_type_name": "ActiveComponent"
+                },
+                {
+                    "m_component": "{\"aspect_ratio\":1.7777777777777777,\"background\":[0.15,0.16,0.2,1.0],\"far_plane\":1000.0,\"fov\":60.0,\"near_plane\":0.01,\"type\":2,\"zoom\":1.2573529411764706}",
+                    "m_type_name": "CameraComponent"
+                }
+            ],
+            "m_parent": 0,
+            "m_uuid": 619277735371780333
         },
         {
-          "m_component": "{\"tag\":\"PrimaryCamera\"}",
-          "m_type_name": "TagComponent"
+            "m_managed_components": [],
+            "m_name": "school",
+            "m_native_components": [
+                {
+                    "m_component": "{\"id\":10446379859789806525,\"name\":\"school\"}",
+                    "m_type_name": "IDComponent"
+                },
+                {
+                    "m_component": "{\"tag\":\"default\"}",
+                    "m_type_name": "TagComponent"
+                },
+                {
+                    "m_component": "{\"position\":[0.0,0.0,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
+                    "m_type_name": "TransformComponent"
+                },
+                {
+                    "m_component": "{\"active_self\":true}",
+                    "m_type_name": "ActiveComponent"
+                },
+                {
+                    "m_component": "{\"child_count\":3,\"parent_uuid\":0}",
+                    "m_type_name": "HierarchyComponent"
+                },
+                {
+                    "m_component": "{\"map_height\":17,\"map_width\":30,\"tile_height\":16,\"tile_width\":16,\"tilesets\":[{\"asset_id\":80499511679884618,\"sub_object_id\":0},{\"asset_id\":3882035432412796793,\"sub_object_id\":0}]}",
+                    "m_type_name": "TilemapComponent"
+                }
+            ],
+            "m_parent": 0,
+            "m_uuid": 10446379859789806525
         },
         {
-          "m_component": "{\"position\":[240.0,136.0,100.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
-          "m_type_name": "TransformComponent"
+            "m_managed_components": [],
+            "m_name": "solid",
+            "m_native_components": [
+                {
+                    "m_component": "{\"id\":13898406844602184146,\"name\":\"solid\"}",
+                    "m_type_name": "IDComponent"
+                },
+                {
+                    "m_component": "{\"tag\":\"default\"}",
+                    "m_type_name": "TagComponent"
+                },
+                {
+                    "m_component": "{\"position\":[0.0,0.0,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
+                    "m_type_name": "TransformComponent"
+                },
+                {
+                    "m_component": "{\"active_self\":true}",
+                    "m_type_name": "ActiveComponent"
+                },
+                {
+                    "m_component": "{\"child_count\":0,\"parent_uuid\":10446379859789806525}",
+                    "m_type_name": "HierarchyComponent"
+                },
+                {
+                    "m_component": "{\"layer_height\":17,\"layer_name\":\"solid\",\"layer_width\":30,\"offset_x\":0,\"offset_y\":0,\"opacity\":1.0,\"tiles\":[1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,0,0,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,0,0,0,0,0,0,0,0,0,0,1262,0,0,1262,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1262,1262,0,0,0,0,0,0,0,0,0,0,1262,0,0,1262,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1262,1262,0,0,0,0,0,0,0,0,0,0,1262,0,0,1262,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1262,1262,0,0,0,0,0,0,0,0,0,0,1262,0,0,1262,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1262,1262,0,0,0,0,0,0,0,0,0,0,1262,0,0,1262,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1262,1262,0,0,0,0,0,0,0,0,0,0,1262,0,0,1262,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1262,1262,0,0,0,0,0,0,0,0,0,0,1262,0,0,1262,1262,1262,1262,1262,1262,0,0,0,1262,1262,1262,1262,1262,1262,1262,1262,0,0,0,0,0,0,0,0,0,0,1262,0,0,1262,1262,1262,1262,1262,1262,0,0,0,1262,1262,1262,1262,1262,1262,1262,1262,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1262,1262,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1262,1262,0,0,0,0,0,0,0,0,0,0,1262,0,0,1262,0,0,0,0,0,0,0,0,0,0,1262,1262,1262,1262,1262,1262,0,0,0,0,0,0,0,0,0,0,1262,0,0,1262,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1262,1262,0,0,0,0,0,0,0,0,0,0,1262,0,0,1262,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262],\"visible\":true}",
+                    "m_type_name": "TileLayerComponent"
+                }
+            ],
+            "m_parent": 10446379859789806525,
+            "m_uuid": 13898406844602184146
         },
         {
-          "m_component": "{\"active_self\":true}",
-          "m_type_name": "ActiveComponent"
+            "m_managed_components": [],
+            "m_name": "bg",
+            "m_native_components": [
+                {
+                    "m_component": "{\"id\":9631071876111191648,\"name\":\"bg\"}",
+                    "m_type_name": "IDComponent"
+                },
+                {
+                    "m_component": "{\"tag\":\"default\"}",
+                    "m_type_name": "TagComponent"
+                },
+                {
+                    "m_component": "{\"position\":[240.0,136.0,-1.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
+                    "m_type_name": "TransformComponent"
+                },
+                {
+                    "m_component": "{\"active_self\":true}",
+                    "m_type_name": "ActiveComponent"
+                },
+                {
+                    "m_component": "{\"child_count\":0,\"parent_uuid\":10446379859789806525}",
+                    "m_type_name": "HierarchyComponent"
+                },
+                {
+                    "m_component": "{\"color\":[1.0,1.0,1.0,1.0],\"depth\":0.0,\"flip\":false,\"pivot\":[0.0,0.0],\"sprite\":{\"asset_id\":15044807453081297989,\"legacy_path\":\"Textures/school-bg.png\",\"sub_object_id\":1}}",
+                    "m_type_name": "SpriteRendererComponent"
+                }
+            ],
+            "m_parent": 10446379859789806525,
+            "m_uuid": 9631071876111191648
         },
         {
-          "m_component": "{\"aspect_ratio\":1.7777777777777777,\"background\":[0.15,0.16,0.2,1.0],\"far_plane\":1000.0,\"fov\":60.0,\"near_plane\":0.01,\"type\":2,\"zoom\":1.2573529411764706}",
-          "m_type_name": "CameraComponent"
+            "m_managed_components": [],
+            "m_name": "fg",
+            "m_native_components": [
+                {
+                    "m_component": "{\"id\":2553789613042231313,\"name\":\"fg\"}",
+                    "m_type_name": "IDComponent"
+                },
+                {
+                    "m_component": "{\"tag\":\"default\"}",
+                    "m_type_name": "TagComponent"
+                },
+                {
+                    "m_component": "{\"position\":[240.0,136.0,1.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
+                    "m_type_name": "TransformComponent"
+                },
+                {
+                    "m_component": "{\"active_self\":true}",
+                    "m_type_name": "ActiveComponent"
+                },
+                {
+                    "m_component": "{\"child_count\":0,\"parent_uuid\":10446379859789806525}",
+                    "m_type_name": "HierarchyComponent"
+                },
+                {
+                    "m_component": "{\"color\":[1.0,1.0,1.0,1.0],\"depth\":0.0,\"flip\":false,\"pivot\":[0.0,0.0],\"sprite\":{\"asset_id\":4928576612098403943,\"legacy_path\":\"Textures/school-fg.png\",\"sub_object_id\":1}}",
+                    "m_type_name": "SpriteRendererComponent"
+                }
+            ],
+            "m_parent": 10446379859789806525,
+            "m_uuid": 2553789613042231313
         }
-      ],
-      "m_parent": 0,
-      "m_uuid": 619277735371780333
-    },
-    {
-      "m_managed_components": [],
-      "m_name": "school",
-      "m_native_components": [
-        {
-          "m_component": "{\"id\":10446379859789806525,\"name\":\"school\"}",
-          "m_type_name": "IDComponent"
-        },
-        {
-          "m_component": "{\"tag\":\"default\"}",
-          "m_type_name": "TagComponent"
-        },
-        {
-          "m_component": "{\"position\":[0.0,0.0,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
-          "m_type_name": "TransformComponent"
-        },
-        {
-          "m_component": "{\"active_self\":true}",
-          "m_type_name": "ActiveComponent"
-        },
-        {
-          "m_component": "{\"child_count\":3,\"parent_uuid\":0}",
-          "m_type_name": "HierarchyComponent"
-        },
-        {
-          "m_component": "{\"map_width\":30,\"map_height\":17,\"tile_width\":16,\"tile_height\":16,\"tilesets\":[{\"asset_id\":80499511679884618,\"sub_object_id\":0},{\"asset_id\":3882035432412796793,\"sub_object_id\":0}]}",
-          "m_type_name": "TilemapComponent"
-        }
-      ],
-      "m_parent": 0,
-      "m_uuid": 10446379859789806525
-    },
-    {
-      "m_managed_components": [],
-      "m_name": "solid",
-      "m_native_components": [
-        {
-          "m_component": "{\"id\":13898406844602184146,\"name\":\"solid\"}",
-          "m_type_name": "IDComponent"
-        },
-        {
-          "m_component": "{\"tag\":\"default\"}",
-          "m_type_name": "TagComponent"
-        },
-        {
-          "m_component": "{\"position\":[0.0,0.0,0.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
-          "m_type_name": "TransformComponent"
-        },
-        {
-          "m_component": "{\"active_self\":true}",
-          "m_type_name": "ActiveComponent"
-        },
-        {
-          "m_component": "{\"child_count\":0,\"parent_uuid\":10446379859789806525}",
-          "m_type_name": "HierarchyComponent"
-        },
-        {
-          "m_component": "{\"layer_name\":\"solid\",\"layer_width\":30,\"layer_height\":17,\"tiles\":[1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,0,0,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,0,0,0,0,0,0,0,0,0,0,1262,0,0,1262,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1262,1262,0,0,0,0,0,0,0,0,0,0,1262,0,0,1262,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1262,1262,0,0,0,0,0,0,0,0,0,0,1262,0,0,1262,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1262,1262,0,0,0,0,0,0,0,0,0,0,1262,0,0,1262,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1262,1262,0,0,0,0,0,0,0,0,0,0,1262,0,0,1262,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1262,1262,0,0,0,0,0,0,0,0,0,0,1262,0,0,1262,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1262,1262,0,0,0,0,0,0,0,0,0,0,1262,0,0,1262,1262,1262,1262,1262,1262,0,0,0,1262,1262,1262,1262,1262,1262,1262,1262,0,0,0,0,0,0,0,0,0,0,1262,0,0,1262,1262,1262,1262,1262,1262,0,0,0,1262,1262,1262,1262,1262,1262,1262,1262,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1262,1262,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1262,1262,0,0,0,0,0,0,0,0,0,0,1262,0,0,1262,0,0,0,0,0,0,0,0,0,0,1262,1262,1262,1262,1262,1262,0,0,0,0,0,0,0,0,0,0,1262,0,0,1262,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1262,1262,0,0,0,0,0,0,0,0,0,0,1262,0,0,1262,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262,1262],\"visible\":true,\"opacity\":1.0,\"offset_x\":0,\"offset_y\":0}",
-          "m_type_name": "TileLayerComponent"
-        }
-      ],
-      "m_parent": 0,
-      "m_uuid": 13898406844602184146
-    },
-    {
-      "m_managed_components": [],
-      "m_name": "bg",
-      "m_native_components": [
-        {
-          "m_component": "{\"id\":9631071876111191648,\"name\":\"bg\"}",
-          "m_type_name": "IDComponent"
-        },
-        {
-          "m_component": "{\"tag\":\"default\"}",
-          "m_type_name": "TagComponent"
-        },
-        {
-          "m_component": "{\"position\":[240.0,136.0,-1.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
-          "m_type_name": "TransformComponent"
-        },
-        {
-          "m_component": "{\"active_self\":true}",
-          "m_type_name": "ActiveComponent"
-        },
-        {
-          "m_component": "{\"child_count\":0,\"parent_uuid\":10446379859789806525}",
-          "m_type_name": "HierarchyComponent"
-        },
-        {
-          "m_component": "{\"color\":[1.0,1.0,1.0,1.0],\"depth\":0.0,\"flip\":false,\"pivot\":[0.0,0.0],\"sprite\":{\"asset_id\":15044807453081297989,\"legacy_path\":\"Textures/school-bg.png\",\"sub_object_id\":1}}",
-          "m_type_name": "SpriteRendererComponent"
-        }
-      ],
-      "m_parent": 0,
-      "m_uuid": 9631071876111191648
-    },
-    {
-      "m_managed_components": [],
-      "m_name": "fg",
-      "m_native_components": [
-        {
-          "m_component": "{\"id\":2553789613042231313,\"name\":\"fg\"}",
-          "m_type_name": "IDComponent"
-        },
-        {
-          "m_component": "{\"tag\":\"default\"}",
-          "m_type_name": "TagComponent"
-        },
-        {
-          "m_component": "{\"position\":[240.0,136.0,1.0],\"rotation\":[0.0,0.0,0.0],\"scale\":[1.0,1.0,1.0]}",
-          "m_type_name": "TransformComponent"
-        },
-        {
-          "m_component": "{\"active_self\":true}",
-          "m_type_name": "ActiveComponent"
-        },
-        {
-          "m_component": "{\"child_count\":0,\"parent_uuid\":10446379859789806525}",
-          "m_type_name": "HierarchyComponent"
-        },
-        {
-          "m_component": "{\"color\":[1.0,1.0,1.0,1.0],\"depth\":0.0,\"flip\":false,\"pivot\":[0.0,0.0],\"sprite\":{\"asset_id\":4928576612098403943,\"legacy_path\":\"Textures/school-fg.png\",\"sub_object_id\":1}}",
-          "m_type_name": "SpriteRendererComponent"
-        }
-      ],
-      "m_parent": 0,
-      "m_uuid": 2553789613042231313
-    }
-  ],
-  "m_name": "school"
+    ],
+    "m_name": "school"
 }
